@@ -10,7 +10,10 @@
 // master.db stocke le chemin RELATIF de la base user (ex: "data/alice.db")
 // jamais le chemin absolu — portable entre machines et OS.
 
-import { masterDb, getDb, buildDbRelPath } from "../config/db.js";
+import fs from "fs";
+import { masterDb, getDb, buildDbRelPath, closeUserDb, resolveDbPath } from "../config/db.js";
+import { resolveUserMediaDir } from "../utils/storage.js";
+import { removeOrSchedule } from "../db/pendingDelete.js";
 import { signJwt } from "../utils/jwt.js";
 import { getMoodleToken, moodleFetch, checkMoodleReachable as checkMoodleApiReachable } from "../config/moodleApi.js";
 import { migrateUserDb } from "../scripts/migrate-user.js";
@@ -97,6 +100,10 @@ export const createProfile = async ({
   const pathTaken = await masterDb.profile.findFirst({ where: { dbPath: dbRelPath } });
   if (pathTaken) {
     throw new HttpError(409, "Another local profile already uses this database file.");
+  }
+  // Fichier d'un profil supprimé dont l'effacement est encore en attente (Windows)
+  if (fs.existsSync(resolveDbPath(dbRelPath))) {
+    throw new HttpError(409, "The previous files of this profile are still being deleted. Try again in a minute.");
   }
 
   // 5. Créer la base user chiffrée et appliquer les migrations
@@ -310,6 +317,38 @@ export const logout = async (prisma: UserDb, userId: number): Promise<void> => {
     where: { id: userId },
     data:  { tokenVersion: { increment: 1 } },
   });
+};
+
+// ─── deleteProfile ───────────────────────────────────────────
+// Supprime TOUT ce que le client garde pour ce profil : entrée dans master.db, base
+// chiffrée (+ fichiers -wal/-shm) et dossier de médias. Rien n'est supprimé sur Moodle.
+// Le profil disparaît d'abord de master.db : les JWT encore ouverts sont refusés tout de
+// suite (authenticate ne trouve plus le profil), même si un fichier résiste ensuite.
+
+export const deleteProfile = async (
+  prisma: UserDb,
+  email: string,
+  clientPassword: string
+): Promise<void> => {
+  const user = await prisma.localUser.findFirst();
+  if (!user) throw new HttpError(404, "Local user not found");
+
+  const { valid } = await verifyPassword(clientPassword, user.clientPasswordHash, user.email);
+  if (!valid) throw new HttpError(400, "Password is incorrect");
+
+  const profile = await masterDb.profile.findUnique({ where: { email } });
+  if (!profile) throw new HttpError(404, "Profile not found");
+
+  await masterDb.profile.delete({ where: { email } });
+  await closeUserDb(email);
+
+  // Sous Windows, un fichier encore ouvert résiste : il est réessayé en arrière-plan
+  // puis au prochain démarrage (db/pendingDelete.ts). Il reste chiffré entre-temps.
+  const dbFile = resolveDbPath(profile.dbPath);
+  const leftovers = removeOrSchedule([dbFile, `${dbFile}-wal`, `${dbFile}-shm`, resolveUserMediaDir(email)]);
+  if (leftovers.length) {
+    console.warn(`[AUTH] Profile deleted; still locked, will retry: ${leftovers.join(", ")}`);
+  }
 };
 
 // ─── refreshMoodleToken ──────────────────────────────────────

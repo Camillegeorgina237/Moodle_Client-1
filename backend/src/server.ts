@@ -6,12 +6,17 @@ import { disconnectAll, masterDb } from "./config/db.js";
 import { migrateAllUserDbs, migrateMasterDb } from "./scripts/migrate-user.js";
 import { sealLegacyPasswordHashes } from "./scripts/seal-passwords.js";
 import { migrateMediaFolders } from "./scripts/migrate-media.js";
+import { purgePendingDeletes } from "./db/pendingDelete.js";
 import fs from "fs";
 
 // Assurer que le dossier data/ existe au démarrage
 if (!fs.existsSync(env.DATABASE_DIR)) {
   fs.mkdirSync(env.DATABASE_DIR, { recursive: true });
 }
+
+// Fichiers de profils supprimés qui étaient encore verrouillés (Windows)
+const purged = purgePendingDeletes();
+if (purged) console.log(`🗑️  Pending deletions processed: ${purged}`);
 
 // Préparer les bases AVANT toute requête : chiffrement (AES-256) puis migrations,
 // master.db d'abord, puis chaque base user. Un profil en échec est bloqué (503).

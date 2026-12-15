@@ -23,6 +23,9 @@ interface SyncSession {
 // email → syncId
 const runningSyncs = new Map<string, string>();
 
+/** true si une synchro tourne pour ce profil (la suppression du profil attend sa fin) */
+export const isSyncRunning = (email: string): boolean => runningSyncs.has(email);
+
 // Données de chaque sync : syncId → SyncSession
 const activeSyncs = new Map<string, SyncSession>();
 

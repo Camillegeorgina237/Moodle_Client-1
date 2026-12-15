@@ -11,7 +11,9 @@ import {
   validateUpdateMe,
   validateRefreshToken,
   validateChangePassword,
+  validateDeleteMe,
 } from "../validators/auth.validator.js";
+import { isSyncRunning } from "./sync.controller.js";
 
 // POST /api/v1/auth/profile — Création de profil (internet requis)
 export const createProfile: RequestHandler = async (req, res) => {
@@ -100,8 +102,19 @@ export const getMoodleStatus: RequestHandler = async (req, res) => {
   res.json({ reachable: isReachable });
 };
 
-// DELETE /api/auth/profile — Supprime le profil local de l'utilisateur connecté
-// export const deleteProfile: RequestHandler = async (req, res) => {
-//   const result = await authService.deleteProfile(req.user.email);
-//   res.json(result);
-// };
+// DELETE /api/v1/auth/me — Supprime le profil local : base, médias, entrée dans master.db.
+// Rien n'est supprimé sur Moodle. Body : { clientPassword } (confirmation).
+export const deleteMe: RequestHandler = async (req, res) => {
+  const auth = getAuthContext(req);
+  const { clientPassword } = req.body ?? {};
+
+  const { errors } = validateDeleteMe({ clientPassword });
+  if (errors.length) return res.status(400).json({ errors });
+
+  if (isSyncRunning(auth.user.email)) {
+    return res.status(409).json({ error: "Une synchronisation est en cours. Réessayez quand elle est terminée." });
+  }
+
+  await authService.deleteProfile(auth.prisma, auth.user.email, clientPassword);
+  res.status(204).end();
+};
