@@ -63,7 +63,7 @@ npm run dev                 # API sur http://localhost:5000/api/v1
 
 Le serveur **refuse de démarrer** si `JWT_SECRET` est vide, fait moins de 32 caractères ou reprend l'ancienne valeur d'exemple, ou si `ENCRYPTION_KEYS` / `ACTIVE_KEY_ID` sont absents ou invalides. Chaque installation doit avoir son propre secret et ses propres clés.
 
-Au démarrage, le serveur applique tout seul les migrations : d'abord `master.db`, puis la base de chaque profil. Tu n'as pas besoin de lancer `prisma migrate` à la main.
+Au démarrage, le serveur prépare tout seul les bases : d'abord `master.db`, puis la base de chaque profil. Il les **chiffre** (AES-256, clés tirées de `ENCRYPTION_KEYS`) si elles sont encore en clair, puis applique les migrations. Tu n'as pas besoin de lancer `prisma migrate` à la main. Détails : `backend/docs/BASE_DE_DONNEES.md`.
 
 ### 2. Frontend
 
@@ -265,7 +265,8 @@ Si `core_course_get_user_administration_options` n'est pas dans le service web, 
 | `npm run sync` | Lance une synchronisation en ligne de commande |
 | `npm run db:generate` | Régénère les clients Prisma (master et user) |
 | `npm run db:migrate:master` / `db:migrate:user` | Crée une nouvelle migration après une modification d'un `schema.prisma` |
-| `npm run db:studio` | Ouvre Prisma Studio pour explorer les données |
+| `npm run db:studio` | Prisma Studio : ne peut **pas** ouvrir les bases réelles, qui sont chiffrées |
+| `npm run db:backup` | Sauvegarde chiffrée des bases et médias dans `./backups/<date>/` (serveur lancé ou non) |
 
 ### Frontend (`frontend/`)
 
@@ -320,6 +321,7 @@ docs/                   récapitulatif et rapport de travail
 - `backend/docs/GUIDE_TEST_COURSES.md` et `GUIDE_TEST_MULTIDB.md` : guides de test
 - `backend/docs/Guide Plugin Moodle pour un client complet.txt` : configuration côté Moodle
 - `CHANGEMENTS_BACKEND_TS.md` : détail des changements de sécurité du backend (routes centralisées, rôles, chiffrement)
+- `backend/docs/BASE_DE_DONNEES.md` : bases et médias chiffrés, migrations, suppression de profil, sauvegarde, conventions de dates
 - `launcher/LISEZMOI.md` : lanceur en un clic sous Linux
 
 ## Dépannage
@@ -328,6 +330,9 @@ docs/                   récapitulatif et rapport de travail
 |---|---|
 | `Cannot find module '.../generated'` | Lance `npm run db:generate` dans `backend/`. |
 | `Missing required environment variable` | Vérifie que `backend/.env` existe et qu'il est complet. |
+| `503` « base locale de ce profil indisponible » | La base du profil n'a pas pu être préparée au démarrage : lire l'erreur `[MIGRATION]` dans les journaux du serveur (clé retirée de `ENCRYPTION_KEYS`, migration en échec). |
+| `file is not a database` / `cannot be decrypted with any key` | La clé qui a chiffré la base n'est plus dans `ENCRYPTION_KEYS`. Remettre l'ancienne clé, redémarrer (rechiffrement), puis seulement la retirer. |
+| `database is in use by another process` au démarrage | Un autre serveur tourne encore sur le même dossier `data/` : l'arrêter, puis relancer. |
 | `Erreur 502` à la création d'un profil | Le mot de passe Moodle est probablement incorrect. |
 | Erreur CORS dans le navigateur | Mets l'adresse exacte du frontend, port compris, dans `CORS_ORIGIN` : `http://localhost:5173,http://127.0.0.1:5173`. `http://localhost` seul ne suffit plus. |
 | `JWT_SECRET is missing, too short...` | Génère un secret avec la commande `node -e ...` de l'installation et colle-le dans `JWT_SECRET`. |
