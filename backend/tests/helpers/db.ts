@@ -84,6 +84,16 @@ export const authHeader = (p: Pick<TestProfile, "token">): { Authorization: stri
   Authorization: `Bearer ${p.token}`,
 });
 
+/** JWT valide pour ce profil, avec des valeurs imposées (pour tester un JWT « menteur »). */
+export const signTokenFor = (
+  p: TestProfile,
+  overrides: Partial<{ role: Role; tokenVersion: number }> = {},
+): string =>
+  signJwt(
+    { id: p.id, email: p.email, username: p.username, role: overrides.role ?? p.role },
+    overrides.tokenVersion ?? p.tokenVersion,
+  );
+
 /** Client Prisma de la base d'un profil de test (pour modifier ou lire des données). */
 export const dbOf = (p: TestProfile): UserDb => getDb(p.email, p.dbPath);
 
