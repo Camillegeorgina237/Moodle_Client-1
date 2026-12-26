@@ -17,11 +17,11 @@ export function DocumentSplitViewer({ preview, onClose, children }) {
 
   return (
     <div className="flex flex-col lg:flex-row gap-0 min-h-[calc(100vh-8rem)] animate-in fade-in duration-300">
-      <div className="lg:w-1/2 overflow-y-auto lg:border-r border-slate-200 lg:pr-6 pb-6 lg:pb-0">
+      <div className="lg:w-1/2 overflow-y-auto lg:border-r border-border lg:pr-6 pt-6 lg:pt-0">
         {children}
       </div>
 
-      <div className="lg:w-1/2 flex flex-col bg-slate-900 lg:sticky lg:top-20 lg:h-[calc(100vh-6rem)] animate-in slide-in-from-right-4 duration-300">
+      <div className="order-first lg:order-none lg:w-1/2 flex flex-col bg-slate-900 rounded-xl lg:rounded-none overflow-hidden lg:sticky lg:top-20 lg:h-[calc(100vh-6rem)] animate-in slide-in-from-right-4 duration-300">
         <div className="flex items-center justify-between gap-3 px-4 py-3 bg-slate-800 border-b border-slate-700 shrink-0">
           <div className="flex items-center gap-2 min-w-0">
             <FileText className="w-4 h-4 text-slate-400 shrink-0" />
@@ -32,7 +32,7 @@ export function DocumentSplitViewer({ preview, onClose, children }) {
               <Button
                 size="sm"
                 variant="ghost"
-                className="h-8 text-slate-300 hover:text-white hover:bg-slate-700"
+                className="h-8 text-muted-foreground/50 hover:text-white hover:bg-slate-700"
                 onClick={() => window.open(preview.url, "_blank")}
               >
                 <ExternalLink className="w-3.5 h-3.5 mr-1" />
@@ -42,7 +42,7 @@ export function DocumentSplitViewer({ preview, onClose, children }) {
             <Button
               size="icon"
               variant="ghost"
-              className="h-8 w-8 text-slate-300 hover:text-white hover:bg-slate-700"
+              className="h-8 w-8 text-muted-foreground/50 hover:text-white hover:bg-slate-700"
               onClick={onClose}
               aria-label="Fermer l'aperçu"
             >
@@ -51,7 +51,7 @@ export function DocumentSplitViewer({ preview, onClose, children }) {
           </div>
         </div>
 
-        <div className="flex-1 min-h-[320px] lg:min-h-0 bg-slate-950">
+        <div className="flex-1 h-[60vh] lg:h-auto lg:min-h-0 bg-slate-950">
           {embeddable ? (
             preview.mimeType?.startsWith("image/") ? (
               <img
@@ -69,7 +69,7 @@ export function DocumentSplitViewer({ preview, onClose, children }) {
           ) : (
             <div className="flex flex-col items-center justify-center h-full p-8 text-center">
               <FileText className="w-12 h-12 text-slate-500 mb-4" />
-              <p className="text-slate-300 font-medium mb-2">Aperçu non disponible pour ce format</p>
+              <p className="text-muted-foreground/50 font-medium mb-2">Aperçu non disponible pour ce format</p>
               <p className="text-slate-500 text-sm mb-4">{preview.filename}</p>
               <Button
                 variant="secondary"

@@ -137,7 +137,7 @@ export default function Assignment() {
 
   if (devoirActuel) {
     return (
-      <div className="min-h-screen bg-muted/40 font-sans">
+      <div className="min-h-[calc(100vh-4rem)] bg-muted/40 font-sans">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 md:py-10">
           {isTeacher ? (
             <AssignmentDetailsTeacher
@@ -165,16 +165,16 @@ export default function Assignment() {
   }
 
   const tabClass = (active) =>
-    `flex items-center gap-2 px-5 h-11 rounded-full text-sm font-bold transition-all duration-200 ${
+    `flex flex-1 md:flex-none items-center justify-center gap-2 px-3 sm:px-5 h-11 rounded-full text-sm font-bold whitespace-nowrap transition-all duration-200 ${
       active
         ? "bg-primary text-primary-foreground shadow-sm"
         : "text-muted-foreground hover:text-foreground hover:bg-muted"
     }`;
 
   return (
-    <div className="min-h-screen bg-background font-sans">
+    <div className="min-h-[calc(100vh-4rem)] bg-background font-sans">
       {/* Bandeau orange */}
-      <div className="bg-gradient-to-br from-primary to-primary/70 rounded-b-[3rem] px-4 sm:px-6 lg:px-8 pt-8 md:pt-10 pb-24 text-primary-foreground">
+      <div className="bg-gradient-to-br from-primary to-primary/70 rounded-b-[2rem] sm:rounded-b-[3rem] px-4 sm:px-6 lg:px-8 pt-6 sm:pt-8 md:pt-10 pb-20 sm:pb-24 text-primary-foreground">
         <div className="max-w-7xl mx-auto flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4">
           <div>
             <h1 className="text-3xl md:text-4xl font-black tracking-tight">Évaluations</h1>
@@ -188,7 +188,7 @@ export default function Assignment() {
             variant="secondary"
             onClick={fetchData}
             disabled={loading}
-            className="rounded-full h-11 px-5 shrink-0 bg-white/25 hover:bg-white/35 text-primary-foreground border-0"
+            className="rounded-full h-11 px-5 shrink-0 self-start sm:self-auto bg-white/20 hover:bg-white/30 text-primary-foreground border-0"
           >
             <RefreshCw className={`w-4 h-4 mr-2 ${loading ? "animate-spin" : ""}`} />
             Actualiser
@@ -196,11 +196,14 @@ export default function Assignment() {
         </div>
       </div>
 
-      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 -mt-12 pb-10">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 -mt-12 pb-10">
         {/* Carte onglets + recherche (chevauche le bandeau) */}
-        <div className="mb-8 bg-card border border-border shadow-lg rounded-2xl p-3 flex flex-col md:flex-row md:items-center justify-between gap-4">
-          <div className="inline-flex gap-1 max-w-fit">
+        <div className="mb-6 sm:mb-8 bg-card border border-border shadow-lg rounded-2xl p-2 sm:p-3 flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div className="flex gap-1 w-full md:w-auto" role="tablist">
             <button
+              type="button"
+              role="tab"
+              aria-selected={activeTab === "a-faire"}
               onClick={() => handleTabChange("a-faire")}
               className={tabClass(activeTab === "a-faire")}
             >
@@ -208,6 +211,9 @@ export default function Assignment() {
               {isTeacher ? "À évaluer" : "À faire"}
             </button>
             <button
+              type="button"
+              role="tab"
+              aria-selected={activeTab === "termines"}
               onClick={() => handleTabChange("termines")}
               className={tabClass(activeTab === "termines")}
             >
@@ -219,6 +225,7 @@ export default function Assignment() {
           <div className="relative w-full md:max-w-md">
             <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
             <Input
+              type="search"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder={
@@ -236,8 +243,8 @@ export default function Assignment() {
         {loading ? (
           <SkeletonGrid />
         ) : error ? (
-          <div className="text-center py-20 bg-card border border-red-100 rounded-2xl">
-            <p className="text-red-600 font-medium mb-4">{error}</p>
+          <div className="text-center py-14 sm:py-20 px-4 bg-card border border-destructive/30 rounded-2xl">
+            <p className="text-destructive font-medium mb-4">{error}</p>
             <Button onClick={fetchData} variant="outline" className="rounded-xl">
               Réessayer
             </Button>
@@ -254,11 +261,11 @@ export default function Assignment() {
             </button>
 
             <div className="flex items-center gap-3 mb-6">
-              <div className="w-12 h-12 rounded-xl bg-primary/10 flex items-center justify-center">
+              <div className="shrink-0 w-12 h-12 rounded-xl bg-primary/10 flex items-center justify-center">
                 <BookOpen className="w-6 h-6 text-primary" />
               </div>
               <div>
-                <h2 className="text-xl font-bold text-foreground">{selectedCourseGroup.course.title}</h2>
+                <h2 className="text-lg sm:text-xl font-bold text-foreground break-words">{selectedCourseGroup.course.title}</h2>
                 <p className="text-sm text-muted-foreground">
                   {selectedCourseGroup.assignments.length} devoir
                   {selectedCourseGroup.assignments.length > 1 ? "s" : ""} —{" "}
@@ -287,7 +294,7 @@ export default function Assignment() {
         ) : filteredList.length > 0 ? (
           <div className="animate-in fade-in duration-500">
             {isTeacher ? (
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
                 {filteredList.map((assignment) => (
                   <AssignmentCard
                     key={assignment.id}
@@ -305,7 +312,7 @@ export default function Assignment() {
             )}
           </div>
         ) : (
-          <div className="flex flex-col items-center justify-center py-20 bg-card border border-dashed border-border rounded-2xl">
+          <div className="flex flex-col items-center justify-center py-14 sm:py-20 px-4 bg-card border border-dashed border-border rounded-2xl">
             <CheckCircle className="w-10 h-10 text-success mb-4" />
             <p className="text-foreground font-bold">Aucun résultat</p>
             <p className="text-muted-foreground text-sm mt-1 text-center max-w-md">
@@ -317,7 +324,7 @@ export default function Assignment() {
             </p>
           </div>
         )}
-      </main>
+      </div>
     </div>
   );
 }
