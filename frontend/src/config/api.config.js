@@ -1,7 +1,7 @@
 import { ENDPOINTS } from "./endpoints";
 
 export const API_CONFIG = {
-  baseURL: import.meta.env.VITE_API_URL ?? "http://localhost:5000/api/v1",
+  baseURL: import.meta.env.VITE_API_URL || `${window.location.origin}/api/v1`,
   timeout: 90_000,
 
   // Alias conservés pour le code existant — la source de vérité est config/endpoints.js

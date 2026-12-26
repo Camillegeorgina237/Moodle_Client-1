@@ -26,9 +26,11 @@ et génération Prisma. La base `master.db` est créée par le backend à son d�
 les tokens Moodle. Sans elle, il faut recréer les profils.
 Cela peut prendre quelques minutes.
 
-**À régler ensuite dans `backend/.env`** (chacun selon son installation Moodle) :
-`MOODLE_URL` (ex. `http://localhost/moodle`) et `MOODLE_SERVICE`.
-Puis arrêter et relancer l'application.
+**À régler ensuite** (chacun selon son installation Moodle) : l'adresse de Moodle, avec
+`node launcher/adresse.mjs --moodle http://localhost/moodle --tester --relancer`,
+et `MOODLE_SERVICE` dans `backend/.env` si le service n'a pas le nom prévu.
+
+Pour plusieurs ordinateurs sur le même réseau : [docs/RESEAU_LOCAL.md](../docs/RESEAU_LOCAL.md).
 
 ## Arrêt
 

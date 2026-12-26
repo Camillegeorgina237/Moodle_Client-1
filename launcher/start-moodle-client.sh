@@ -13,9 +13,20 @@ RUN="$ROOT/launcher/.run"
 LOGS="$ROOT/launcher/logs"
 ICON="$ROOT/launcher/icon.png"
 
-BACK_PORT=5000
-FRONT_PORT=5173
-URL="http://localhost:$FRONT_PORT"
+# Ports : lus dans les .env, modifiables avec « node launcher/adresse.mjs »
+read_config() {
+  local address
+  BACK_PORT="$(sed -n 's/^CLIENT_PORT=\([0-9]\{1,\}\).*/\1/p' "$BACK/.env" 2>/dev/null | tail -1)"
+  BACK_PORT="${BACK_PORT:-5000}"
+  address="$(sed -n 's/^CLIENT_ADDRESS=\([^[:space:]]*\).*/\1/p' "$FRONT/.env" 2>/dev/null | tail -1)"
+  address="${address:-http://localhost:5173}"
+  FRONT_PORT="${address##*:}"
+  # Sur cette machine on ouvre toujours localhost : ça marche même sans réseau
+  URL="http://localhost:$FRONT_PORT"
+  NETWORK_URL=""
+  case "$address" in *//localhost:*|*//127.0.0.1:*) ;; *) NETWORK_URL="$address" ;; esac
+}
+read_config
 
 mkdir -p "$RUN" "$LOGS"
 
@@ -83,18 +94,10 @@ fi
 # ── Première exécution : préparation ────────────────────────
 notify "Démarrage de Moodle Client…"
 
-# Fichiers .env : à la création, on génère les secrets obligatoires (le backend refuse
-# de démarrer s'ils sont vides). ENCRYPTION_KEYS chiffre les mots de passe et tokens :
-# ne jamais la changer ni la perdre ensuite.
-if [ ! -f "$BACK/.env" ]; then
-  cp "$BACK/.env.example" "$BACK/.env"
-  JWT=$(node -e "console.log(require('crypto').randomBytes(48).toString('hex'))")
-  KEY=$(node -e "console.log(require('crypto').randomBytes(32).toString('base64'))")
-  sed -i -e "s|^JWT_SECRET=.*|JWT_SECRET=$JWT|" \
-         -e "s|^ENCRYPTION_KEYS=.*|ENCRYPTION_KEYS=v1:$KEY|" \
-         -e "s|^ACTIVE_KEY_ID=.*|ACTIVE_KEY_ID=v1|" "$BACK/.env"
-fi
-[ ! -f "$FRONT/.env" ] && [ -f "$FRONT/.env.example" ] && cp "$FRONT/.env.example" "$FRONT/.env"
+# Crée les .env absents (avec des clés propres à cette machine : ne jamais perdre
+# ENCRYPTION_KEYS) et recalcule l'adresse réseau si elle est en mode automatique.
+node "$ROOT/launcher/adresse.mjs" --preparer || { notify "Configuration des adresses impossible."; exit 1; }
+read_config
 
 SETUP_LOG="$LOGS/setup.log"
 : > "$SETUP_LOG"
@@ -127,12 +130,12 @@ if ! port_open "$BACK_PORT"; then
 fi
 if ! port_open "$FRONT_PORT"; then
   cd "$FRONT" || exit 1
-  setsid nohup npm run dev -- --port "$FRONT_PORT" --strictPort >"$LOGS/frontend.log" 2>&1 </dev/null &
+  setsid nohup npm run dev >"$LOGS/frontend.log" 2>&1 </dev/null &
   echo $! >"$RUN/frontend.pid"
 fi
 
 wait_port "$BACK_PORT" 60 || { notify "Le backend ne démarre pas. Voir launcher/logs/backend.log"; exit 1; }
 wait_port "$FRONT_PORT" 60 || { notify "Le frontend ne démarre pas. Voir launcher/logs/frontend.log"; exit 1; }
 
-notify "Prêt — ouverture de $URL"
+notify "Prêt — ouverture de $URL${NETWORK_URL:+ (autres ordinateurs : $NETWORK_URL)}"
 open_browser

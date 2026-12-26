@@ -6,6 +6,8 @@ import { finished } from "stream/promises";
 import { getUserMediaDir, getUserSubmissionsDir } from "../utils/storage.js";
 import type { ReadableStream as NodeReadableStream } from "stream/web";
 import { HttpError, errorMessage } from "../utils/errors.js";
+import { env } from "../config/env.js";
+import { rebaseMoodleFileUrl } from "../utils/moodleUrl.js";
 import type { UserDb } from "../config/db.js";
 import type { LocalFile } from "../../prisma/user/generated/index.js";
 
@@ -93,7 +95,8 @@ export const downloadSingleFile = async (
     throw new HttpError(404, "Ce fichier n'a pas d'URL Moodle : téléchargement impossible.");
   }
 
-  const urlObj = new URL(file.moodleUrl);
+  // L'adresse de Moodle a pu changer depuis la synchronisation : on garde celle du .env
+  const urlObj = new URL(rebaseMoodleFileUrl(file.moodleUrl, env.MOODLE_URL));
   urlObj.searchParams.delete('forcedownload');
   urlObj.searchParams.append('token', moodleToken);
   const authenticatedUrl = urlObj.toString();
