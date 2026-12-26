@@ -9,22 +9,22 @@ import { CheckCircle, FileEdit, CircleDashed, Award } from "lucide-react";
 const STATUS_STYLES = {
   [STUDENT_SUBMISSION_STATUS.NOT_SENT]: {
     className:
-      "bg-slate-100 text-slate-700 ring-slate-600/20",
+      "bg-muted text-muted-foreground ring-border",
     Icon: CircleDashed,
   },
   [STUDENT_SUBMISSION_STATUS.DRAFT]: {
     className:
-      "bg-amber-50 text-amber-800 ring-amber-600/20",
+      "bg-amber-500/10 text-amber-800 dark:text-amber-200 ring-amber-600/20",
     Icon: FileEdit,
   },
   [STUDENT_SUBMISSION_STATUS.SUBMITTED]: {
     className:
-      "bg-blue-50 text-blue-700 ring-blue-600/20",
+      "bg-blue-500/10 text-blue-800 dark:text-blue-200 ring-blue-600/20",
     Icon: CheckCircle,
   },
   [STUDENT_SUBMISSION_STATUS.GRADED]: {
     className:
-      "bg-emerald-50 text-emerald-700 ring-emerald-600/20",
+      "bg-emerald-500/10 text-emerald-800 dark:text-emerald-200 ring-emerald-600/20",
     Icon: Award,
   },
 };

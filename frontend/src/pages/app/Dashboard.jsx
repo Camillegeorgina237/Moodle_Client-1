@@ -1,4 +1,3 @@
-// pages/DashboardPage.tsx
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import Calender from "@/components/content/Calender";
@@ -53,8 +52,8 @@ export default function Dashboard() {
 
   if (loading) {
     return (
-      <div className="min-h-[calc(100vh-4rem)] bg-background flex items-center justify-center">
-        <div className="text-center rounded-2xl border border-border bg-card px-10 py-8 shadow-sm">
+      <div className="min-h-[calc(100vh-4rem)] bg-background flex items-center justify-center px-4">
+        <div className="text-center rounded-2xl border border-border bg-card px-6 sm:px-10 py-8 shadow-sm">
           <div className="animate-spin w-12 h-12 border-4 border-primary/25 border-t-primary rounded-full mx-auto mb-4"></div>
           <p className="text-muted-foreground font-medium">{t("dashboard.loading")}</p>
         </div>
@@ -64,9 +63,9 @@ export default function Dashboard() {
 
   return (
     <div className="min-h-[calc(100vh-4rem)] bg-background">
-      <div className="max-w-[1400px] mx-auto px-6 py-8">
-        <div className="mb-8 rounded-2xl border border-border bg-card/70 px-6 py-5 shadow-sm">
-          <h1 className="text-3xl font-bold tracking-tight text-foreground">{t("dashboard.title")}</h1>
+      <div className="max-w-[1400px] mx-auto px-4 sm:px-6 py-6 sm:py-8">
+        <div className="mb-6 sm:mb-8 rounded-2xl border border-border bg-card/70 px-4 sm:px-6 py-4 sm:py-5 shadow-sm">
+          <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-foreground">{t("dashboard.title")}</h1>
           <p className="text-muted-foreground text-sm mt-1.5 font-medium">
             {t("dashboard.subtitle")}
           </p>
@@ -78,12 +77,13 @@ export default function Dashboard() {
           </div>
         )}
 
-        <div className="flex flex-col xl:flex-row gap-8 items-start">
+        <div className="flex flex-col xl:flex-row gap-6 xl:gap-8 items-start">
           <div className="w-full xl:w-[350px] shrink-0 xl:sticky xl:top-24">
             <Chronologie events={events} onEventClick={setEditEvent} />
           </div>
 
-          <div className="flex-1 w-full min-w-0 rounded-2xl border border-border bg-card shadow-sm p-2 sm:p-4">
+          {/* Le calendrier a déjà sa propre carte : pas de second cadre autour */}
+          <div className="flex-1 w-full min-w-0">
             <Calender
               events={events}
               courses={courses}
