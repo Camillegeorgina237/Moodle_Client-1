@@ -147,7 +147,10 @@
       "Sam",
       "Dim"
     ],
-    "today": "Aujourd'hui"
+    "today": "Aujourd'hui",
+    "title": "Calendrier",
+    "noEventsDay": "Aucun événement ce jour-là.",
+    "eventsOfDay": "Événements du jour"
   },
   "timeline": {
     "title": "Chronologie des activités",

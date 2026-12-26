@@ -147,7 +147,10 @@
       "Sat",
       "Sun"
     ],
-    "today": "Today"
+    "today": "Today",
+    "title": "Calendar",
+    "noEventsDay": "No events on this day.",
+    "eventsOfDay": "Events of the day"
   },
   "timeline": {
     "title": "Activity timeline",
