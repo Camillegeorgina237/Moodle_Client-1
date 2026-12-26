@@ -22,15 +22,16 @@ import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
 import { createEvent, updateEvent } from "@/services/events.service";
 
-const EV_COLORS = [
-  { bg: "bg-primary/15", text: "text-primary" },
-  { bg: "bg-info/15", text: "text-info" },
-  { bg: "bg-success/15", text: "text-success" },
-  { bg: "bg-warning/15", text: "text-warning" },
-  { bg: "bg-destructive/15", text: "text-destructive" },
-  { bg: "bg-secondary", text: "text-secondary-foreground" },
-  { bg: "bg-accent", text: "text-accent-foreground" },
-];
+// Une couleur par type d'événement, les mêmes que dans la chronologie.
+const EV_COLORS = {
+  cours: { bg: "bg-success/10", text: "text-success" },
+  site: { bg: "bg-info/10", text: "text-info" },
+  categorie: { bg: "bg-primary/10", text: "text-primary" },
+  utilisateur: { bg: "bg-muted", text: "text-muted-foreground" },
+  due: { bg: "bg-warning/10", text: "text-warning" },
+  gradingdue: { bg: "bg-destructive/10", text: "text-destructive" },
+  default: { bg: "bg-muted", text: "text-muted-foreground" },
+};
 
 
 // ─── Utilitaires ─────────────────────────────────────────────────────────────
@@ -57,27 +58,31 @@ function toKey(y, m, d) {
 
 /** Pastille d'événement dans la cellule */
 function EventPill({ ev, onClick }) {
-  const c = EV_COLORS[ev.color % EV_COLORS.length];
+  const c = EV_COLORS[ev.type] ?? EV_COLORS.default;
   return (
-    <div
+    <button
+      type="button"
       title={ev.label}
+      aria-label={ev.label}
       onClick={(e) => {
         e.stopPropagation();
         onClick && onClick(ev);
       }}
-      className={`${c.bg} ${c.text} text-xs px-1.5 py-0.5 rounded-full truncate w-full mb-0.5 cursor-pointer font-medium hover:brightness-95 transition-all`}
+      className={`${c.bg} ${c.text} block text-left outline-none focus-visible:ring-2 focus-visible:ring-ring text-xs px-1.5 py-1 min-h-6 rounded-full truncate w-full mb-0.5 cursor-pointer font-medium hover:brightness-95 transition-all`}
     >
-      {ev.label}
-    </div>
+      {/* Sur téléphone la case est trop étroite pour un titre : une barre de couleur suffit. */}
+      <span className="hidden sm:inline">{ev.label}</span>
+      <span className="sm:hidden block h-1.5 my-1 rounded-full bg-current" aria-hidden="true" />
+    </button>
   );
 }
 
 /** Cellule d'un jour */
-function DayCell({ day, events = [], isToday, isSelected, onClick, onEventClick, moreLabel }) {
+function DayCell({ day, dayLabel, events = [], isToday, isSelected, onClick, onEventClick, moreLabel }) {
   return (
     <div
       onClick={onClick}
-      className={`min-h-[84px] rounded-xl p-1.5 border transition-colors ${
+      className={`min-h-[64px] sm:min-h-[84px] min-w-0 rounded-lg sm:rounded-xl p-1 sm:p-1.5 border transition-colors ${
         day ? "cursor-pointer hover:bg-muted/70" : "bg-transparent border-transparent"
       } ${
         isSelected ? "bg-accent border-primary/30 ring-1 ring-primary/20" : day ? "bg-background/40 border-border/60" : ""
@@ -85,23 +90,27 @@ function DayCell({ day, events = [], isToday, isSelected, onClick, onEventClick,
     >
       {day && (
         <>
-          <div className="mb-1">
-            {isToday ? (
-              <span className="inline-flex items-center justify-center w-6 h-6 rounded-full bg-primary text-primary-foreground text-xs font-bold shadow-sm">
-                {day}
-              </span>
-            ) : (
-              <span className={`text-sm font-medium ${isSelected ? "text-accent-foreground" : "text-foreground"}`}>
-                {day}
-              </span>
-            )}
-          </div>
+          {/* Le numéro est un vrai bouton : le jour se choisit aussi au clavier. */}
+          <button
+            type="button"
+            aria-label={dayLabel}
+            aria-pressed={isSelected}
+            aria-current={isToday ? "date" : undefined}
+            onClick={(e) => { e.stopPropagation(); onClick(); }}
+            className={`mb-1 inline-flex items-center justify-center w-6 h-6 rounded-full outline-none focus-visible:ring-2 focus-visible:ring-ring ${
+              isToday
+                ? "bg-primary text-primary-foreground text-xs font-bold shadow-sm"
+                : `text-sm font-medium ${isSelected ? "text-accent-foreground" : "text-foreground"}`
+            }`}
+          >
+            {day}
+          </button>
           <div>
             {events.slice(0, 2).map((ev) => (
               <EventPill key={ev.id} ev={ev} onClick={onEventClick} />
             ))}
             {events.length > 2 && (
-              <span className="text-[10px] text-muted-foreground pl-1">
+              <span className="text-xs text-muted-foreground pl-1 whitespace-nowrap overflow-hidden block">
                 {moreLabel(events.length - 2)}
               </span>
             )}
@@ -115,8 +124,10 @@ function DayCell({ day, events = [], isToday, isSelected, onClick, onEventClick,
 function NavBtn({ onClick, children, title }) {
   return (
     <button
+      type="button"
       onClick={onClick}
       title={title}
+      aria-label={title}
       className="w-8 h-8 rounded-md border border-border bg-card text-muted-foreground text-sm font-semibold cursor-pointer flex items-center justify-center transition-colors hover:bg-muted hover:text-foreground flex-shrink-0"
     >
       {children}
@@ -227,12 +238,10 @@ export default function Calender({
         const eventDate = new Date(event.timeStart * 1000);
         const key = toKey(eventDate.getFullYear(), eventDate.getMonth(), eventDate.getDate());
         
-        const colorIndex = event.color || (backendEvents.indexOf(event) % EV_COLORS.length);
         const eventItem = {
           ...event,
           id: event.id,
           label: event.name || event.title || event.label || t("timeline.untitled"),
-          color: colorIndex,
           type: normalizedType,
           description: event.description
         };
@@ -376,17 +385,17 @@ export default function Calender({
   };
 
   return (
-    <div className="bg-card rounded-xl border border-border p-5 font-sans">
+    <div className="bg-card rounded-xl p-2 sm:p-3 font-sans">
 
       <div className="flex items-center justify-between mb-5 flex-wrap gap-3">
         <div>
-          <h2 className="text-lg font-bold text-foreground">{t("dashboard.title")}</h2>
+          <h2 className="text-lg font-bold text-foreground">{t("calendar.title")}</h2>
           <p className="text-xs text-muted-foreground">{monthNames[month]} {year}</p>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto">
           <Select value={filterType} onValueChange={setFilterType}>
-            <SelectTrigger className="w-[185px] bg-background text-foreground border-border">
+            <SelectTrigger aria-label={t("calendar.typeLabel")} className="flex-1 sm:flex-none sm:w-[185px] bg-background text-foreground border-border">
               <SelectValue placeholder={t("calendar.typeLabel")} />
             </SelectTrigger>
             <SelectContent className="bg-popover border border-border shadow-sm text-foreground">
@@ -399,7 +408,7 @@ export default function Calender({
 
           <Button
             onClick={handleOpenDialog}
-            className="bg-primary text-primary-foreground hover:bg-primary/90 flex items-center gap-1.5 shadow-sm"
+            className="bg-primary text-primary-foreground hover:bg-primary/90 flex flex-1 sm:flex-none items-center gap-1.5 shadow-sm"
           >
             <Plus className="w-4 h-4" />
             {t("calendar.newEvent")}
@@ -412,6 +421,7 @@ export default function Calender({
           <NavBtn onClick={goToPrevYear} title={t("calendar.prevYear")}>«</NavBtn>
           <input
             type="number"
+            aria-label={t("calendar.year")}
             value={year}
             onChange={handleYearInput}
             className="w-20 text-center p-1.5 rounded-lg border border-border bg-card text-sm font-semibold text-foreground outline-none focus:ring-2 focus:ring-ring/30"
@@ -422,6 +432,7 @@ export default function Calender({
         <div className="flex items-center gap-1 flex-1 justify-center">
           <NavBtn onClick={goToPrevMonth} title={t("calendar.prevMonth")}>‹</NavBtn>
           <select
+            aria-label={t("calendar.month")}
             value={month}
             onChange={handleMonthSelect}
             className="px-2 py-1.5 rounded-lg border border-border bg-card text-sm font-medium text-foreground outline-none cursor-pointer min-w-[130px] text-center focus:ring-2 focus:ring-ring/30"
@@ -438,7 +449,7 @@ export default function Calender({
         </Button>
       </div>
 
-      <div className="grid grid-cols-7 gap-1.5 rounded-xl border border-border bg-muted/20 p-2">
+      <div className="grid grid-cols-7 gap-1 sm:gap-1.5 rounded-xl border border-border bg-muted/20 p-1 sm:p-2">
         {dayNamesShort.map((d) => (
           <div key={d} className="text-center text-xs font-semibold text-muted-foreground py-2 rounded-md bg-muted/50">
             {d}
@@ -451,6 +462,7 @@ export default function Calender({
             <DayCell
               key={idx}
               day={day}
+              dayLabel={day ? `${day} ${monthNames[month]} ${year}` : undefined}
               events={key ? (calendarEvents[key] || []) : []}
               isToday={day ? isToday(day) : false}
               isSelected={day !== null && day === selectedDay}

@@ -170,7 +170,7 @@ export function HeroSection() {
               <div className="w-10 h-10 rounded-xl bg-primary flex items-center justify-center mb-4">
                 <BookOpen className="w-5 h-5 text-white" />
               </div>
-              <p className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wider mb-1">
+              <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-1">
                 Module actif
               </p>
               <p className="text-sm font-bold text-foreground leading-snug">
@@ -180,12 +180,12 @@ export function HeroSection() {
               <div className="mt-3 h-1.5 bg-muted rounded-full overflow-hidden">
                 <div className="h-full w-[60%] bg-primary rounded-full" />
               </div>
-              <p className="text-[10px] text-muted-foreground mt-1.5">60% complété</p>
+              <p className="text-xs text-muted-foreground mt-1.5">60% complété</p>
             </div>
  
             {/* Carte prochaine session */}
             <div className="bg-primary rounded-2xl p-5 text-white shadow-md shadow-indigo-900/25">
-              <p className="text-[10px] font-semibold text-indigo-300 uppercase tracking-wider mb-1">
+              <p className="text-xs font-semibold text-indigo-300 uppercase tracking-wider mb-1">
                 Prochaine session
               </p>
               <p className="text-sm font-bold leading-snug">

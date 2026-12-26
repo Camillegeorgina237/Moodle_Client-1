@@ -23,6 +23,9 @@ export const PATHS = {
     settings:  "/app/settings",
     assignment: "/app/assignment",
     course:"/app/course",
-    mediatheque: "/app/mediatheque"
+    mediatheque: "/app/mediatheque",
+    // Une adresse par cours et par devoir : actualiser et « Précédent » fonctionnent.
+    courseDetail:     (id) => `/app/course/${id}`,
+    assignmentDetail: (id) => `/app/assignment/${id}`,
   },
 };

@@ -64,8 +64,8 @@ export default function Dashboard() {
 
   return (
     <div className="min-h-[calc(100vh-4rem)] bg-background">
-      <div className="max-w-[1400px] mx-auto px-6 py-8">
-        <div className="mb-8 rounded-2xl border border-border bg-card/70 px-6 py-5 shadow-sm">
+      <div className="max-w-[1400px] mx-auto px-4 sm:px-6 py-6 sm:py-8">
+        <div className="mb-8 rounded-2xl border border-border bg-card/70 px-4 sm:px-6 py-5 shadow-sm">
           <h1 className="text-3xl font-bold tracking-tight text-foreground">{t("dashboard.title")}</h1>
           <p className="text-muted-foreground text-sm mt-1.5 font-medium">
             {t("dashboard.subtitle")}

@@ -20,7 +20,11 @@
     "unknownDate": "Unknown date",
     "guest": "Guest",
     "continueAsGuest": "Continue as guest",
-    "open": "Open"
+    "open": "Open",
+    "retry": "Try again",
+    "refresh": "Refresh",
+    "showPassword": "Show password",
+    "hidePassword": "Hide password"
   },
   "theme": {
     "triggerLabel": "Change theme",
@@ -79,7 +83,12 @@
       "inProgress": "Synchronization in progress..."
     },
     "openMenu": "Open menu",
-    "closeMenu": "Close menu"
+    "closeMenu": "Close menu",
+    "lastSync": "Synced {{when}}",
+    "neverSynced": "Never synced",
+    "pending_one": "{{count}} change waiting",
+    "pending_other": "{{count}} changes waiting",
+    "userMenu": "Account menu"
   },
   "dashboard": {
     "title": "Dashboard",
@@ -114,7 +123,7 @@
     "nextYear": "Next year",
     "prevMonth": "Previous month",
     "nextMonth": "Next month",
-    "more": "+{{count}} more",
+    "more": "+{{count}}",
     "months": [
       "January",
       "February",
@@ -147,7 +156,10 @@
       "Sat",
       "Sun"
     ],
-    "today": "Today"
+    "today": "Today",
+    "title": "Calendar",
+    "year": "Year",
+    "month": "Month"
   },
   "timeline": {
     "title": "Activity timeline",
@@ -200,7 +212,8 @@
       "teacher": "Teacher",
       "admin": "Administrator",
       "student": "Student"
-    }
+    },
+    "openProfile": "Sign in with the profile {{name}}"
   },
   "authFooter": {
     "reserved": "All rights reserved",
@@ -317,7 +330,22 @@
     "passwordUpdated": "Password updated successfully!",
     "passwordMismatch": "Passwords do not match",
     "passwordMin": "Password must be at least 8 characters",
-    "wrongCurrent": "Current password is incorrect"
+    "wrongCurrent": "Current password is incorrect",
+    "emailHint": "The email identifies the local profile and cannot be changed.",
+    "moodleId": "Moodle username",
+    "role": "Role",
+    "nameRequired": "The name cannot be empty.",
+    "saved": "Profile saved. It will be sent to Moodle at the next sync.",
+    "saveError": "Could not save the profile.",
+    "photoPreview": "Preview only: the photo is not saved yet.",
+    "intro": "Your details from your Moodle account. Changes are saved locally, then synced with Moodle.",
+    "fillAll": "Please fill in every field.",
+    "passwordError": "Could not change the password.",
+    "localPassword": "Local password for this client. Your Moodle password does not change.",
+    "deleteTitle": "Delete account",
+    "deleteDesc": "Once your account is deleted, all its data is lost for good. First download anything you want to keep.",
+    "notAvailable": "Not available yet.",
+    "deleteButton": "Delete account"
   },
   "coursesPage": {
     "title": "My courses",
@@ -325,7 +353,15 @@
     "searchPlaceholder": "Search a course...",
     "noCourses": "No courses found",
     "create": "Create course",
-    "emptyDesc": "You are not enrolled in any course yet."
+    "emptyDesc": "You are not enrolled in any course yet.",
+    "space": "Courses",
+    "back": "Back to dashboard",
+    "loading": "Loading courses...",
+    "loadError": "Could not load the courses",
+    "noMatch": "No course matches your search.",
+    "emptyHint": "Your courses will appear here once available. Try syncing.",
+    "created": "Courses you created",
+    "explore": "Explore other courses"
   },
   "assignmentsPage": {
     "title": "Assignments",
@@ -333,7 +369,23 @@
     "empty": "No assignments found",
     "status": "Status",
     "dueDate": "Due date",
-    "course": "Course"
+    "course": "Course",
+    "introTeacher": "Track submissions and grade your students' work.",
+    "introStudent": "Browse your courses, read the instructions and hand in your work.",
+    "toGrade": "To grade",
+    "todo": "To do",
+    "finished": "Finished",
+    "submissions": "My submissions",
+    "searchTeacher": "Search by course or assignment...",
+    "searchInCourse": "Search in this course...",
+    "backToCourses": "Back to courses",
+    "backToList": "Back to assignments",
+    "notFound": "Assignment not found",
+    "count_one": "{{count}} assignment",
+    "count_other": "{{count}} assignments",
+    "emptyTodo": "No assignment to hand in right now.",
+    "emptyFinished": "No finished assignment (past due and graded).",
+    "emptySubmissions": "No submitted or graded assignment yet."
   },
   "mediaPage": {
     "title": "Media library",
@@ -344,7 +396,17 @@
     "docs": "Documents",
     "images": "Images",
     "videos": "Videos",
-    "archives": "Archives"
+    "archives": "Archives",
+    "refresh": "Refresh the list",
+    "downloadAll": "Download all",
+    "download": "Download",
+    "downloading": "Downloading...",
+    "downloaded": "File available offline",
+    "allDownloaded": "All files are available offline",
+    "partial": "{{done}} of {{total}} files downloaded",
+    "availableOffline": "Available offline",
+    "onlineOnly": "Online only",
+    "all": "All"
   },
   "commonExtra": {
     "saveSuccess": "Saved",
@@ -358,57 +420,16 @@
     "loading": "Loading..."
   },
   "home": {
-    "badge": "A modern learning platform",
-    "title1": "Learn.",
-    "title2": "Grow.",
-    "title3": "Succeed.",
-    "subtitle": "Access quality courses, track your progress, and build skills at your pace, wherever you are.",
-    "ctaStart": "Get started",
-    "ctaCatalog": "View catalog",
-    "stats": {
-      "courses": "Available courses",
-      "students": "Active students",
-      "access": "Content access"
-    },
-    "activeModule": "Active module",
-    "moduleName": "Introduction to the platform",
-    "nextSession": "Next session",
-    "sessionName": "Practical workshop",
-    "sessionWhen": "Today · 2:00 PM",
-    "whyTitle": "Why choose our platform?",
-    "whySubtitle": "Everything you need to learn effectively.",
+    "title": "Your Moodle courses, even without a connection.",
+    "subtitle": "Read your courses, prepare assignments and open your files offline. Everything syncs with Moodle when you are back online.",
+    "ctaStart": "Sign in",
     "cards": {
-      "c1Title": "Structured courses",
-      "c1Desc": "Clear, progressive content to help you move forward with confidence.",
-      "c2Title": "Active community",
-      "c2Desc": "Learn with other students and stay motivated.",
-      "c3Title": "Flexible access",
-      "c3Desc": "Access your resources online and offline when you need them."
-    },
-    "featuredLabel": "Course preview",
-    "featuredBadge": "Featured course",
-    "featuredTitle": "Master the basics and progress quickly",
-    "featuredDesc": "A learning path designed to help you understand essentials, practice, and succeed in your assessments.",
-    "features": {
-      "f1": "Accessible and organized content",
-      "f2": "Clear progress tracking",
-      "f3": "Resources available offline"
-    },
-    "featuredCta": "Explore course",
-    "testimonialsTitle": "Trusted by learners",
-    "testimonialsSubtitle": "Happy learners, everywhere.",
-    "testimonials": {
-      "t1q": "The interface is clear and offline mode is really useful.",
-      "t1n": "Amina K.",
-      "t1r": "Student",
-      "t2q": "I can find my courses easily and sync works well.",
-      "t2n": "David M.",
-      "t2r": "Learner",
-      "t3q": "Dark mode looks great and reading is comfortable.",
-      "t3n": "Sarah L.",
-      "t3r": "Student"
-    },
-    "ctaTitle": "Ready to start?",
-    "ctaDesc": "Sign in and access your learning space."
+      "c1Title": "Prepare assignments",
+      "c1Desc": "Read the instructions, save a draft and check your grades.",
+      "c2Title": "Keep your files",
+      "c2Desc": "Download course material and open it without a connection.",
+      "c3Title": "Sync with Moodle",
+      "c3Desc": "Your changes go to Moodle, new content comes to you."
+    }
   }
 }

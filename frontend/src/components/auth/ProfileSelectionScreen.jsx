@@ -76,7 +76,11 @@ function ProfileCard({ profile, onSelect, t, locale }) {
 
   return (
     <Card
-      className="group cursor-pointer border-transparent bg-card shadow-sm transition-all duration-300 hover:-translate-y-2 hover:shadow-xl ring-1 ring-border/60 hover:ring-primary/40 overflow-hidden w-full sm:w-[260px] shrink-0"
+      role="button"
+      tabIndex={0}
+      aria-label={t("profileSelection.openProfile", { name: profile.name })}
+      onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onSelect(); } }}
+      className="group cursor-pointer outline-none focus-visible:ring-4 focus-visible:ring-ring border-transparent bg-card shadow-sm transition-all duration-300 hover:-translate-y-2 hover:shadow-xl ring-1 ring-border/60 hover:ring-primary/40 overflow-hidden w-full sm:w-[260px] shrink-0"
       onClick={onSelect}
     >
       <div className="h-16 w-full bg-linear-to-b from-primary/10 to-transparent"></div>
@@ -88,7 +92,7 @@ function ProfileCard({ profile, onSelect, t, locale }) {
             </div>
           </div>
           {meta && (
-            <Badge variant="secondary" className="absolute -bottom-2 left-1/2 -translate-x-1/2 gap-1 whitespace-nowrap text-[10px] font-semibold bg-card shadow-sm ring-1 ring-border">
+            <Badge variant="secondary" className="absolute -bottom-2 left-1/2 -translate-x-1/2 gap-1 whitespace-nowrap text-xs font-semibold bg-card shadow-sm ring-1 ring-border">
               <meta.Icon className="h-3 w-3 text-primary" />
               {meta.label}
             </Badge>
@@ -112,7 +116,11 @@ function ProfileCard({ profile, onSelect, t, locale }) {
 function AddProfileCard({ onClick, disabled, t }) {
   return (
     <Card
-      className={`group border-dashed border-2 bg-muted/50 shadow-none transition-all duration-300 w-full sm:w-[260px] shrink-0 ${!disabled ? "cursor-pointer hover:-translate-y-2 hover:border-primary/40 hover:bg-card hover:shadow-xl" : "opacity-60 grayscale cursor-not-allowed"}`}
+      role="button"
+      tabIndex={disabled ? -1 : 0}
+      aria-disabled={disabled}
+      onKeyDown={(e) => { if (!disabled && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); onClick(); } }}
+      className={`group outline-none focus-visible:ring-4 focus-visible:ring-ring border-dashed border-2 bg-muted/50 shadow-none transition-all duration-300 w-full sm:w-[260px] shrink-0 ${!disabled ? "cursor-pointer hover:-translate-y-2 hover:border-primary/40 hover:bg-card hover:shadow-xl" : "opacity-60 grayscale cursor-not-allowed"}`}
       onClick={!disabled ? onClick : undefined}
     >
       <CardContent className="flex h-full min-h-[260px] flex-col items-center justify-center gap-4 p-6 text-center">
@@ -163,7 +171,7 @@ export default function ProfileSelectionScreen() {
               </div>
               <div>
                 <h1 className="text-xl font-bold tracking-tight">{t("profileSelection.who")}</h1>
-                <p className="text-xs text-primary-foreground/80 font-medium">{t("profileSelection.subtitle")}</p>
+                <p className="text-xs text-primary-foreground font-medium">{t("profileSelection.subtitle")}</p>
               </div>
             </div>
 
@@ -188,7 +196,7 @@ export default function ProfileSelectionScreen() {
             <h2 className="text-3xl font-extrabold tracking-tight sm:text-4xl text-primary-foreground">
               {t("profileSelection.hello")}
             </h2>
-            <p className="mx-auto mt-3 max-w-lg text-primary-foreground/90 sm:text-base">
+            <p className="mx-auto mt-3 max-w-lg text-primary-foreground sm:text-base">
               {t("profileSelection.subtitle")}
             </p>
           </div>

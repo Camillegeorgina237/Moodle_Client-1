@@ -13,11 +13,11 @@ export function StudentCourseList({ courseGroups, onSelectCourse }) {
             key={course.id}
             type="button"
             onClick={() => onSelectCourse({ course, assignments })}
-            className="group text-left flex flex-col rounded-2xl border border-border bg-card p-5 shadow-sm hover:shadow-md hover:border-indigo-200 hover:-translate-y-0.5 transition-all duration-300 animate-in fade-in slide-in-from-bottom-2"
+            className="group text-left flex flex-col rounded-2xl border border-border bg-card p-5 shadow-sm hover:shadow-md hover:border-primary/40 hover:-translate-y-0.5 transition-all duration-300 animate-in fade-in slide-in-from-bottom-2"
             style={{ animationDelay: `${index * 60}ms`, animationFillMode: "backwards" }}
           >
             <div className="flex items-start justify-between gap-3 mb-4">
-              <div className="w-11 h-11 rounded-xl bg-primary/10 flex items-center justify-center shrink-0 group-hover:bg-indigo-100 transition-colors">
+              <div className="w-11 h-11 rounded-xl bg-primary/10 flex items-center justify-center shrink-0 group-hover:bg-primary/20 transition-colors">
                 <BookOpen className="w-5 h-5 text-primary" />
               </div>
               <span className="inline-flex items-center gap-1 text-xs font-bold text-primary bg-primary/10 px-2.5 py-1 rounded-full">
@@ -36,7 +36,7 @@ export function StudentCourseList({ courseGroups, onSelectCourse }) {
             )}
 
             {nextDue && (
-              <p className="text-xs text-muted-foreground flex items-center gap-1.5 mt-auto pt-3 border-t border-slate-100">
+              <p className="text-xs text-muted-foreground flex items-center gap-1.5 mt-auto pt-3 border-t border-border">
                 <Calendar className="w-3.5 h-3.5" />
                 Prochaine échéance :{" "}
                 {new Date(nextDue.dueDate * 1000).toLocaleDateString("fr-FR", {

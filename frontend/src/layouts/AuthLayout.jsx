@@ -32,10 +32,6 @@ function AuthLayout() {
                             </div>
                             <div className="text-center text-xs text-muted-foreground leading-relaxed">
                                 <span>&copy;2026 Moodle Client. {t("authFooter.reserved")}.</span>
-                                <span>&nbsp;&bull;&nbsp;</span>
-                                <a href="/terms" className='hover:text-primary'>{t("authFooter.terms")}</a>
-                                <span>&nbsp;&bull;&nbsp;</span>
-                                <a href="/policy" className='hover:text-primary'>{t("authFooter.policy")}</a>
                             </div>
                         </div>
                     </div>

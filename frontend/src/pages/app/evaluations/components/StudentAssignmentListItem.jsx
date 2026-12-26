@@ -21,7 +21,7 @@ export function StudentAssignmentListItem({ assignment, onClick, showGrade = fal
     <button
       type="button"
       onClick={onClick}
-      className="group w-full text-left flex items-center gap-4 rounded-xl border border-border bg-card p-4 sm:p-5 shadow-sm hover:shadow-md hover:border-indigo-200 hover:-translate-y-0.5 transition-all duration-300"
+      className="group w-full text-left flex items-center gap-4 rounded-xl border border-border bg-card p-4 sm:p-5 shadow-sm hover:shadow-md hover:border-primary/40 hover:-translate-y-0.5 transition-all duration-300"
     >
       <div className="w-10 h-10 rounded-lg bg-muted/40 group-hover:bg-primary/10 flex items-center justify-center shrink-0 transition-colors">
         <FileText className="w-5 h-5 text-muted-foreground group-hover:text-primary transition-colors" />
@@ -36,9 +36,9 @@ export function StudentAssignmentListItem({ assignment, onClick, showGrade = fal
         </p>
         <div className="flex flex-wrap items-center gap-2 mt-2">
           <StudentStatusBadge assignment={assignment} showGrade={showGradeOnList} />
-          <span className="text-slate-300 hidden sm:inline">·</span>
-          <Calendar className={`w-3.5 h-3.5 ${isLate ? "text-red-500" : "text-muted-foreground"}`} />
-          <span className={`text-xs font-medium ${isLate ? "text-red-600" : "text-muted-foreground"}`}>
+          <span className="text-muted-foreground hidden sm:inline">·</span>
+          <Calendar className={`w-3.5 h-3.5 ${isLate ? "text-destructive" : "text-muted-foreground"}`} />
+          <span className={`text-xs font-medium ${isLate ? "text-destructive" : "text-muted-foreground"}`}>
             {assignment.dueDate
               ? new Date(assignment.dueDate * 1000).toLocaleDateString("fr-FR", {
                   day: "numeric",
@@ -52,12 +52,12 @@ export function StudentAssignmentListItem({ assignment, onClick, showGrade = fal
 
       {showGradeOnList && grade != null && (
         <div className="shrink-0 text-right">
-          <p className="text-lg font-black text-emerald-600">{grade}</p>
-          <p className="text-[10px] text-muted-foreground font-medium">/{maxGrade}</p>
+          <p className="text-lg font-black text-success">{grade}</p>
+          <p className="text-xs text-muted-foreground font-medium">/{maxGrade}</p>
         </div>
       )}
 
-      <ChevronRight className="w-5 h-5 text-slate-300 group-hover:text-primary shrink-0 transition-colors" />
+      <ChevronRight className="w-5 h-5 text-muted-foreground group-hover:text-primary shrink-0 transition-colors" />
     </button>
   );
 }

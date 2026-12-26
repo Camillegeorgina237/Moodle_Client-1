@@ -18,6 +18,7 @@ function Settings() {
           <Button
             variant="ghost"
             size="icon"
+            aria-label={t("common.back")}
             onClick={() => navigate(PATHS.app.dashboard)}
             className="text-muted-foreground hover:text-foreground"
           >

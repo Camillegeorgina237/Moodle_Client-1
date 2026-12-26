@@ -27,6 +27,7 @@ import {
 import { getAllLocalFiles, downloadFile, serveFile } from "@/services/files.service";
 import { useAuth } from "@/context/AuthContext";
 import { toast } from "sonner";
+import { loadDownloadedFiles, saveDownloadedFiles } from "@/utils/downloads";
 
 // Helper for formatting file size
 function formatBytes(bytes, decimals = 2) {
@@ -44,25 +45,25 @@ function getFileTypeConfig(filename, mimeType) {
   const mime = mimeType?.toLowerCase() || "";
 
   if (ext === "pdf" || mime.includes("pdf")) {
-    return { icon: FileText, bg: "bg-red-50 text-red-600 border-red-100", label: "PDF" };
+    return { icon: FileText, bg: "bg-red-500/10 text-red-700 dark:text-red-300 border-red-500/20", label: "PDF" };
   }
   if (["doc", "docx", "txt", "rtf", "odt"].includes(ext) || mime.includes("text") || mime.includes("word")) {
-    return { icon: FileText, bg: "bg-blue-50 text-blue-600 border-blue-100", label: "Document" };
+    return { icon: FileText, bg: "bg-blue-500/10 text-blue-700 dark:text-blue-300 border-blue-500/20", label: "Document" };
   }
   if (["xls", "xlsx", "csv", "ods"].includes(ext) || mime.includes("excel") || mime.includes("spreadsheet")) {
-    return { icon: FileText, bg: "bg-emerald-50 text-emerald-600 border-emerald-100", label: "Tableur" };
+    return { icon: FileText, bg: "bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border-emerald-500/20", label: "Tableur" };
   }
   if (["png", "jpg", "jpeg", "gif", "svg", "webp"].includes(ext) || mime.includes("image")) {
-    return { icon: Image, bg: "bg-purple-50 text-purple-600 border-purple-100", label: "Image" };
+    return { icon: Image, bg: "bg-purple-500/10 text-purple-700 dark:text-purple-300 border-purple-500/20", label: "Image" };
   }
   if (["mp4", "mkv", "avi", "mov", "webm"].includes(ext) || mime.includes("video")) {
-    return { icon: Video, bg: "bg-pink-50 text-pink-600 border-pink-100", label: "Vidéo" };
+    return { icon: Video, bg: "bg-pink-500/10 text-pink-700 dark:text-pink-300 border-pink-500/20", label: "Vidéo" };
   }
   if (["zip", "rar", "7z", "tar", "gz"].includes(ext) || mime.includes("zip") || mime.includes("archive")) {
-    return { icon: FileArchive, bg: "bg-amber-50 text-amber-600 border-amber-100", label: "Archive" };
+    return { icon: FileArchive, bg: "bg-amber-500/10 text-amber-700 dark:text-amber-300 border-amber-500/20", label: "Archive" };
   }
 
-  return { icon: File, bg: "bg-muted/40 text-muted-foreground border-slate-100", label: "Fichier" };
+  return { icon: File, bg: "bg-muted/40 text-muted-foreground border-border", label: "Fichier" };
 }
 
 export default function Mediatheque() {
@@ -76,11 +77,8 @@ export default function Mediatheque() {
   const [downloadingIds, setDownloadingIds] = useState(new Set());
   const [bulkDownloading, setBulkDownloading] = useState(false);
 
-  // Sync set with localStorage
-  const [downloadedFiles, setDownloadedFiles] = useState(() => {
-    const stored = localStorage.getItem("downloadedFiles");
-    return stored ? new Set(JSON.parse(stored)) : new Set();
-  });
+  // Fichiers téléchargés par ce profil
+  const [downloadedFiles, setDownloadedFiles] = useState(loadDownloadedFiles);
 
   const loadFiles = async (silent = false) => {
     try {
@@ -100,7 +98,7 @@ export default function Mediatheque() {
   }, []);
 
   useEffect(() => {
-    localStorage.setItem("downloadedFiles", JSON.stringify([...downloadedFiles]));
+    saveDownloadedFiles(downloadedFiles);
   }, [downloadedFiles]);
 
   const handleDownload = async (fileId) => {
@@ -113,7 +111,7 @@ export default function Mediatheque() {
       setDownloadingIds((prev) => new Set([...prev, fileId]));
       await downloadFile(fileId);
       setDownloadedFiles((prev) => new Set([...prev, fileId]));
-      toast.success(t("commonExtra.saveSuccess"));
+      toast.success(t("mediaPage.downloaded"));
       await loadFiles(true); // reload list silently
     } catch (error) {
       toast.error(t("common.error"), { description: error.message || t("common.error") });
@@ -142,7 +140,7 @@ export default function Mediatheque() {
   const handleDownloadAll = async () => {
     const pending = files.filter((f) => !f.isDownloaded && !downloadedFiles.has(f.id));
     if (pending.length === 0) {
-      toast.info(t("commonExtra.saveSuccess"));
+      toast.info(t("mediaPage.allDownloaded"));
       return;
     }
 
@@ -153,7 +151,7 @@ export default function Mediatheque() {
 
     try {
       setBulkDownloading(true);
-      toast.info(t("pageLoader.text") + "...");
+      toast.info(t("mediaPage.downloading"));
       
       let successCount = 0;
       for (const file of pending) {
@@ -167,13 +165,13 @@ export default function Mediatheque() {
       }
 
       if (successCount === pending.length) {
-        toast.success(t("commonExtra.saveSuccess"));
+        toast.success(t("mediaPage.allDownloaded"));
       } else {
-        toast.warning(`${successCount}/${pending.length} fichiers téléchargés`);
+        toast.warning(t("mediaPage.partial", { done: successCount, total: pending.length }));
       }
       await loadFiles(true);
     } catch {
-      toast.error("Erreur lors de l'export sélectif");
+      toast.error(t("common.error"));
     } finally {
       setBulkDownloading(false);
     }
@@ -233,7 +231,8 @@ export default function Mediatheque() {
             size="sm"
             disabled={loading}
             className="border-border text-foreground/90 h-10 px-4 rounded-xl"
-            title={t("nav.sync")}
+            title={t("mediaPage.refresh")}
+            aria-label={t("mediaPage.refresh")}
           >
             <RefreshCw className={`w-4 h-4 ${loading ? "animate-spin" : ""}`} />
           </Button>
@@ -242,17 +241,17 @@ export default function Mediatheque() {
             onClick={handleDownloadAll}
             disabled={bulkDownloading || loading}
             size="sm"
-            className="bg-primary hover:bg-primary/95 text-white h-10 px-4 rounded-xl font-bold gap-2 shadow-sm"
+            className="bg-primary hover:bg-primary/95 text-primary-foreground h-10 px-4 rounded-xl font-bold gap-2 shadow-sm"
           >
             {bulkDownloading ? (
               <>
                 <Loader2 className="w-4 h-4 animate-spin" />
-                {t("pageLoader.text")}...
+                {t("mediaPage.downloading")}
               </>
             ) : (
               <>
                 <CloudDownload className="w-4 h-4" />
-                {t("nav.sync")}
+                {t("mediaPage.downloadAll")}
               </>
             )}
           </Button>
@@ -260,30 +259,30 @@ export default function Mediatheque() {
       </div>
 
       {/* STATS DE LA MÉDIATHÈQUE */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <Card className="border border-border/60 rounded-3xl shadow-sm bg-card overflow-hidden p-6 flex items-center justify-between">
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4">
+        <Card className="border border-border/60 rounded-3xl shadow-sm bg-card overflow-hidden p-4 sm:p-6 flex-row gap-3 items-center justify-between">
           <div>
             <p className="text-xs font-bold text-muted-foreground uppercase tracking-widest">{t("mediaPage.title")}</p>
             <h3 className="text-3xl font-black text-foreground mt-2">{totalFiles}</h3>
           </div>
-          <div className="p-3 bg-blue-50 text-blue-600 rounded-2xl">
+          <div className="p-3 bg-info/10 text-info rounded-2xl">
             <Server className="w-6 h-6" />
           </div>
         </Card>
 
-        <Card className="border border-border/60 rounded-3xl shadow-sm bg-card overflow-hidden p-6 flex items-center justify-between">
+        <Card className="border border-border/60 rounded-3xl shadow-sm bg-card overflow-hidden p-4 sm:p-6 flex-row gap-3 items-center justify-between">
           <div>
-            <p className="text-xs font-bold text-muted-foreground uppercase tracking-widest">Dispo hors-ligne</p>
-            <h3 className="text-3xl font-black text-emerald-600 mt-2">{offlineFilesCount}</h3>
+            <p className="text-xs font-bold text-muted-foreground uppercase tracking-widest">{t("mediaPage.availableOffline")}</p>
+            <h3 className="text-3xl font-black text-success mt-2">{offlineFilesCount}</h3>
           </div>
-          <div className="p-3 bg-emerald-50 text-emerald-600 rounded-2xl">
+          <div className="p-3 bg-success/10 text-success rounded-2xl">
             <CheckCircle2 className="w-6 h-6" />
           </div>
         </Card>
 
-        <Card className="border border-border/60 rounded-3xl shadow-sm bg-card overflow-hidden p-6 flex items-center justify-between">
+        <Card className="border border-border/60 rounded-3xl shadow-sm bg-card overflow-hidden p-4 sm:p-6 flex-row gap-3 items-center justify-between">
           <div>
-            <p className="text-xs font-bold text-muted-foreground uppercase tracking-widest">En ligne seulement</p>
+            <p className="text-xs font-bold text-muted-foreground uppercase tracking-widest">{t("mediaPage.onlineOnly")}</p>
             <h3 className="text-3xl font-black text-muted-foreground mt-2">{onlineOnlyCount}</h3>
           </div>
           <div className="p-3 bg-muted/40 text-muted-foreground rounded-2xl">
@@ -293,13 +292,14 @@ export default function Mediatheque() {
       </div>
 
       {/* RECHERCHE ET FILTRES */}
-      <Card className="border border-border/60 rounded-3xl shadow-sm bg-card p-5 md:p-6 space-y-4">
+      <Card className="border border-border/60 rounded-3xl shadow-sm bg-card p-5 md:p-6 gap-4">
         <div className="flex flex-col md:flex-row gap-3">
           <div className="relative flex-1">
             <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
             <Input
               type="text"
               placeholder={t("mediaPage.searchPlaceholder")}
+              aria-label={t("mediaPage.searchPlaceholder")}
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               className="pl-10 h-10 border-border focus-visible:ring-primary focus-visible:ring-offset-0 rounded-xl"
@@ -315,7 +315,7 @@ export default function Mediatheque() {
                   : "bg-card hover:bg-muted text-muted-foreground border-border"
               }`}
             >
-              {t("common.all", { defaultValue: "Tous" })}
+              {t("mediaPage.all")}
             </button>
             <button
               onClick={() => setActiveOfflineFilter("cached")}
@@ -344,9 +344,9 @@ export default function Mediatheque() {
 
         {/* Type Filter pills */}
         <div className="flex items-center gap-2 overflow-x-auto pb-1">
-          <span className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest mr-2">{t("mediaPage.extensions", { defaultValue: "Extensions" })}:</span>
+          <span className="text-xs font-bold text-muted-foreground uppercase tracking-widest mr-2">{t("mediaPage.extensions", { defaultValue: "Extensions" })}:</span>
           {[
-            { id: "all", label: t("common.all", { defaultValue: "All" }) },
+            { id: "all", label: t("mediaPage.all") },
             { id: "docs", label: t("mediaPage.docs", { defaultValue: "Documents" }) },
             { id: "images", label: t("mediaPage.images", { defaultValue: "Images" }) },
             { id: "videos", label: t("mediaPage.videos", { defaultValue: "Videos" }) },
@@ -382,7 +382,7 @@ export default function Mediatheque() {
           </p>
         </Card>
       ) : (
-        <Card className="border border-border/60 rounded-3xl shadow-sm bg-card overflow-hidden">
+        <Card className="border border-border/60 rounded-3xl shadow-sm bg-card overflow-hidden py-0 gap-0">
           <div className="divide-y divide-border">
             {filteredFiles.map((file) => {
               const fileIdConfig = getFileTypeConfig(file.filename, file.mimeType);
@@ -409,11 +409,11 @@ export default function Mediatheque() {
                         <div className="w-1 h-1 rounded-full bg-border"></div>
                         <span className="text-muted-foreground font-semibold text-xs">{fileIdConfig.label}</span>
                         {isLocal ? (
-                          <Badge variant="secondary" className="bg-success/10 text-success hover:bg-success/10 font-bold border border-success/20 text-[10px] h-5 py-0 px-2 rounded-full">
+                          <Badge variant="secondary" className="bg-success/10 text-success hover:bg-success/10 font-bold border border-success/20 text-xs h-5 py-0 px-2 rounded-full">
                             {t("common.offline")}
                           </Badge>
                         ) : (
-                          <Badge variant="secondary" className="bg-muted text-muted-foreground hover:bg-muted font-bold border border-border text-[10px] h-5 py-0 px-2 rounded-full">
+                          <Badge variant="secondary" className="bg-muted text-muted-foreground hover:bg-muted font-bold border border-border text-xs h-5 py-0 px-2 rounded-full">
                             {t("common.online")}
                           </Badge>
                         )}
@@ -429,7 +429,7 @@ export default function Mediatheque() {
                         variant="outline"
                         className="h-9 px-4 rounded-xl border-border text-foreground/90 font-bold hover:bg-muted gap-1.5"
                       >
-                        <Eye className="w-4 h-4 text-emerald-500" />
+                        <Eye className="w-4 h-4 text-success" />
                         {t("common.open", { defaultValue: "Open" })}
                       </Button>
                     ) : (
@@ -437,17 +437,17 @@ export default function Mediatheque() {
                         onClick={() => handleDownload(file.id)}
                         disabled={isCurrentDownloading}
                         size="sm"
-                        className="h-9 px-4 rounded-xl bg-primary hover:bg-primary/95 text-white font-bold gap-1.5"
+                        className="h-9 px-4 rounded-xl bg-primary hover:bg-primary/95 text-primary-foreground font-bold gap-1.5"
                       >
                         {isCurrentDownloading ? (
                           <>
                             <Loader2 className="w-4 h-4 animate-spin" />
-                            {t("pageLoader.text")}...
+                            {t("mediaPage.downloading")}
                           </>
                         ) : (
                           <>
                             <CloudDownload className="w-4 h-4" />
-                            {t("common.save")}
+                            {t("mediaPage.download")}
                           </>
                         )}
                       </Button>

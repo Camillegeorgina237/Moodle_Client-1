@@ -111,18 +111,18 @@ export function Chronologie({ events = [], onEventClick }) {
   const locale = i18n.language?.startsWith("fr") ? "fr-FR" : "en-US";
 
   return (
-    <Card className="bg-card border border-border shadow-sm">
-      <CardHeader className="pb-3 border-b border-border/70 bg-muted/20">
+    <Card className="bg-card border border-border shadow-sm py-0 gap-0 overflow-hidden">
+      <CardHeader className="py-4! border-b border-border/70 bg-muted/20">
         <CardTitle className="text-lg font-bold text-foreground">
           {t("timeline.title")}
         </CardTitle>
       </CardHeader>
 
-      <CardContent className="space-y-4 pt-4">
+      <CardContent className="space-y-4 py-4">
         <div className="space-y-2">
           <label className="text-xs font-medium text-muted-foreground">{t("timeline.deadline")}</label>
           <Select value={filterDate} onValueChange={setFilterDate}>
-            <SelectTrigger className="w-full bg-background border-border text-foreground">
+            <SelectTrigger aria-label={t("timeline.deadline")} className="w-full bg-background border-border text-foreground">
               <SelectValue />
             </SelectTrigger>
             <SelectContent className="bg-popover border-border">
@@ -136,7 +136,7 @@ export function Chronologie({ events = [], onEventClick }) {
         <div className="space-y-2">
           <label className="text-xs font-medium text-muted-foreground">{t("timeline.eventType")}</label>
           <Select value={filterType} onValueChange={setFilterType}>
-            <SelectTrigger className="w-full bg-background border-border text-foreground">
+            <SelectTrigger aria-label={t("timeline.eventType")} className="w-full bg-background border-border text-foreground">
               <SelectValue />
             </SelectTrigger>
             <SelectContent className="bg-popover border border-border shadow-sm text-foreground">
@@ -167,10 +167,11 @@ export function Chronologie({ events = [], onEventClick }) {
                 });
 
                 return (
-                  <div
+                  <button
+                    type="button"
                     key={event.id}
                     onClick={() => onEventClick && onEventClick(event)}
-                    className="flex items-start gap-3 p-3 rounded-xl hover:bg-muted/70 cursor-pointer transition-colors border border-border/60 bg-background/40 hover:border-primary/20"
+                    className="w-full text-left outline-none focus-visible:ring-2 focus-visible:ring-ring flex items-start gap-3 p-3 rounded-xl hover:bg-muted/70 cursor-pointer transition-colors border border-border/60 bg-background/40 hover:border-primary/20"
                   >
                     <div className={`p-2 rounded-lg ${typeConfig.bg} shrink-0`}>
                       <Icon className={`h-4 w-4 ${typeConfig.color}`} />
@@ -188,10 +189,10 @@ export function Chronologie({ events = [], onEventClick }) {
                         {formattedDate}
                       </p>
                       {event.courseName && (
-                        <p className="text-xs text-muted-foreground/80 truncate">{event.courseName}</p>
+                        <p className="text-xs text-muted-foreground truncate">{event.courseName}</p>
                       )}
                     </div>
-                  </div>
+                  </button>
                 );
               })
             ) : (

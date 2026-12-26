@@ -1,11 +1,32 @@
-@import url('https://fonts.googleapis.com/css2?family=Google+Sans+Flex:opsz,wght@6..144,1..1000&display=swap');
-@import url('https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&display=swap');
-@import url('https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,100..900;1,100..900&display=swap');
-@import url('https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&display=swap');
-
 @import "tailwindcss";
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
+
+/* Police Inter livrée avec l'application : le texte garde le même aspect hors ligne. */
+@font-face {
+    font-family: "Inter";
+    font-style: normal;
+    font-display: swap;
+    font-weight: 100 900;
+    src: url("./assets/fonts/inter-latin-ext-wght-normal.woff2") format("woff2");
+    unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+    font-family: "Inter";
+    font-style: normal;
+    font-display: swap;
+    font-weight: 100 900;
+    src: url("./assets/fonts/inter-latin-wght-normal.woff2") format("woff2");
+    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+    font-family: "Inter";
+    font-style: italic;
+    font-display: swap;
+    font-weight: 100 900;
+    src: url("./assets/fonts/inter-latin-wght-italic.woff2") format("woff2");
+    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
 
 @custom-variant dark (&:is(.dark *));
 
@@ -49,6 +70,10 @@
     --color-sidebar-border: var(--sidebar-border);
     --color-sidebar-ring: var(--sidebar-ring);
 
+    /* Texte orange : #FF8A2B n'a que 2,35:1 de contraste sur blanc. La classe
+       text-primary utilise donc une teinte lisible, les fonds gardent l'orange. */
+    --text-color-primary: var(--primary-text);
+
     /* Couleurs de branding */
     --color-brand: #FF8A2B;
     --color-brand-accent: #38BDF8;
@@ -71,9 +96,6 @@
 
     /* Polices personnelles */
     --font-inter: "Inter", ui-sans-serif, system-ui, sans-serif;
-    --font-montserrat: "Montserrat", Helvetica, Arial, sans-serif;
-    --font-poppins: "Poppins", "Helvetica Neue", Helvetica, Arial, sans-serif;
-    --font-google: "Google Sans Flex", Roboto, system-ui, sans-serif;
 }
 
 :root {
@@ -86,13 +108,14 @@
     --popover-foreground: #16263A;
     --primary: #FF8A2B;
     --primary-foreground: #1F2937;
+    --primary-text: #A14A00;
     --secondary: #E7F2FA;
     --secondary-foreground: #0F5F8F;
     --muted: #E4EDF5;
-    --muted-foreground: #5B6F85;
+    --muted-foreground: #4F6277;
     --accent: #FFF1E6;
     --accent-foreground: #A14A00;
-    --destructive: #D92D20;
+    --destructive: #C4281C;
     --border: #C9D9E8;
     --input: #D3E1EE;
     --ring: #38BDF8;
@@ -114,17 +137,17 @@
     --my-bg-dark: #E6EEF7;
     --my-bg: #EEF4FA;
     --my-bg-light: #FFFFFF;
-    --my-text-muted: #5B6F85;
+    --my-text-muted: #4F6277;
     --my-text: #2E4057;
     --my-text-primary: #16263A;
 
-    --my-success: #1F8F5F;
+    --my-success: #17734B;
     --my-success-foreground: #ECF8F2;
-    --my-info: #2EA7E0;
-    --my-info-foreground: #0F2A37;
-    --my-warning: #D97706;
+    --my-info: #0B6A97;
+    --my-info-foreground: #EAF6FC;
+    --my-warning: #955000;
     --my-warning-foreground: #FFF7E6;
-    --my-danger: #D92D20;
+    --my-danger: #C4281C;
     --my-danger-foreground: #FEECEC;
 }
 
@@ -137,6 +160,7 @@
     --popover-foreground: #ECF2F8;
     --primary: #FF9A4A;
     --primary-foreground: #1A2432;
+    --primary-text: #FF9A4A;
     --secondary: #21344A;
     --secondary-foreground: #9ADCFB;
     --muted: #1C2C40;
@@ -231,7 +255,8 @@
         font-family: inherit;
         outline: none;
     }
-    a{
+    /* Liens soulignés dans le texte courant seulement (pas les menus ni les boutons). */
+    p a{
         @apply underline;
     }
 }
@@ -331,4 +356,14 @@
 
 @utility animate-expand {
     animation: smooth-expand 0.3s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+}
+
+/* Respecte le réglage « réduire les animations » du système. */
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+    }
 }

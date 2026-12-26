@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -10,7 +10,8 @@ import apiClient from "@/client/apiClient";
 import CreateCourseModal from "@/components/courses/ModalFormCreationCours";
 import { getCatalogueOnline } from "@/services/courses.service";
 import { userRole, isStaffRole } from "@/services/user.service";
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate, useParams } from "react-router-dom";
+import { PATHS } from "@/router/paths";
 import { ENDPOINTS } from "@/config/endpoints";
 // Import (et non chemin "/src/...") : sinon l'image disparaît une fois l'appli buildée.
 import defaultCourseImage from "@/assets/defaultCourseImage.jpg";
@@ -91,7 +92,7 @@ function EspaceCours({ onOuvrirCours }) {
         console.error("Erreur lors du chargement des cours locaux:", localError);
         setCoursInscrits([]);
         // Ne pas bloquer si les cours locaux échouent, mais c'est critique
-        setError("Impossible de charger les cours depuis la base locale");
+        setError(t("coursesPage.loadError"));
       }
 
       // 🟢 Appel 2: Récupérer le catalogue complet (Moodle) - optionnel (mode en ligne)
@@ -112,7 +113,7 @@ function EspaceCours({ onOuvrirCours }) {
     } catch (err) {
       // Erreur critique seulement si les cours locaux échouent
       if (!coursInscrits || coursInscrits.length === 0) {
-        setError(err.message || "Erreur lors du chargement des cours");
+        setError(err.message || t("coursesPage.loadError"));
       }
       console.error("Erreur chargement cours:", err);
     } finally {
@@ -149,7 +150,7 @@ function EspaceCours({ onOuvrirCours }) {
       <div className="min-h-[calc(100vh-4rem)] bg-background flex items-center justify-center px-4">
         <div className="text-center">
           <div className="animate-spin w-12 h-12 border-4 border-primary border-t-transparent rounded-full mx-auto mb-4"></div>
-          <p className="text-muted-foreground">Chargement des cours...</p>
+          <p className="text-muted-foreground">{t("coursesPage.loading")}</p>
         </div>
       </div>
     );
@@ -162,7 +163,7 @@ function EspaceCours({ onOuvrirCours }) {
         <div className="text-center bg-card border border-border p-6 sm:p-8 rounded-xl shadow-md max-w-md">
           <p className="text-destructive font-semibold mb-4">{error}</p>
           <Button onClick={() => loadCourses()}>
-            Réessayer
+            {t("common.retry")}
           </Button>
         </div>
       </div>
@@ -185,10 +186,10 @@ function EspaceCours({ onOuvrirCours }) {
                className="inline-flex items-center gap-1.5 text-sm font-medium bg-white/20 hover:bg-white/30 rounded-full px-4 h-9 sm:h-10 mb-3 sm:mb-4 cursor-pointer transition-colors"
             >
                <ArrowLeft className="w-4 h-4" />
-               <span className="sm:hidden">Tableau de bord</span>
-               <span className="hidden sm:inline">Retour au tableau de bord</span>
+               <span className="sm:hidden">{t("nav.dashboard")}</span>
+               <span className="hidden sm:inline">{t("coursesPage.back")}</span>
             </button>
-            <h1 className="text-3xl sm:text-4xl font-black tracking-tight">Espace Cours</h1>
+            <h1 className="text-3xl sm:text-4xl font-black tracking-tight">{t("coursesPage.space")}</h1>
           </div>
 
 
@@ -227,12 +228,12 @@ function EspaceCours({ onOuvrirCours }) {
               <BookOpen className="w-8 h-8 text-primary" />
             </div>
             <p className="text-foreground font-bold">
-              {query ? "Aucun résultat" : "Aucun cours disponible"}
+              {query ? t("common.noResults") : t("coursesPage.noCourses")}
             </p>
             <p className="text-muted-foreground text-sm mt-1 text-center max-w-md">
               {query
-                ? "Aucun cours ne correspond à votre recherche."
-                : "Vos cours apparaîtront ici dès qu'ils seront disponibles. Essayez de synchroniser."}
+                ? t("coursesPage.noMatch")
+                : t("coursesPage.emptyHint")}
             </p>
           </div>
         )}
@@ -243,7 +244,7 @@ function EspaceCours({ onOuvrirCours }) {
 
             {isStaffRole(role) &&(
                <h2 className="text-base font-bold text-foreground mb-3">
-                 Vos cours créés
+                 {t("coursesPage.created")}
                </h2>
               )}
 
@@ -272,7 +273,7 @@ function EspaceCours({ onOuvrirCours }) {
         {/* Explorer */}
         {explorer.length > 0 && role === "student" && (
           <div className="mb-8">
-            <h2 className="text-base font-bold text-foreground mb-3">Explorer d'autres cours</h2>
+            <h2 className="text-base font-bold text-foreground mb-3">{t("coursesPage.explore")}</h2>
             <Separator className="mb-4" />
             <div className={GRID_CLASS}>
               {explorer.map((c, index) => (
@@ -294,17 +295,32 @@ function EspaceCours({ onOuvrirCours }) {
 }
 
 // ─── App principale ───────────────────────────────────────────────────────────
+// /app/course → liste, /app/course/:courseId → détail.
 export default function Course() {
-  const [vue, setVue] = useState("liste"); // "liste" | "detail"
-  const [coursActuel, setCoursActuel] = useState(null);
+  const { courseId } = useParams();
+  const location = useLocation();
+  const navigate = useNavigate();
 
-  function ouvrirCours(c) {
-    setCoursActuel(c);
-    setVue("detail");
-  }
+  // Le cours cliqué voyage dans l'état de navigation ; après une ouverture directe
+  // de l'adresse, le détail se charge à partir du seul identifiant.
+  const coursActuel = useMemo(() => {
+    if (!courseId) return null;
+    const fromList = location.state?.cours;
+    return String(fromList?.id) === courseId ? fromList : { id: Number(courseId) };
+  }, [courseId, location.state]);
 
-  if (vue === "detail" && coursActuel) {
-    return <CourseDetail cours={coursActuel} onRetour={() => setVue("liste")} />;
+  if (coursActuel) {
+    return (
+      <CourseDetail
+        key={courseId}
+        cours={coursActuel}
+        onRetour={() => navigate(PATHS.app.course)}
+      />
+    );
   }
-  return <EspaceCours onOuvrirCours={ouvrirCours} />;
+  return (
+    <EspaceCours
+      onOuvrirCours={(c) => navigate(PATHS.app.courseDetail(c.id), { state: { cours: c } })}
+    />
+  );
 }

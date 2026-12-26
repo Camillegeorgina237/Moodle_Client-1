@@ -391,7 +391,7 @@ export function TeacherGradePage({
                 )}
               </Button>
 
-              <p className="text-[11px] text-muted-foreground text-center leading-relaxed">
+              <p className="text-xs text-muted-foreground text-center leading-relaxed">
                 La note sera synchronisée avec Moodle lors de la prochaine sync.
               </p>
             </section>
