@@ -72,7 +72,7 @@ Dans un deuxième terminal :
 ```bash
 cd frontend
 npm install
-cp .env.example .env        # VITE_API_URL pointe vers le backend
+cp .env.example .env        # adresses de l'application et de l'API
 npm run dev                 # application sur http://localhost:5173
 ```
 
@@ -91,7 +91,11 @@ Le dossier `launcher/` permet de lancer le backend et le frontend avec une icôn
 bash launcher/install-shortcut.sh
 ```
 
-Au premier lancement, il crée les `.env` (avec un `JWT_SECRET` et une clé `ENCRYPTION_KEYS` neufs), installe les dépendances et génère Prisma. Il faut ensuite adapter `MOODLE_URL` et `MOODLE_SERVICE` dans `backend/.env`, puis relancer. Le détail (arrêt, journaux, dépannage) est dans [launcher/LISEZMOI.md](launcher/LISEZMOI.md).
+Au premier lancement, il crée les `.env` (avec un `JWT_SECRET` et une clé `ENCRYPTION_KEYS` neufs), installe les dépendances et génère Prisma. Il faut ensuite indiquer l'adresse de Moodle avec `node launcher/adresse.mjs`, adapter `MOODLE_SERVICE` dans `backend/.env` si besoin, puis relancer. Le détail (arrêt, journaux, dépannage) est dans [launcher/LISEZMOI.md](launcher/LISEZMOI.md).
+
+### Plusieurs ordinateurs, ou changer d'adresse
+
+`node launcher/adresse.mjs` change l'adresse de Moodle et celle de l'application sans toucher au code. Pour un ordinateur enseignant et des ordinateurs étudiants sur le même réseau, suis [docs/RESEAU_LOCAL.md](docs/RESEAU_LOCAL.md).
 
 ### Mettre à jour une installation existante
 
@@ -274,7 +278,8 @@ Si `core_course_get_user_administration_options` n'est pas dans le service web, 
 
 | Commande | Rôle |
 |---|---|
-| `npm run dev` | Serveur de développement Vite |
+| `npm run dev` | Serveur de développement Vite, sur cet ordinateur seulement |
+| `npm run reseau` | Version compilée, ouverte au réseau si `CLIENT_ADDRESS` le demande (voir [docs/RESEAU_LOCAL.md](docs/RESEAU_LOCAL.md)) |
 | `npm run build` | Build de production |
 | `npm run lint` | Lance ESLint |
 

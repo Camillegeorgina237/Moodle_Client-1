@@ -8,7 +8,8 @@
     "host": "vite --host",
     "build": "vite build",
     "lint": "eslint .",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "reseau": "vite build && vite preview"
   },
   "dependencies": {
     "@base-ui/react": "^1.2.0",

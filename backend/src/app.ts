@@ -6,6 +6,11 @@ import router, { API_PREFIX } from "./routes/index.js";
 
 const app = express();
 
+// Le frontend relaie /api depuis cette machine : on lit la vraie adresse du navigateur dans
+// X-Forwarded-For, sinon tous les ordinateurs du réseau partagent la même limite d'essais.
+// "loopback" : l'en-tête est ignoré s'il vient d'une autre machine.
+app.set("trust proxy", "loopback");
+
 app.use(corsOptions);
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));

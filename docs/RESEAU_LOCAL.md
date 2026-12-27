@@ -1,0 +1,88 @@
+# Travailler à plusieurs ordinateurs sur un réseau local
+
+Exemple : un ordinateur pour l'enseignant, un pour chaque étudiant, sur le même Wi-Fi ou le même routeur. Internet n'est pas nécessaire une fois tout installé.
+
+```
+Ordinateur enseignant (192.168.1.10)          Ordinateur étudiant
+  Moodle          http://192.168.1.10   ◄───    Moodle Client (ses données restent chez lui)
+  Moodle Client   http://localhost:5173         http://localhost:5173
+```
+
+Chaque ordinateur a son propre Moodle Client. Il continue de marcher sans réseau, et la synchronisation passe par le Moodle de l'enseignant. **Tout se règle avec un seul script**, sans toucher au code :
+
+```bash
+node launcher/adresse.mjs          # pose les questions une par une
+```
+
+Il faut Node.js 20.19 ou plus. Le script marche sous Linux et Windows. Les adresses ci-dessous sont des exemples.
+
+## 1. Ordinateur de l'enseignant (il héberge Moodle)
+
+Trouver son adresse sur le réseau : `hostname -I` (Linux) ou `ipconfig` (Windows). Puis :
+
+```bash
+# Moodle doit connaître sa nouvelle adresse (adapter le chemin de config.php)
+sudo node launcher/adresse.mjs --moodle http://192.168.1.10 --moodle-config /var/www/html/moodle/config.php
+
+# Le client de l'enseignant utilise la même adresse
+node launcher/adresse.mjs --moodle http://192.168.1.10 --client local --tester
+```
+
+Si Moodle est dans un sous-dossier, il fait partie de l'adresse : `http://192.168.1.10/moodle`.
+Si `sudo node` est introuvable (Node installé avec nvm) : `sudo "$(which node)" launcher/adresse.mjs …`.
+
+Le pare-feu doit laisser entrer le port de Moodle. Sous Linux avec ufw : `sudo ufw allow 80/tcp`.
+
+## 2. Ordinateur de chaque étudiant
+
+Installer Moodle Client (voir le [README](../README.md)), puis :
+
+```bash
+node launcher/adresse.mjs --moodle http://192.168.1.10 --client local --tester
+```
+
+`✓ Moodle répond` : démarrer l'application, créer son profil, synchroniser. Ne pas copier le `backend/.env` d'un autre ordinateur : le script en crée un avec des clés propres à la machine.
+
+## Variante : l'étudiant n'installe rien
+
+L'ordinateur de l'enseignant peut aussi servir l'application aux autres navigateurs :
+
+```bash
+node launcher/adresse.mjs --client auto     # puis redémarrer l'application
+```
+
+Le script affiche l'adresse à ouvrir sur les autres ordinateurs, par exemple `http://192.168.1.10:5173` (port 5173 à ouvrir dans le pare-feu). Mais dans ce cas, les données des étudiants sont sur l'ordinateur de l'enseignant, et rien ne marche sans lui.
+
+Sur le réseau, l'application est servie dans sa version compilée, jamais par le serveur de développement. Le lanceur Linux s'en charge. Sans lui (Windows), lancer `npm run reseau` dans `frontend/` au lieu de `npm run dev`, qui reste réservé à cet ordinateur.
+
+## Changer d'adresse plus tard
+
+| Besoin | Commande |
+|---|---|
+| Voir les adresses actuelles | `node launcher/adresse.mjs --voir` |
+| Moodle a changé d'ordinateur ou d'IP | étape 1, puis `--moodle http://nouvelle-adresse` sur chaque ordinateur |
+| Ouvrir l'application à une adresse précise | `--client 192.168.1.20` |
+| Changer aussi le port | `--client 192.168.1.20:8080` |
+| Suivre l'IP de l'ordinateur à chaque démarrage | `--client auto` (avec le lanceur Linux) |
+| Revenir à cet ordinateur seulement | `--client local` |
+| Appliquer tout de suite (Linux) | ajouter `--relancer` |
+
+Sans `--relancer`, il faut redémarrer l'application. Les fichiers déjà synchronisés suivent la nouvelle adresse. Il doit s'agir du **même** Moodle : pour un autre serveur, il faut recréer les profils.
+
+Pour que l'adresse ne change pas à chaque connexion, réserver l'IP de l'ordinateur enseignant dans le routeur (« bail DHCP statique »).
+
+## Sécurité
+
+- L'API (port 5000) reste fermée au réseau : garder `HOST=false`. Les navigateurs passent par le port de l'application, qui relaie `/api`.
+- **Dans la variante, la liste des profils est publique** : tout ordinateur du réseau qui ouvre l'application voit le nom, l'identifiant et la dernière connexion de chaque profil de l'ordinateur enseignant, et peut essayer un mot de passe. Les essais sont limités (5 par profil, 20 par ordinateur, puis 15 minutes de blocage). Avec un client par ordinateur (`--client local`), rien de cela n'est visible depuis le réseau.
+- Seules l'adresse choisie et `localhost` sont autorisées dans `CORS_ORIGIN` ; l'ancienne adresse est retirée.
+- Tout circule en `http`, donc non chiffré, mots de passe compris. À réserver à un réseau de confiance, pas à un Wi-Fi public.
+
+## Dépannage
+
+| Message de `--tester` | Cause |
+|---|---|
+| `ne répond pas (ECONNREFUSED / TimeoutError)` | Mauvaise adresse, Moodle arrêté, pare-feu, ou ordinateurs sur deux réseaux différents (certains Wi-Fi isolent les appareils) |
+| `son $CFG->wwwroot contient une autre adresse` | Refaire la première commande de l'étape 1 |
+| `pas de Moodle à …` | Il manque souvent `/moodle` à la fin |
+| `services web ne sont pas activés` | Voir « Configuration du serveur Moodle » dans le README |

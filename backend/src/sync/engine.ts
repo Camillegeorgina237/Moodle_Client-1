@@ -11,6 +11,7 @@ import { decryptSecret } from "../utils/secretBox.js";
 import { getDb, masterDb } from "../config/db.js";
 import { moodleFetch, checkMoodleReachable, isMoodleTokenError } from "../config/moodleApi.js";
 import { getCursor, saveCursor } from "./cursor.js";
+import { rebaseStoredFileUrls } from "../utils/moodleUrl.js";
 // import { pushAll } from "./push/index.js";
 import { errorMessage } from "../utils/errors.js";
 import type { UserDb } from "../config/db.js";
@@ -88,6 +89,9 @@ export class SyncEngine extends EventEmitter {
       }
 
       this.servertime = servertime;
+
+      // Si l'adresse de Moodle a changé, les fichiers déjà connus suivent (sinon : doublons)
+      await rebaseStoredFileUrls(this.prisma, siteInfo.siteurl);
 
       this.emit("progress", {
         phase:       "INIT",
