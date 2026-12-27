@@ -5,6 +5,7 @@ import { HttpError } from "../utils/errors.js";
 import type { UserDb } from "../config/db.js";
 import type { Prisma } from "../../prisma/user/generated/index.js";
 import type { MoodleCourse, MoodleSelfEnrolResult } from "../types/moodle.js";
+import { sanitizeHtmlContent } from "../utils/html.js";
 
 export interface CatalogueOptions {
   search?: string;
@@ -100,7 +101,7 @@ export const createCourseLocally = async (
     data: {
       title,
       shortName: shortName || title.substring(0, 10).trim(),
-      summary,
+      summary: sanitizeHtmlContent(summary),
       categoryId,
       imageUrl: localImagePath,
       visible: true,
@@ -271,12 +272,48 @@ export const getLocalSectionsByCourse = async (prisma: UserDb, localCourseId: nu
   });
 };
 
+/** Crée une section locale en attente de synchronisation avec Moodle. */
+export const createLocalSection = async (
+  prisma: UserDb,
+  localCourseId: number,
+  sectionName: string,
+) => {
+  if (!Number.isSafeInteger(localCourseId) || localCourseId <= 0) {
+    throw new HttpError(400, "Identifiant de cours invalide.");
+  }
+
+  const name = sectionName.trim();
+  if (!name || name.length > 255) {
+    throw new HttpError(400, "Le nom de la section doit contenir entre 1 et 255 caractères.");
+  }
+
+  const course = await prisma.course.findUnique({ where: { id: localCourseId }, select: { id: true } });
+  if (!course) {
+    throw new HttpError(404, "Cours introuvable.");
+  }
+
+  const highestSection = await prisma.section.aggregate({
+    where: { courseId: localCourseId },
+    _max: { sectionIndex: true },
+  });
+  const sectionIndex = (highestSection._max.sectionIndex ?? -1) + 1;
+
+  return prisma.section.create({
+    data: {
+      courseId: localCourseId,
+      name,
+      sectionIndex,
+      sync_status: "PENDING_PUSH",
+    },
+  });
+};
+
 // ─── Helpers ─────────────────────────────────────────────────
 const _formatCatalogCourse = (c: MoodleCourse) => ({
   serverId:    c.id,
   title:       c.fullname,
   shortName:   c.shortname,
-  summary:     c.summary?.replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim() || null,
+  summary:     sanitizeHtmlContent(c.summary),
   categoryId:  c.categoryid,
   imageUrl:    c.courseimage ?? null,
   startDate:   c.startdate  ?? null,

@@ -6,6 +6,7 @@ import { writeMediaFile } from "../utils/mediaCrypto.js";
 import { HttpError } from "../utils/errors.js";
 import type { UserDb } from "../config/db.js";
 import type { UploadedFile } from "./course.service.js";
+import { sanitizeHtmlContent } from "../utils/html.js";
 
 /** Types d'activité/ressource Moodle créables hors ligne */
 export const MOD_TYPES = ["assign", "resource", "folder", "url"] as const;
@@ -25,6 +26,8 @@ export const createModuleLocally = async (
   externalUrl?: string | null,
   files?: UploadedFile[]
 ) => {
+  const safeIntro = sanitizeHtmlContent(intro);
+
   // Vérification de l'existence du cours et de la section
   const course = await prisma.course.findUnique({ where: { id: courseId } });
   if (!course) {
@@ -50,7 +53,7 @@ export const createModuleLocally = async (
       sectionId,
       name,
       modType,
-      description: intro,
+      description: safeIntro,
       sortOrder: nextSortOrder,
       visible: true,
       sync_status: "PENDING_PUSH"
@@ -65,7 +68,7 @@ export const createModuleLocally = async (
         courseId,
         moduleId: newModule.id,
         name,
-        intro,
+        intro: safeIntro,
         requiresFile: true,
         requiresText: true,
         sync_status: "PENDING_PUSH"
@@ -76,7 +79,7 @@ export const createModuleLocally = async (
       data: {
         moduleId: newModule.id,
         name,
-        intro,
+        intro: safeIntro,
         sync_status: "PENDING_PUSH"
       }
     });
@@ -85,7 +88,7 @@ export const createModuleLocally = async (
       data: {
         moduleId: newModule.id,
         name,
-        intro,
+        intro: safeIntro,
         sync_status: "PENDING_PUSH"
       }
     });
@@ -96,7 +99,7 @@ export const createModuleLocally = async (
         moduleId: newModule.id,
         name,
         externalUrl: externalUrl ?? "",
-        description: intro,
+        description: safeIntro,
         sync_status: "PENDING_PUSH"
       }
     });
