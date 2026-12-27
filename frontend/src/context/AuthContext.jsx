@@ -7,6 +7,7 @@ import {
 import { useNavigate } from "react-router-dom";
 import apiClient from "@/client/apiClient";
 import { clearToken, getToken, setLocalUser, setToken } from "@/utils/api.utils";
+import { ENDPOINTS } from "@/config/endpoints";
 import { API_CONFIG } from "@/config/api.config";
 import { PATHS } from "@/router/paths";
 import { AuthContext } from "./AuthContext.store";
@@ -181,6 +182,39 @@ export function AuthProvider({ children }) {
     return profile;
   }, []);
 
+  // --- Mot de passe local oublié : identifiants Moodle + nouveau mot de passe ---
+  //     Le backend renvoie une session : l'utilisateur est connecté directement.
+  const resetPassword = useCallback(async ({ username, moodlePassword, newPassword }) => {
+    const data = await apiClient.post(ENDPOINTS.auth.resetPassword, {
+      body:     { username, serverPassword: moodlePassword, newPassword },
+      withAuth: false,
+    });
+    setToken(data.token);
+    setUser(data.user);
+    setLocalUser(data.user);
+    userRole(data.user);
+    await refreshProfiles();
+    return data.user;
+  }, [refreshProfiles]);
+
+  // --- Mettre à jour le profil affiché sans recharger (ex. après un changement de photo) ---
+  const setCurrentUser = useCallback((profile) => {
+    if (!profile) return;
+    setUser(profile);
+    setLocalUser(profile);
+  }, []);
+
+  // --- Suppression du profil local (base, médias, entrée du registre) ---
+  const deleteAccount = useCallback(async (clientPassword) => {
+    await apiClient.delete(ENDPOINTS.auth.me, { body: { clientPassword } });
+    clearToken();
+    setUser(null);
+    setLocalUser(null);
+    localStorage.removeItem("user_role");
+    await refreshProfiles();
+    navigate(PATHS.auth.login, { replace: true });
+  }, [navigate, refreshProfiles]);
+
   // --- Logout ---
   const logout = useCallback(async () => {
     // try {
@@ -210,6 +244,9 @@ export function AuthProvider({ children }) {
         createProfile,
         refreshProfiles,
         refreshUser,
+        resetPassword,
+        setCurrentUser,
+        deleteAccount,
       }}
     >
       {children}

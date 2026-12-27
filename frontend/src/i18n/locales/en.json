@@ -236,7 +236,23 @@
     "selectProfile": "Select a profile",
     "connect": "Sign in",
     "empty": "Enter your local password.",
-    "wrongPassword": "Wrong password. It's the one chosen when the profile was created, not your Moodle password."
+    "wrongPassword": "Wrong password. It's the one chosen when the profile was created, not your Moodle password.",
+    "forgotLink": "Forgot password?",
+    "placeholder": "Local password",
+    "reset": {
+      "title": "New local password",
+      "text": "Prove your identity with your Moodle password, then choose a new password for this profile. Your courses and drafts are kept. Internet connection required.",
+      "moodlePassword": "Moodle password",
+      "newPassword": "New local password",
+      "confirm": "Confirm the new password",
+      "submit": "Change and sign in",
+      "back": "Back to sign in",
+      "mismatch": "The two passwords do not match.",
+      "min": "The new password must be at least 8 characters.",
+      "fillAll": "Fill in all three fields.",
+      "success": "Local password changed. You are signed in.",
+      "wrongAccount": "This Moodle account does not match this profile."
+    }
   },
   "register": {
     "title": "Create an account",
@@ -260,17 +276,6 @@
     "verifyText": "A code has been sent to <1>{{email}}</1>.<2/>Enter that code here to verify your email address.",
     "verifyError": "Incorrect code",
     "verifyReturn": "Return to the register form"
-  },
-  "forgotPassword": {
-    "title": "Forgot your password?",
-    "text": "Enter your account email address",
-    "fields": {
-      "email": "Email",
-      "holderEmail": "user@email.com"
-    },
-    "validate": "Validate",
-    "login": "Back to login page",
-    "error": "Invalid email address"
   },
   "error404": {
     "notFound": "Page not found",
@@ -314,7 +319,7 @@
   },
   "profilePage": {
     "photoTitle": "Profile photo",
-    "photoDesc": "A photo helps others recognize you.",
+    "photoDesc": "Only visible on this computer; it is not sent to Moodle.",
     "currentPhoto": "Current profile photo",
     "changePhoto": "Change photo",
     "personalInfo": "Personal information",
@@ -339,18 +344,31 @@
     "nameRequired": "The name cannot be empty.",
     "saved": "Profile saved. It will be sent to Moodle at the next sync.",
     "saveError": "Could not save the profile.",
-    "photoPreview": "Preview only: the photo is not saved yet.",
     "intro": "Your details from your Moodle account. Changes are saved locally, then synced with Moodle.",
     "fillAll": "Please fill in every field.",
     "passwordError": "Could not change the password.",
     "localPassword": "Local password for this client. Your Moodle password does not change.",
     "deleteTitle": "Delete account",
-    "deleteDesc": "Once your account is deleted, all its data is lost for good. First download anything you want to keep.",
-    "notAvailable": "Not available yet.",
+    "deleteDesc": "The local profile is erased from this computer: downloaded courses, files, drafts and settings. Your Moodle account is not affected, and you can recreate the profile later.",
     "deleteButton": "Delete account",
     "currentPasswordWrong": "The current password is wrong.",
     "title": "My profile",
-    "identity": "Identity"
+    "identity": "Identity",
+    "removePhoto": "Remove",
+    "photoSaved": "Photo saved.",
+    "photoRemoved": "Photo removed.",
+    "photoError": "The photo could not be saved.",
+    "photoInvalid": "Choose an image (JPG, PNG or WebP).",
+    "photoUploading": "Saving…",
+    "deleteWarning": "Drafts and assignments not yet synced will be lost. Sync first if needed.",
+    "deleteConfirmTitle": "Delete this profile?",
+    "deleteConfirmDesc": "Enter your local password to confirm. This cannot be undone.",
+    "deleteConfirm": "Delete permanently",
+    "deleting": "Deleting…",
+    "deleted": "Profile deleted from this computer.",
+    "deleteError": "The profile could not be deleted.",
+    "deleteWrongPassword": "Incorrect password.",
+    "deleteSyncRunning": "A sync is running. Try again when it is finished."
   },
   "coursesPage": {
     "title": "My courses",

@@ -20,6 +20,8 @@ export const ENDPOINTS = {
     login:        "/auth/login",           // POST — public
     me:           "/auth/me",              // GET / PATCH
     password:     "/auth/me/password",     // PATCH { currentPassword, newPassword }
+    avatar:       "/auth/me/avatar",       // PUT { image } / DELETE — photo de profil locale
+    resetPassword: "/auth/profiles/reset-password", // POST { username, serverPassword, newPassword } — public
     refreshToken: "/auth/server-token/refresh",
     moodleStatus: "/auth/moodle-status",
   },

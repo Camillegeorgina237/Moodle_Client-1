@@ -257,7 +257,9 @@ export function Navbar() {
               <Button variant="ghost" aria-label={t("nav.userMenu")} className="flex items-center gap-2 md:gap-2.5 text-sm text-foreground hover:bg-muted p-1 md:pl-3 md:pr-2 md:py-1.5 h-auto rounded-full ring-1 ring-border transition-all hover:ring-primary/30">
                 <span className="font-medium hidden xl:block">{user.name || t("common.user")}</span>
                 <div className={`flex h-8 w-8 items-center justify-center overflow-hidden rounded-full bg-linear-to-br shadow-inner ${avatarColorFrom(user.name)}`}>
-                  <span className="text-xs font-bold text-white">{initialsFrom(user.name)}</span>
+                  {user.avatar
+                    ? <img src={user.avatar} alt="" className="h-full w-full object-cover" />
+                    : <span className="text-xs font-bold text-white">{initialsFrom(user.name)}</span>}
                 </div>
                 <ChevronDown className="h-3.5 w-3.5 text-muted-foreground hidden sm:block" />
               </Button>

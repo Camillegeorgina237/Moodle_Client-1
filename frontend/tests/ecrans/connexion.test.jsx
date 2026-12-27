@@ -153,3 +153,52 @@ describe("Session", () => {
     expect(await screen.findByText(fr.profileSelection.offlineDesc)).toBeInTheDocument();
   });
 });
+
+describe("Mot de passe local oublié", () => {
+  const ouvrirOubli = async (user) => {
+    ouvrir();
+    await user.click(await screen.findByText("Alice Martin"));
+    const dialog = within(await screen.findByRole("dialog"));
+    await user.click(dialog.getByRole("button", { name: fr.login.forgotLink }));
+    return dialog;
+  };
+  const remplir = async (user, dialog, moodle, nouveau, confirmation) => {
+    await user.type(dialog.getByLabelText(fr.login.reset.moodlePassword), moodle);
+    await user.type(dialog.getByLabelText(fr.login.reset.newPassword), nouveau);
+    await user.type(dialog.getByLabelText(fr.login.reset.confirm), confirmation);
+    await user.click(dialog.getByRole("button", { name: fr.login.reset.submit }));
+  };
+
+  it("avec le mot de passe Moodle : nouveau mot de passe local et connexion directe", async () => {
+    const user = userEvent.setup();
+    const requetes = mockApi({
+      ...base,
+      "POST /auth/profiles/reset-password": { token: "jeton-neuf", user: { ...alice, role: "STUDENT" } },
+    });
+    await remplir(user, await ouvrirOubli(user), "moodle-secret", "nouveau-mdp", "nouveau-mdp");
+
+    await waitFor(() => expect(screen.getByTestId("adresse")).toHaveTextContent("/app"));
+    expect(requetes.find((r) => r.cle === "POST /auth/profiles/reset-password").body).toEqual({
+      username: "alice", serverPassword: "moodle-secret", newPassword: "nouveau-mdp",
+    });
+    expect(getToken()).toBe("jeton-neuf");
+  });
+
+  it("confirmation différente : message, aucune requête", async () => {
+    const user = userEvent.setup();
+    const requetes = mockApi(base);
+    const dialog = await ouvrirOubli(user);
+    await remplir(user, dialog, "moodle-secret", "nouveau-mdp", "autre-mdp");
+    expect(await dialog.findByText(fr.login.reset.mismatch)).toBeInTheDocument();
+    expect(requetes.some((r) => r.cle === "POST /auth/profiles/reset-password")).toBe(false);
+  });
+
+  it("compte Moodle d'une autre personne (403) : message clair", async () => {
+    const user = userEvent.setup();
+    mockApi({ ...base, "POST /auth/profiles/reset-password": status(403, { error: "mismatch" }) });
+    const dialog = await ouvrirOubli(user);
+    await remplir(user, dialog, "moodle-secret", "nouveau-mdp", "nouveau-mdp");
+    expect(await dialog.findByText(fr.login.reset.wrongAccount)).toBeInTheDocument();
+    expect(getToken()).toBeNull();
+  });
+});
