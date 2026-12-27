@@ -1,40 +1,18 @@
-import { useNavigate } from "react-router-dom";
-import { ArrowLeft, Languages, Palette } from "lucide-react";
+import { Languages, Palette } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import ThemePicker from "@/components/simple/ThemePicker";
 import LanguagePicker from "@/components/simple/LanguagePicker";
-import { PATHS } from "@/router/paths";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
+import PageHeader from "@/components/layout/PageHeader";
 
 function Settings() {
-  const navigate = useNavigate();
   const { t } = useTranslation();
 
   return (
     <div className="min-h-[calc(100vh-4rem)] bg-background">
-      <div className="border-b border-border bg-card/80 backdrop-blur">
-        <div className="max-w-5xl mx-auto px-4 md:px-8 py-4 flex items-center gap-4">
-          <Button
-            variant="ghost"
-            size="icon"
-            aria-label={t("common.back")}
-            onClick={() => navigate(PATHS.app.dashboard)}
-            aria-label={t("nav.dashboard")}
-            className="shrink-0 text-muted-foreground hover:text-foreground"
-          >
-            <ArrowLeft size={20} />
-          </Button>
-          <div>
-            <h1 className="text-xl sm:text-2xl font-semibold text-foreground tracking-tight">
-              {t("settings.title")}
-            </h1>
-            <p className="text-sm text-muted-foreground">{t("settings.subtitle")}</p>
-          </div>
-        </div>
-      </div>
+      <PageHeader title={t("settings.title")} subtitle={t("settings.subtitle")} />
 
-      <div className="max-w-5xl mx-auto px-4 md:px-8 py-6 sm:py-8 grid gap-4 sm:gap-6">
+      <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 grid gap-4 sm:gap-6">
         <Card className="border-border bg-card shadow-sm">
           <CardHeader className="border-b border-border/70 bg-muted/30">
             <div className="flex items-center gap-3">

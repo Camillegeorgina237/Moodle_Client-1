@@ -9,6 +9,7 @@ import { ENDPOINTS } from "@/config/endpoints";
 import { AlertTriangle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { errorText } from "@/utils/errors";
+import { Skeleton } from "@/components/ui/skeleton";
 
 export default function Dashboard() {
   const { t } = useTranslation();
@@ -56,10 +57,20 @@ export default function Dashboard() {
 
   if (loading) {
     return (
-      <div className="min-h-[calc(100vh-4rem)] bg-background flex items-center justify-center px-4">
-        <div className="text-center rounded-2xl border border-border bg-card px-6 sm:px-10 py-8 shadow-sm">
-          <div className="animate-spin w-12 h-12 border-4 border-primary/25 border-t-primary rounded-full mx-auto mb-4"></div>
-          <p className="text-muted-foreground font-medium">{t("dashboard.loading")}</p>
+      <div className="min-h-[calc(100vh-4rem)] bg-background" aria-busy="true">
+        <PageHeader width="max-w-[1400px]" title={t("dashboard.title")} subtitle={t("dashboard.subtitle")} />
+        <div className="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 flex flex-col xl:flex-row gap-6 xl:gap-8">
+          <span className="sr-only">{t("dashboard.loading")}</span>
+          <div className="w-full xl:w-[350px] shrink-0 space-y-3 rounded-xl border border-border bg-card p-5">
+            <Skeleton className="h-6 w-48 mb-4" />
+            {Array.from({ length: 4 }).map((_, i) => <Skeleton key={i} className="h-16 w-full rounded-xl" />)}
+          </div>
+          <div className="flex-1 rounded-2xl border border-border bg-card p-5">
+            <Skeleton className="h-6 w-40 mb-5" />
+            <div className="grid grid-cols-7 gap-1.5">
+              {Array.from({ length: 35 }).map((_, i) => <Skeleton key={i} className="h-12 sm:h-20 rounded-lg" />)}
+            </div>
+          </div>
         </div>
       </div>
     );

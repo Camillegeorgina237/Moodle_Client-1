@@ -4,7 +4,6 @@ import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent } from "@/components/ui/card";
-import { Separator } from "@/components/ui/separator";
 import { Badge } from "@/components/ui/badge";
 import {
   Search,
@@ -15,15 +14,10 @@ import {
   File,
   Download,
   Eye,
-  CheckCircle2,
   RefreshCw,
-  FolderLock,
   CloudDownload,
   Loader2,
-  Info,
-  Server,
   CloudOff,
-  Cloud,
 } from "lucide-react";
 import { getAllLocalFiles, downloadFile, serveFile } from "@/services/files.service";
 import { useAuth } from "@/context/AuthContext";
@@ -31,6 +25,7 @@ import { toast } from "sonner";
 import { loadDownloadedFiles, saveDownloadedFiles } from "@/utils/downloads";
 import { notifyError } from "@/utils/errors";
 import ErrorState from "@/components/feedback/ErrorState";
+import { Skeleton } from "@/components/ui/skeleton";
 
 // Helper for formatting file size
 function formatBytes(bytes, decimals = 2) {
@@ -67,6 +62,27 @@ function getFileTypeConfig(filename, mimeType) {
   }
 
   return { icon: File, bg: "bg-muted/40 text-muted-foreground border-border", label: "Fichier" };
+}
+
+/** Choix exclusif en pastilles sur un rail gris (même style que les onglets des Devoirs) */
+function SegmentedFilter({ label, value, onChange, options }) {
+  return (
+    <div role="group" aria-label={label} className="flex max-w-full gap-1 overflow-x-auto rounded-xl bg-muted p-1">
+      {options.map((option) => (
+        <button
+          key={option.id}
+          type="button"
+          aria-pressed={value === option.id}
+          onClick={() => onChange(option.id)}
+          className={`shrink-0 rounded-lg px-3 py-1.5 text-sm font-medium transition-colors duration-150 ${
+            value === option.id ? "bg-card text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground"
+          }`}
+        >
+          {option.label}
+        </button>
+      ))}
+    </div>
+  );
 }
 
 export default function Mediatheque() {
@@ -259,135 +275,81 @@ export default function Mediatheque() {
       </>}
     />
     <div className="px-4 sm:px-6 lg:px-8 py-6 space-y-5 sm:space-y-6 max-w-7xl mx-auto">
-      {/* STATS DE LA MÉDIATHÈQUE */}
-      <div className="grid grid-cols-3 gap-2 sm:gap-4">
-        <Card className="border border-border/60 rounded-2xl sm:rounded-3xl shadow-sm bg-card overflow-hidden p-3 sm:p-6 flex flex-row items-center justify-between gap-2">
-          <div>
-            <p className="text-[11px] sm:text-xs font-bold text-muted-foreground uppercase tracking-wide sm:tracking-widest leading-tight">{t("mediaPage.title")}</p>
-            <h3 className="text-2xl sm:text-3xl font-black text-foreground mt-1 sm:mt-2">{totalFiles}</h3>
+      {/* Chiffres clés : une seule bande, trois colonnes */}
+      <div className="grid grid-cols-3 divide-x divide-border overflow-hidden rounded-xl border border-border bg-card">
+        {[
+          { label: t("mediaPage.title"), value: totalFiles, tone: "text-foreground" },
+          { label: t("mediaPage.availableOffline"), value: offlineFilesCount, tone: "text-emerald-600 dark:text-emerald-400" },
+          { label: t("mediaPage.onlineOnly"), value: onlineOnlyCount, tone: "text-muted-foreground" },
+        ].map(({ label, value, tone }) => (
+          <div key={label} className="px-3 py-3 sm:px-6 sm:py-4">
+            <p className="text-xs sm:text-sm text-muted-foreground leading-tight">{label}</p>
+            <p className={`mt-1 text-2xl sm:text-3xl font-bold tabular-nums ${tone}`}>{value}</p>
           </div>
-          <div className="hidden sm:block p-3 bg-primary/10 text-primary rounded-2xl">
-            <Server className="w-6 h-6" />
-          </div>
-        </Card>
-
-        <Card className="border border-border/60 rounded-2xl sm:rounded-3xl shadow-sm bg-card overflow-hidden p-3 sm:p-6 flex flex-row items-center justify-between gap-2">
-          <div>
-            <p className="text-[11px] sm:text-xs font-bold text-muted-foreground uppercase tracking-wide sm:tracking-widest leading-tight">{t("mediaPage.availableOffline")}</p>
-            <h3 className="text-2xl sm:text-3xl font-black text-emerald-600 dark:text-emerald-400 mt-1 sm:mt-2">{offlineFilesCount}</h3>
-          </div>
-          <div className="hidden sm:block p-3 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 rounded-2xl">
-            <CheckCircle2 className="w-6 h-6" />
-          </div>
-        </Card>
-
-        <Card className="border border-border/60 rounded-2xl sm:rounded-3xl shadow-sm bg-card overflow-hidden p-3 sm:p-6 flex flex-row items-center justify-between gap-2">
-          <div>
-            <p className="text-[11px] sm:text-xs font-bold text-muted-foreground uppercase tracking-wide sm:tracking-widest leading-tight">{t("mediaPage.onlineOnly")}</p>
-            <h3 className="text-2xl sm:text-3xl font-black text-muted-foreground mt-1 sm:mt-2">{onlineOnlyCount}</h3>
-          </div>
-          <div className="hidden sm:block p-3 bg-muted/40 text-muted-foreground rounded-2xl">
-            <Cloud className="w-6 h-6" />
-          </div>
-        </Card>
+        ))}
       </div>
 
-      {/* RECHERCHE ET FILTRES */}
-      <Card className="border border-border/60 rounded-2xl sm:rounded-3xl shadow-sm bg-card p-4 md:p-6 gap-4">
-        <div className="flex flex-col md:flex-row gap-3">
-          <div className="relative flex-1">
-            <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
-            <Input
-              type="search"
-              placeholder={t("mediaPage.searchPlaceholder")}
-              aria-label={t("mediaPage.searchPlaceholder")}
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              className="pl-10 h-10 border-border focus-visible:ring-primary focus-visible:ring-offset-0 rounded-xl"
-            />
-          </div>
-
-          <div className="flex gap-2 shrink-0 overflow-x-auto pb-1 md:pb-0">
-            <button
-              type="button"
-              aria-pressed={activeOfflineFilter === "all"}
-              onClick={() => setActiveOfflineFilter("all")}
-              className={`shrink-0 px-4 py-2 text-xs font-bold rounded-xl transition-all border ${
-                activeOfflineFilter === "all"
-                  ? "bg-primary border-primary text-primary-foreground"
-                  : "bg-card hover:bg-muted text-muted-foreground border-border"
-              }`}
-            >
-              {t("mediaPage.all")}
-            </button>
-            <button
-              type="button"
-              aria-pressed={activeOfflineFilter === "cached"}
-              onClick={() => setActiveOfflineFilter("cached")}
-              className={`shrink-0 px-4 py-2 text-xs font-bold rounded-xl transition-all border ${
-                activeOfflineFilter === "cached"
-                  ? "bg-success border-success text-success-foreground"
-                  : "bg-card hover:bg-muted text-muted-foreground border-border"
-              }`}
-            >
-              {t("common.offline")}
-            </button>
-            <button
-              type="button"
-              aria-pressed={activeOfflineFilter === "pending"}
-              onClick={() => setActiveOfflineFilter("pending")}
-              className={`shrink-0 px-4 py-2 text-xs font-bold rounded-xl transition-all border ${
-                activeOfflineFilter === "pending"
-                  ? "bg-secondary border-border text-secondary-foreground"
-                  : "bg-card hover:bg-muted text-muted-foreground border-border"
-              }`}
-            >
-              {t("common.online")}
-            </button>
-          </div>
+      {/* Recherche et filtres */}
+      <div className="flex flex-col gap-3">
+        <div className="relative">
+          <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" aria-hidden="true" />
+          <Input
+            type="search"
+            placeholder={t("mediaPage.searchPlaceholder")}
+            aria-label={t("mediaPage.searchPlaceholder")}
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            className="pl-10 h-11 rounded-xl bg-card"
+          />
         </div>
 
-        <Separator className="bg-muted" />
-
-        {/* Type Filter pills */}
-        <div className="flex items-center gap-2 overflow-x-auto pb-1">
-          <span className="shrink-0 text-xs font-bold text-muted-foreground uppercase tracking-widest mr-2">{t("mediaPage.extensions", { defaultValue: "Extensions" })}:</span>
-          {[
-            { id: "all", label: t("mediaPage.all") },
-            { id: "docs", label: t("mediaPage.docs", { defaultValue: "Documents" }) },
-            { id: "images", label: t("mediaPage.images", { defaultValue: "Images" }) },
-            { id: "videos", label: t("mediaPage.videos", { defaultValue: "Videos" }) },
-            { id: "archives", label: t("mediaPage.archives", { defaultValue: "Archives" }) },
-          ].map((type) => (
-            <button
-              type="button"
-              key={type.id}
-              aria-pressed={activeTypeFilter === type.id}
-              onClick={() => setActiveTypeFilter(type.id)}
-              className={`shrink-0 px-3 py-1.5 text-xs font-bold rounded-lg transition-all border ${
-                activeTypeFilter === type.id
-                  ? "bg-primary/10 text-primary border-primary/20"
-                  : "bg-transparent text-muted-foreground border-transparent hover:bg-muted hover:text-foreground"
-              }`}
-            >
-              {type.label}
-            </button>
-          ))}
+        <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
+          <SegmentedFilter
+            label={t("mediaPage.availability")}
+            value={activeOfflineFilter}
+            onChange={setActiveOfflineFilter}
+            options={[
+              { id: "all", label: t("mediaPage.all") },
+              { id: "cached", label: t("common.offline") },
+              { id: "pending", label: t("common.online") },
+            ]}
+          />
+          <SegmentedFilter
+            label={t("mediaPage.fileType")}
+            value={activeTypeFilter}
+            onChange={setActiveTypeFilter}
+            options={[
+              { id: "all", label: t("mediaPage.all") },
+              { id: "docs", label: t("mediaPage.docs", { defaultValue: "Documents" }) },
+              { id: "images", label: t("mediaPage.images", { defaultValue: "Images" }) },
+              { id: "videos", label: t("mediaPage.videos", { defaultValue: "Videos" }) },
+              { id: "archives", label: t("mediaPage.archives", { defaultValue: "Archives" }) },
+            ]}
+          />
         </div>
-      </Card>
+      </div>
 
       {/* LISTE DES FICHIERS */}
       {loading ? (
-        <div className="flex flex-col items-center justify-center py-24 gap-3">
-          <Loader2 className="w-8 h-8 animate-spin text-primary" />
-          <p className="text-sm font-semibold text-muted-foreground">{t("pageLoader.text")}...</p>
+        <div className="overflow-hidden rounded-xl border border-border bg-card divide-y divide-border" aria-busy="true">
+          <span className="sr-only">{t("pageLoader.text")}</span>
+          {Array.from({ length: 5 }).map((_, i) => (
+            <div key={i} className="flex items-center gap-3.5 p-4">
+              <Skeleton className="h-10 w-10 shrink-0 rounded-xl" />
+              <div className="flex-1 space-y-2">
+                <Skeleton className="h-4 w-1/2" />
+                <Skeleton className="h-3 w-1/4" />
+              </div>
+              <Skeleton className="h-9 w-28 rounded-xl" />
+            </div>
+          ))}
         </div>
       ) : loadError && files.length === 0 ? (
-        <div className="rounded-2xl sm:rounded-3xl border border-border bg-card">
+        <div className="rounded-xl border border-border bg-card">
           <ErrorState error={loadError} title={t("mediaPage.loadError")} onRetry={() => loadFiles()} />
         </div>
       ) : filteredFiles.length === 0 ? (
-        <Card className="border border-dashed border-border rounded-2xl sm:rounded-3xl p-8 sm:p-16 text-center shadow-none bg-card/50 gap-0">
+        <Card className="border border-dashed border-border rounded-xl p-8 sm:p-16 text-center shadow-none bg-card/50 gap-0">
           <CloudOff className="mx-auto h-10 w-10 text-muted-foreground mb-4" aria-hidden="true" />
           {files.length === 0 ? (
             <>
@@ -402,7 +364,7 @@ export default function Mediatheque() {
           )}
         </Card>
       ) : (
-        <Card className="border border-border/60 rounded-2xl sm:rounded-3xl shadow-sm bg-card overflow-hidden py-0 gap-0">
+        <Card className="border border-border rounded-xl shadow-none bg-card overflow-hidden py-0 gap-0">
           <div className="divide-y divide-border">
             {filteredFiles.map((file) => {
               const fileIdConfig = getFileTypeConfig(file.filename, file.mimeType);
@@ -447,7 +409,7 @@ export default function Mediatheque() {
                         onClick={() => handleOpen(file.id)}
                         size="sm"
                         variant="outline"
-                        className="h-9 px-4 rounded-xl border-border text-foreground/90 font-bold hover:bg-muted gap-1.5"
+                        className="h-9 px-3.5 gap-1.5"
                       >
                         <Eye className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
                         {t("common.open", { defaultValue: "Open" })}
@@ -457,7 +419,8 @@ export default function Mediatheque() {
                         onClick={() => handleDownload(file.id)}
                         disabled={isCurrentDownloading}
                         size="sm"
-                        className="h-9 px-4 rounded-xl bg-primary hover:bg-primary/90 text-primary-foreground font-bold gap-1.5"
+                        variant="outline"
+                        className="h-9 px-3.5 gap-1.5 [&_svg]:text-primary"
                       >
                         {isCurrentDownloading ? (
                           <>

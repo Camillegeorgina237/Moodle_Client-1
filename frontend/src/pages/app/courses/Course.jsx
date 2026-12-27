@@ -17,6 +17,7 @@ import { ENDPOINTS } from "@/config/endpoints";
 // Import (et non chemin "/src/...") : sinon l'image disparaît une fois l'appli buildée.
 import defaultCourseImage from "@/assets/defaultCourseImage.jpg";
 import ErrorState from "@/components/feedback/ErrorState";
+import { Skeleton } from "@/components/ui/skeleton";
 
 // Grille des cartes : 1 colonne sur petit téléphone, jusqu'à 4 sur grand écran.
 const GRID_CLASS = "grid grid-cols-1 min-[420px]:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4";
@@ -175,10 +176,23 @@ function EspaceCours({ onOuvrirCours }) {
   // ─── Afficher spinner pendant chargement ────────────────────────────
   if (loading) {
     return (
-      <div className="min-h-[calc(100vh-4rem)] bg-background flex items-center justify-center px-4">
-        <div className="text-center">
-          <div className="animate-spin w-12 h-12 border-4 border-primary border-t-transparent rounded-full mx-auto mb-4"></div>
-          <p className="text-muted-foreground">{t("coursesPage.loading")}</p>
+      <div className="min-h-[calc(100vh-4rem)] bg-background" aria-busy="true">
+        <PageHeader variant="banner" title={t("coursesPage.space")} subtitle={t("coursesPage.subtitle")} />
+        <div className="relative z-10 max-w-5xl mx-auto px-4 sm:px-6 md:px-8 -mt-12 pb-10">
+          <span className="sr-only">{t("coursesPage.loading")}</span>
+          <div className="mb-8 rounded-2xl border border-border bg-card p-1 shadow-lg"><Skeleton className="h-11 w-full rounded-xl" /></div>
+          <Skeleton className="h-5 w-32 mb-4" />
+          <div className={GRID_CLASS}>
+            {Array.from({ length: 4 }).map((_, i) => (
+              <div key={i} className="overflow-hidden rounded-xl border border-border bg-card">
+                <Skeleton className="h-32 w-full rounded-none" />
+                <div className="space-y-2 p-4">
+                  <Skeleton className="h-4 w-3/4" />
+                  <Skeleton className="h-3 w-1/2" />
+                </div>
+              </div>
+            ))}
+          </div>
         </div>
       </div>
     );
@@ -200,19 +214,20 @@ function EspaceCours({ onOuvrirCours }) {
   return (
     <div className="min-h-screen bg-background">
       <PageHeader
+        variant="banner"
         title={t("coursesPage.space")}
         subtitle={t("coursesPage.subtitle")}
         actions={isStaffRole(role) && (
-          <Button onClick={() => setIsCreateModalOpen(true)} className="h-10 px-4 font-semibold gap-2 w-full sm:w-auto">
+          <Button onClick={() => setIsCreateModalOpen(true)} className="h-11 px-5 font-semibold gap-2 w-full sm:w-auto rounded-xl bg-card text-foreground shadow-md hover:bg-card/90">
             <Plus className="w-4 h-4" />
             {t("coursesPage.create")}
           </Button>
         )}
       />
 
-      <div className="max-w-5xl mx-auto px-4 sm:px-6 md:px-8 pt-6 pb-10">
-        {/* Barre de recherche */}
-        <Card className="border border-border shadow-none rounded-xl mb-8 bg-card py-1 gap-0 focus-within:border-ring focus-within:ring-[3px] focus-within:ring-ring/20 transition-shadow">
+      <div className="relative z-10 max-w-5xl mx-auto px-4 sm:px-6 md:px-8 -mt-12 pb-10">
+        {/* Barre de recherche (chevauche le bandeau) */}
+        <Card className="border border-border shadow-lg rounded-2xl mb-8 bg-card py-1 gap-0 focus-within:border-ring focus-within:ring-[3px] focus-within:ring-ring/20 transition-shadow">
           <CardContent className="px-4 flex items-center gap-2">
             <Search className="w-4 h-4 text-muted-foreground flex-shrink-0" />
             {/* Filtrage en direct pendant la saisie */}

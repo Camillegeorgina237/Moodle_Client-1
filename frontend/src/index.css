@@ -416,3 +416,58 @@
         mask-image: radial-gradient(ellipse 80% 70% at 50% 35%, black 30%, transparent 80%);
     }
 }
+
+/* ─── Effets (légers : opacité et transform uniquement) ───────────────────── */
+@layer components {
+    /* Changement de rubrique : fondu court */
+    .page-enter {
+        animation: page-enter 180ms ease-out both;
+    }
+    /* Barre de chargement en haut de l'écran, visible après 150 ms seulement */
+    .route-loading-bar {
+        animation: route-loading 1.1s ease-in-out infinite;
+        animation-delay: 150ms;
+        transform: translateX(-100%);
+    }
+    /* Squelettes : reflet qui passe, plutôt qu'un clignotement */
+    .skeleton {
+        background-image: linear-gradient(90deg, transparent 0%, color-mix(in srgb, var(--card) 70%, transparent) 50%, transparent 100%);
+        background-size: 200% 100%;
+        background-repeat: no-repeat;
+        animation: skeleton-shine 1.4s ease-in-out infinite;
+    }
+}
+
+@keyframes page-enter {
+    from { opacity: 0; transform: translateY(4px); }
+    to   { opacity: 1; transform: none; }
+}
+@keyframes route-loading {
+    0%   { transform: translateX(-100%); }
+    100% { transform: translateX(300%); }
+}
+@keyframes skeleton-shine {
+    0%   { background-position: 150% 0; }
+    100% { background-position: -50% 0; }
+}
+
+/* Le système demande moins d'animations : on les coupe toutes */
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+    }
+}
+
+/* ─── Bandeaux orange (Cours, Devoirs, connexion) ─────────────────────────── */
+@layer components {
+    .orange-banner {
+        background-image: linear-gradient(135deg, #FF9A4D 0%, #F2711C 100%);
+        color: #1A1206;
+    }
+    .dark .orange-banner {
+        background-image: linear-gradient(135deg, #F2842F 0%, #D4600E 100%);
+    }
+}

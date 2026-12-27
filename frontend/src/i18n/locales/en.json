@@ -348,7 +348,9 @@
     "deleteDesc": "Once your account is deleted, all its data is lost for good. First download anything you want to keep.",
     "notAvailable": "Not available yet.",
     "deleteButton": "Delete account",
-    "currentPasswordWrong": "The current password is wrong."
+    "currentPasswordWrong": "The current password is wrong.",
+    "title": "My profile",
+    "identity": "Identity"
   },
   "coursesPage": {
     "title": "My courses",
@@ -420,7 +422,9 @@
     "emptyTitle": "No files yet",
     "emptyHint": "Files from your courses appear here after a sync.",
     "noMatchTitle": "No matching files",
-    "noMatchHint": "Change the search or filters to see more."
+    "noMatchHint": "Change the search or filters to see more.",
+    "availability": "Availability",
+    "fileType": "File type"
   },
   "commonExtra": {
     "saveSuccess": "Saved",

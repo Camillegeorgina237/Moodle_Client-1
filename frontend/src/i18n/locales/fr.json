@@ -348,7 +348,9 @@
     "deleteDesc": "Une fois votre compte supprimé, toutes ses données seront définitivement perdues. Téléchargez d'abord ce que vous voulez conserver.",
     "notAvailable": "Fonction pas encore disponible.",
     "deleteButton": "Supprimer le compte",
-    "currentPasswordWrong": "Le mot de passe actuel est incorrect."
+    "currentPasswordWrong": "Le mot de passe actuel est incorrect.",
+    "title": "Mon profil",
+    "identity": "Identité"
   },
   "coursesPage": {
     "title": "Mes cours",
@@ -420,7 +422,9 @@
     "emptyTitle": "Aucun fichier pour l'instant",
     "emptyHint": "Les fichiers de vos cours apparaissent ici après une synchronisation.",
     "noMatchTitle": "Aucun fichier ne correspond",
-    "noMatchHint": "Modifiez la recherche ou les filtres pour en voir plus."
+    "noMatchHint": "Modifiez la recherche ou les filtres pour en voir plus.",
+    "availability": "Disponibilité",
+    "fileType": "Type de fichier"
   },
   "commonExtra": {
     "saveSuccess": "Enregistré",
