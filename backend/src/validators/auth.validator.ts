@@ -109,3 +109,50 @@ export const validateChangePassword = ({
   }
   return { errors };
 };
+
+// ─── Photo de profil ─────────────────────────────────────────
+// Data URL d'une image déjà réduite par le frontend (256 px). Limite sous celle du
+// corps JSON d'Express (100 Ko) : 64 Ko d'image, soit ~86 Ko en base64.
+export const AVATAR_MAX_BYTES = 64 * 1024;
+const AVATAR_RE = /^data:image\/(jpeg|png|webp);base64,([A-Za-z0-9+/]+={0,2})$/;
+
+/** Les premiers octets doivent correspondre au type annoncé (pas un fichier renommé) */
+const matchesSignature = (type: string, bytes: Buffer): boolean => {
+  if (type === "jpeg") return bytes.length > 3 && bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff;
+  if (type === "png") return bytes.subarray(0, 8).equals(Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]));
+  return bytes.subarray(0, 4).toString("latin1") === "RIFF" && bytes.subarray(8, 12).toString("latin1") === "WEBP";
+};
+
+export const validateAvatar = ({ image }: { image?: unknown }): ValidationResult => {
+  if (typeof image !== "string" || !image) return { errors: ["image is required"] };
+  const match = AVATAR_RE.exec(image);
+  if (!match) return { errors: ["image must be a JPEG, PNG or WebP data URL"] };
+  const bytes = Buffer.from(match[2], "base64");
+  if (bytes.length > AVATAR_MAX_BYTES) return { errors: [`image must be at most ${AVATAR_MAX_BYTES / 1024} KB`] };
+  if (!matchesSignature(match[1], bytes)) return { errors: ["image content does not match its type"] };
+  return { errors: [] };
+};
+
+// ─── Mot de passe local oublié ───────────────────────────────
+// L'identité est prouvée par les identifiants Moodle, puis un nouveau mot de passe local est posé.
+export const validateResetPassword = ({
+  username,
+  serverPassword,
+  newPassword,
+}: {
+  username?: unknown;
+  serverPassword?: unknown;
+  newPassword?: unknown;
+}): ValidationResult => {
+  const errors: string[] = [];
+  if (isBlank(username)) errors.push("username is required");
+  if (isMissing(serverPassword) || typeof serverPassword !== "string") errors.push("serverPassword is required");
+  if (isMissing(newPassword)) {
+    errors.push("newPassword is required");
+  } else if (typeof newPassword !== "string" || newPassword.length < PASSWORD_MIN) {
+    errors.push(`newPassword must be at least ${PASSWORD_MIN} characters`);
+  } else if (newPassword.length > PASSWORD_MAX) {
+    errors.push(`newPassword must be at most ${PASSWORD_MAX} characters`);
+  }
+  return { errors };
+};

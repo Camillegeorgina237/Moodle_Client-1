@@ -12,6 +12,8 @@ import {
   validateRefreshToken,
   validateChangePassword,
   validateDeleteMe,
+  validateAvatar,
+  validateResetPassword,
 } from "../validators/auth.validator.js";
 import { beginProfileDeletion, endProfileDeletion, isSyncRunning } from "./sync.controller.js";
 import { HttpError } from "../utils/errors.js";
@@ -129,4 +131,29 @@ export const deleteMe: RequestHandler = async (req, res) => {
     endProfileDeletion(email);
   }
   res.status(204).end();
+};
+// PUT /api/v1/auth/me/avatar — Photo de profil locale (data URL, 64 Ko max)
+export const putAvatar: RequestHandler = async (req, res) => {
+  const auth = getAuthContext(req);
+  const { image } = req.body ?? {};
+  const { errors } = validateAvatar({ image });
+  if (errors.length) return res.status(400).json({ errors });
+  const user = await authService.setAvatar(auth.prisma, image);
+  res.json({ user });
+};
+
+// DELETE /api/v1/auth/me/avatar — Retirer la photo (retour aux initiales)
+export const deleteAvatar: RequestHandler = async (req, res) => {
+  const auth = getAuthContext(req);
+  const user = await authService.setAvatar(auth.prisma, null);
+  res.json({ user });
+};
+
+// POST /api/v1/auth/profiles/reset-password — Mot de passe local oublié (internet requis)
+export const resetPassword: RequestHandler = async (req, res) => {
+  const { username, serverPassword, newPassword } = req.body ?? {};
+  const { errors } = validateResetPassword({ username, serverPassword, newPassword });
+  if (errors.length) return res.status(400).json({ errors });
+  const result = await authService.resetClientPassword({ username, serverPassword, newPassword });
+  res.json(result);
 };

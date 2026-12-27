@@ -22,6 +22,9 @@ publicAuthRoutes.post("/profiles", createProfileLimiter, auth.createProfile);
 // POST /api/v1/auth/login    → connexion locale (fonctionne hors ligne)
 //      Limite : par adresse IP, puis par profil (5 échecs → 429 pendant 15 min par défaut)
 publicAuthRoutes.post("/login", loginIpLimiter, loginProfileLimiter, resetProfileOnSuccess, auth.login);
+// POST /api/v1/auth/profiles/reset-password → mot de passe local oublié : identifiants Moodle
+//      exigés (internet requis). Mêmes limites d'essais que le login (IP puis profil).
+publicAuthRoutes.post("/profiles/reset-password", loginIpLimiter, loginProfileLimiter, resetProfileOnSuccess, auth.resetPassword);
 
 // ── Routes protégées (JWT local requis) ──────────────────────
 const router = Router();
@@ -36,6 +39,10 @@ router.post("/logout", auth.logout);
 router.delete("/me", changePasswordLimiter, auth.deleteMe);
 // PATCH /api/v1/auth/me/password          → changer le mot de passe local (hors ligne OK)
 router.patch("/me/password", changePasswordLimiter, auth.changePassword);
+// PUT    /api/v1/auth/me/avatar          → photo de profil locale (data URL, 64 Ko max)
+router.put("/me/avatar", auth.putAvatar);
+// DELETE /api/v1/auth/me/avatar          → retirer la photo
+router.delete("/me/avatar", auth.deleteAvatar);
 // POST  /api/v1/auth/server-token/refresh → renouveler le token Moodle (internet requis)
 router.post("/server-token/refresh", auth.refreshMoodleToken);
 // GET   /api/v1/auth/moodle-status        → serveur Moodle joignable ?
