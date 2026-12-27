@@ -20,11 +20,16 @@ read_config() {
   BACK_PORT="${BACK_PORT:-5000}"
   address="$(sed -n 's/^CLIENT_ADDRESS=\([^[:space:]]*\).*/\1/p' "$FRONT/.env" 2>/dev/null | tail -1)"
   address="${address:-http://localhost:5173}"
-  FRONT_PORT="${address##*:}"
+  # Sans port écrit (adresse modifiée à la main) : 80, comme le navigateur
+  FRONT_PORT="$(printf '%s' "$address" | sed -n 's/^.*:\([0-9]\{1,\}\).*/\1/p')"
+  FRONT_PORT="${FRONT_PORT:-80}"
   # Sur cette machine on ouvre toujours localhost : ça marche même sans réseau
   URL="http://localhost:$FRONT_PORT"
   NETWORK_URL=""
-  case "$address" in *//localhost:*|*//127.0.0.1:*) ;; *) NETWORK_URL="$address" ;; esac
+  case "$address" in
+    *//localhost|*//localhost[:/]*|*//127.0.0.1|*//127.0.0.1[:/]*) ;;
+    *) NETWORK_URL="$address" ;;
+  esac
 }
 read_config
 
@@ -130,7 +135,14 @@ if ! port_open "$BACK_PORT"; then
 fi
 if ! port_open "$FRONT_PORT"; then
   cd "$FRONT" || exit 1
-  setsid nohup npm run dev >"$LOGS/frontend.log" 2>&1 </dev/null &
+  # Ouvert au réseau : on sert la version compilée, jamais le serveur de développement
+  FRONT_SCRIPT=dev
+  if [ -n "$NETWORK_URL" ]; then
+    FRONT_SCRIPT=preview
+    notify "Préparation de l'application pour le réseau…"
+    npm run build >"$LOGS/build.log" 2>&1 || { notify "La compilation a échoué. Voir launcher/logs/build.log"; exit 1; }
+  fi
+  setsid nohup npm run "$FRONT_SCRIPT" >"$LOGS/frontend.log" 2>&1 </dev/null &
   echo $! >"$RUN/frontend.pid"
 fi
 

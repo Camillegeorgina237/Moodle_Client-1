@@ -20,8 +20,9 @@ kill_group "$RUN/frontend.pid"
 # Filet de sécurité : libère les ports si des processus orphelins subsistent
 if command -v fuser >/dev/null 2>&1; then
   BACK_PORT="$(sed -n 's/^CLIENT_PORT=\([0-9]\{1,\}\).*/\1/p' "$ROOT/backend/.env" 2>/dev/null | tail -1)"
-  FRONT_PORT="$(sed -n 's/^CLIENT_ADDRESS=.*:\([0-9]\{1,\}\).*/\1/p' "$ROOT/frontend/.env" 2>/dev/null | tail -1)"
-  fuser -k "${BACK_PORT:-5000}/tcp" "${FRONT_PORT:-5173}/tcp" >/dev/null 2>&1
+  ADDRESS="$(sed -n 's/^CLIENT_ADDRESS=\([^[:space:]]*\).*/\1/p' "$ROOT/frontend/.env" 2>/dev/null | tail -1)"
+  FRONT_PORT="$(printf '%s' "${ADDRESS:-http://localhost:5173}" | sed -n 's/^.*:\([0-9]\{1,\}\).*/\1/p')"
+  fuser -k "${BACK_PORT:-5000}/tcp" "${FRONT_PORT:-80}/tcp" >/dev/null 2>&1
 fi
 
 msg="Moodle Client arrêté."

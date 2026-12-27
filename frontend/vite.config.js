@@ -11,9 +11,7 @@ export default defineConfig(({ mode }) => {
   const client = new URL(env.CLIENT_ADDRESS || "http://localhost:5173");
   const localOnly = ["localhost", "127.0.0.1"].includes(client.hostname);
 
-  const server = {
-    // Sur le réseau, on écoute partout : http://localhost continue de marcher sur cette machine
-    host: localOnly ? "127.0.0.1" : "0.0.0.0",
+  const common = {
     port: Number(client.port || 80),
     strictPort: true,
     allowedHosts: [client.hostname],
@@ -33,7 +31,10 @@ export default defineConfig(({ mode }) => {
         "@": path.resolve(import.meta.dirname, "./src"),
       },
     },
-    server,
-    preview: server,
+    // Le serveur de développement (sources, HMR) reste toujours sur cette machine
+    server: { ...common, host: "127.0.0.1" },
+    // Seule la version compilée est ouverte au réseau : « npm run reseau ».
+    // 0.0.0.0 : http://localhost continue de marcher sur cette machine.
+    preview: { ...common, host: localOnly ? "127.0.0.1" : "0.0.0.0" },
   };
 });

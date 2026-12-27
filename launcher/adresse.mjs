@@ -148,7 +148,13 @@ const parseMoodle = (input) => {
 };
 
 const hostOf = (address) => new URL(address).hostname;
-const portOf = (address) => /:(\d+)$/.exec(address)?.[1] ?? "80";
+const portOf = (address) => new URL(address).port || "80";
+
+/** Un profil = une base à côté de master.db. Les bases sont chiffrées : on regarde seulement les noms */
+const hasProfiles = (back) => {
+  const dir = path.resolve(ROOT, "backend", getVar(back, "DATABASE_DIR") || "./data");
+  return fs.existsSync(dir) && fs.readdirSync(dir).some((f) => f.endsWith(".db") && f !== "master.db");
+};
 
 /** Lecture de l'état actuel */
 const current = ({ back, front }) => ({
@@ -347,8 +353,12 @@ const main = async () => {
       if (files.created) console.log("backend/.env créé, avec des clés propres à cet ordinateur.");
       const after = current(files);
       show(after);
-      if (!LOOPBACK.includes(hostOf(after.client))) console.log(`Les autres ordinateurs du réseau ouvrent ${after.client}`);
-      if (!files.created && before.moodle && after.moodle !== before.moodle) {
+      if (!LOOPBACK.includes(hostOf(after.client))) {
+        console.log(`Les autres ordinateurs du réseau ouvrent ${after.client}`);
+        console.log("⚠ Ils verront la liste des profils de cet ordinateur (noms, dernière connexion).");
+        if (process.platform !== "linux") console.log("Lance le frontend avec « npm run reseau », pas « npm run dev ».");
+      }
+      if (hasProfiles(files.back) && after.moodle !== before.moodle) {
         console.log("Garde le même Moodle : pour un autre serveur, il faut recréer les profils.");
       }
       if (!opts.relancer) console.log("Redémarre l'application pour appliquer le changement.");

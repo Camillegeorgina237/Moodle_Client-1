@@ -53,6 +53,8 @@ node launcher/adresse.mjs --client auto     # puis redémarrer l'application
 
 Le script affiche l'adresse à ouvrir sur les autres ordinateurs, par exemple `http://192.168.1.10:5173` (port 5173 à ouvrir dans le pare-feu). Mais dans ce cas, les données des étudiants sont sur l'ordinateur de l'enseignant, et rien ne marche sans lui.
 
+Sur le réseau, l'application est servie dans sa version compilée, jamais par le serveur de développement. Le lanceur Linux s'en charge. Sans lui (Windows), lancer `npm run reseau` dans `frontend/` au lieu de `npm run dev`, qui reste réservé à cet ordinateur.
+
 ## Changer d'adresse plus tard
 
 | Besoin | Commande |
@@ -72,6 +74,7 @@ Pour que l'adresse ne change pas à chaque connexion, réserver l'IP de l'ordina
 ## Sécurité
 
 - L'API (port 5000) reste fermée au réseau : garder `HOST=false`. Les navigateurs passent par le port de l'application, qui relaie `/api`.
+- **Dans la variante, la liste des profils est publique** : tout ordinateur du réseau qui ouvre l'application voit le nom, l'identifiant et la dernière connexion de chaque profil de l'ordinateur enseignant, et peut essayer un mot de passe. Les essais sont limités (5 par profil, 20 par ordinateur, puis 15 minutes de blocage). Avec un client par ordinateur (`--client local`), rien de cela n'est visible depuis le réseau.
 - Seules l'adresse choisie et `localhost` sont autorisées dans `CORS_ORIGIN` ; l'ancienne adresse est retirée.
 - Tout circule en `http`, donc non chiffré, mots de passe compris. À réserver à un réseau de confiance, pas à un Wi-Fi public.
 

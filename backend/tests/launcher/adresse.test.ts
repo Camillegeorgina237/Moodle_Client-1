@@ -50,6 +50,23 @@ describe("launcher/adresse.mjs", () => {
     expect(envOf("frontend")).toMatchObject({ VITE_API_URL: "", API_TARGET: "http://127.0.0.1:5001" });
   });
 
+  it("parle des profils à recréer seulement s'il y en a", () => {
+    expect(run("--moodle", "http://a").stdout).not.toContain("recréer les profils");
+    fs.mkdirSync(path.join(root, "backend/data"));
+    fs.writeFileSync(path.join(root, "backend/data/master.db"), "");
+    expect(run("--moodle", "http://b").stdout).not.toContain("recréer les profils");
+    fs.writeFileSync(path.join(root, "backend/data/eleve_example_com_12345678.db"), "");
+    expect(run("--moodle", "http://c").stdout).toContain("recréer les profils");
+    expect(run("--moodle", "http://c").stdout).not.toContain("recréer les profils");
+  });
+
+  it("accepte une adresse écrite à la main sans port", () => {
+    fs.writeFileSync(path.join(root, "frontend/.env"), "CLIENT_ADDRESS=http://192.168.1.20/");
+    expect(run("--client", "192.168.1.21").status).toBe(0);
+    expect(envOf("frontend").CLIENT_ADDRESS).toBe("http://192.168.1.21:80");
+    expect(envOf("backend").CORS_ORIGIN).toBe("http://192.168.1.21,http://localhost,http://127.0.0.1");
+  });
+
   it.each(["0.0.0.0", "300.1.1.1", "https://a", "a b", "192.168.1.2:5000", "x:99999"])("refuse l'adresse %s sans rien écrire", (address) => {
     expect(run("--client", address).status).toBe(1);
     expect(fs.existsSync(path.join(root, "backend/.env"))).toBe(false);

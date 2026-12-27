@@ -275,7 +275,8 @@ Si `core_course_get_user_administration_options` n'est pas dans le service web, 
 
 | Commande | Rôle |
 |---|---|
-| `npm run dev` | Serveur de développement Vite |
+| `npm run dev` | Serveur de développement Vite, sur cet ordinateur seulement |
+| `npm run reseau` | Version compilée, ouverte au réseau si `CLIENT_ADDRESS` le demande (voir [docs/RESEAU_LOCAL.md](docs/RESEAU_LOCAL.md)) |
 | `npm run build` | Build de production |
 | `npm run lint` | Lance ESLint |
 
