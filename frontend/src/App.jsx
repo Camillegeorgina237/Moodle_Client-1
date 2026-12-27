@@ -14,7 +14,7 @@ function App() {
         <ThemeProvider>
           <LanguageProvider>
             <AllRoutes />
-            <Toaster position="top-left" richColors closeButton />
+            <Toaster position="bottom-right" closeButton visibleToasts={4} />
           </LanguageProvider>
         </ThemeProvider>
       </AuthProvider>

@@ -75,7 +75,7 @@
     --text-color-primary: var(--primary-text);
 
     /* Couleurs de branding */
-    --color-brand: #FF8A2B;
+    --color-brand: #F57C1F;
     --color-brand-accent: #38BDF8;
 
     /* Referencement des variables persos pour une resolution directe par tailwind */
@@ -96,111 +96,114 @@
 
     /* Polices personnelles */
     --font-inter: "Inter", ui-sans-serif, system-ui, sans-serif;
+    --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
 }
 
 :root {
+    /* « Bureau d'études » : encre sur papier neutre, l'orange réservé aux actions et repères */
     --radius: 0.625rem;
-    --background: #EEF4FA;
-    --foreground: #16263A;
+    --background: #F4F5F7;
+    --foreground: #16181D;
     --card: #FFFFFF;
-    --card-foreground: #16263A;
+    --card-foreground: #16181D;
     --popover: #FFFFFF;
-    --popover-foreground: #16263A;
-    --primary: #FF8A2B;
-    --primary-foreground: #1F2937;
-    --primary-text: #A14A00;
-    --secondary: #E7F2FA;
-    --secondary-foreground: #0F5F8F;
-    --muted: #E4EDF5;
-    --muted-foreground: #4F6277;
-    --accent: #FFF1E6;
-    --accent-foreground: #A14A00;
-    --destructive: #C4281C;
-    --border: #C9D9E8;
-    --input: #D3E1EE;
-    --ring: #38BDF8;
-    --chart-1: #FF8A2B;
-    --chart-2: #2EA7E0;
-    --chart-3: #1F8F5F;
-    --chart-4: #E3A93A;
-    --chart-5: #526274;
-    --sidebar: #F7FBFF;
-    --sidebar-foreground: #16263A;
-    --sidebar-primary: #FF8A2B;
-    --sidebar-primary-foreground: #1F2937;
-    --sidebar-accent: #E7F2FA;
-    --sidebar-accent-foreground: #0F5F8F;
-    --sidebar-border: #C9D9E8;
-    --sidebar-ring: #38BDF8;
+    --popover-foreground: #16181D;
+    --primary: #F57C1F;
+    --primary-foreground: #1A1206;
+    --primary-text: #B2540B;
+    --secondary: #ECEEF1;
+    --secondary-foreground: #2B3038;
+    --muted: #EDEFF2;
+    --muted-foreground: #5A616B;
+    --accent: #FFF1E5;
+    --accent-foreground: #9A4709;
+    --destructive: #C42B1C;
+    --border: #E2E5E9;
+    --input: #D6DAE0;
+    --ring: #F57C1F;
+    --chart-1: #F57C1F;
+    --chart-2: #2F7FBF;
+    --chart-3: #1E7A4E;
+    --chart-4: #D9A21B;
+    --chart-5: #5A616B;
+    --sidebar: #FFFFFF;
+    --sidebar-foreground: #16181D;
+    --sidebar-primary: #F57C1F;
+    --sidebar-primary-foreground: #1A1206;
+    --sidebar-accent: #FFF1E5;
+    --sidebar-accent-foreground: #9A4709;
+    --sidebar-border: #E2E5E9;
+    --sidebar-ring: #F57C1F;
 
     /* Mes variables personnelles ... */
-    --my-bg-dark: #E6EEF7;
-    --my-bg: #EEF4FA;
+    --my-bg-dark: #E9ECEF;
+    --my-bg: #F4F5F7;
     --my-bg-light: #FFFFFF;
-    --my-text-muted: #4F6277;
-    --my-text: #2E4057;
-    --my-text-primary: #16263A;
+    --my-text-muted: #5A616B;
+    --my-text: #2B3038;
+    --my-text-primary: #16181D;
 
-    --my-success: #17734B;
-    --my-success-foreground: #ECF8F2;
-    --my-info: #0B6A97;
-    --my-info-foreground: #EAF6FC;
-    --my-warning: #955000;
-    --my-warning-foreground: #FFF7E6;
-    --my-danger: #C4281C;
-    --my-danger-foreground: #FEECEC;
+    --my-success: #1E7A4E;
+    --my-success-foreground: #EAF6EF;
+    --my-info: #1F6FA8;
+    --my-info-foreground: #EAF3FA;
+    --my-warning: #9A5B00;
+    --my-warning-foreground: #FFF6E5;
+    --my-danger: #C42B1C;
+    --my-danger-foreground: #FDECEA;
 }
 
 .dark {
-    --background: #0D1622;
-    --foreground: #ECF2F8;
-    --card: #162334;
-    --card-foreground: #ECF2F8;
-    --popover: #18283B;
-    --popover-foreground: #ECF2F8;
-    --primary: #FF9A4A;
-    --primary-foreground: #1A2432;
-    --primary-text: #FF9A4A;
-    --secondary: #21344A;
-    --secondary-foreground: #9ADCFB;
-    --muted: #1C2C40;
-    --muted-foreground: #B7C7D8;
-    --accent: #2A2A2A;
-    --accent-foreground: #FFD7B0;
-    --destructive: #F97066;
-    --border: #31465F;
-    --input: #35506C;
-    --ring: #7DD3FC;
-    --chart-1: #FF9A4A;
-    --chart-2: #7DD3FC;
+    /* Graphite (et non bleu nuit) : l'orange y reste net au lieu de virer au brun */
+    --background: #13161B;
+    --foreground: #E7E9EC;
+    --card: #1A1E24;
+    --card-foreground: #E7E9EC;
+    --popover: #1E232A;
+    --popover-foreground: #E7E9EC;
+    --primary: #FF8F3A;
+    --primary-foreground: #1A1206;
+    --primary-text: #FFA15C;
+    --secondary: #232830;
+    --secondary-foreground: #D3D7DD;
+    --muted: #20252C;
+    --muted-foreground: #9BA3AE;
+    --accent: #2B2119;
+    --accent-foreground: #FFC08A;
+    --destructive: #F2675C;
+    --border: #2A3038;
+    --input: #333A44;
+    --ring: #FF8F3A;
+    --chart-1: #FF8F3A;
+    --chart-2: #6CB8F0;
     --chart-3: #4CC38A;
-    --chart-4: #F2C36B;
-    --chart-5: #B7C7D8;
-    --sidebar: #132031;
-    --sidebar-foreground: #ECF2F8;
-    --sidebar-primary: #FF9A4A;
-    --sidebar-primary-foreground: #1A2432;
-    --sidebar-accent: #21344A;
-    --sidebar-accent-foreground: #9ADCFB;
-    --sidebar-border: #31465F;
-    --sidebar-ring: #7DD3FC;
+    --chart-4: #F2C14E;
+    --chart-5: #9BA3AE;
+    --sidebar: #1A1E24;
+    --sidebar-foreground: #E7E9EC;
+    --sidebar-primary: #FF8F3A;
+    --sidebar-primary-foreground: #1A1206;
+    --sidebar-accent: #2B2119;
+    --sidebar-accent-foreground: #FFC08A;
+    --sidebar-border: #2A3038;
+    --sidebar-ring: #FF8F3A;
 
     /* Mes variables personnelles ... */
-    --my-bg-dark: #0A121C;
-    --my-bg: #0D1622;
-    --my-bg-light: #162334;
-    --my-text-muted: #B7C7D8;
-    --my-text: #DCE7F2;
-    --my-text-primary: #ECF2F8;
+    --my-bg-dark: #0F1216;
+    --my-bg: #13161B;
+    --my-bg-light: #1A1E24;
+    --my-text-muted: #9BA3AE;
+    --my-text: #D3D7DD;
+    --my-text-primary: #E7E9EC;
 
     --my-success: #4CC38A;
-    --my-success-foreground: #102A1E;
-    --my-info: #7DD3FC;
-    --my-info-foreground: #0F2A37;
-    --my-warning: #F2C36B;
-    --my-warning-foreground: #2A1F07;
-    --my-danger: #F97066;
-    --my-danger-foreground: #3A1210;
+    --my-success-foreground: #0F2A1D;
+    --my-info: #6CB8F0;
+    --my-info-foreground: #0E2233;
+    --my-warning: #F2B65A;
+    --my-warning-foreground: #2A1E07;
+    --my-danger: #F2675C;
+    --my-danger-foreground: #3A1311;
 
     /* Variables personnelles independantes du mode ... */
 }
@@ -397,4 +400,19 @@
     .rich-text th, .rich-text td { border: 1px solid var(--color-border); padding: 0.4em 0.75em; }
     .rich-text code { font-size: 0.9em; background: var(--color-muted); padding: 0.1em 0.35em; border-radius: 0.25rem; }
     .rich-text pre { background: var(--color-muted); padding: 0.75em 1em; border-radius: 0.5rem; overflow-x: auto; }
+}
+
+/* ─── Papier quadrillé (écran de choix du profil) ─────────────────────────── */
+@layer components {
+    .graph-paper {
+        background-image:
+            linear-gradient(to right, var(--border) 1px, transparent 1px),
+            linear-gradient(to bottom, var(--border) 1px, transparent 1px),
+            linear-gradient(to right, color-mix(in srgb, var(--border) 55%, transparent) 1px, transparent 1px),
+            linear-gradient(to bottom, color-mix(in srgb, var(--border) 55%, transparent) 1px, transparent 1px);
+        background-size: 96px 96px, 96px 96px, 24px 24px, 24px 24px;
+        background-position: center top;
+        -webkit-mask-image: radial-gradient(ellipse 80% 70% at 50% 35%, black 30%, transparent 80%);
+        mask-image: radial-gradient(ellipse 80% 70% at 50% 35%, black 30%, transparent 80%);
+    }
 }

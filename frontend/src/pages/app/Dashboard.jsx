@@ -1,10 +1,14 @@
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import Calender from "@/components/content/Calender";
+import PageHeader from "@/components/layout/PageHeader";
 import { Chronologie } from "@/components/content/Chronologie";
 import apiClient from "@/client/apiClient";
 import { formatEventsForCalendar } from "@/services/events.service";
 import { ENDPOINTS } from "@/config/endpoints";
+import { AlertTriangle } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { errorText } from "@/utils/errors";
 
 export default function Dashboard() {
   const { t } = useTranslation();
@@ -44,7 +48,7 @@ export default function Dashboard() {
 
       setEvents(enrichedEvents);
     } catch (err) {
-      setError(err.message || t("dashboard.loadError"));
+      setError(err);
     } finally {
       setLoading(false);
     }
@@ -63,17 +67,17 @@ export default function Dashboard() {
 
   return (
     <div className="min-h-[calc(100vh-4rem)] bg-background">
-      <div className="max-w-[1400px] mx-auto px-4 sm:px-6 py-6 sm:py-8">
-        <div className="mb-6 sm:mb-8 rounded-2xl border border-border bg-card/70 px-4 sm:px-6 py-4 sm:py-5 shadow-sm">
-          <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-foreground">{t("dashboard.title")}</h1>
-          <p className="text-muted-foreground text-sm mt-1.5 font-medium">
-            {t("dashboard.subtitle")}
-          </p>
-        </div>
+      <PageHeader width="max-w-[1400px]" title={t("dashboard.title")} subtitle={t("dashboard.subtitle")} />
+      <div className="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
 
         {error && (
-          <div className="mb-6 mx-auto rounded-xl border border-destructive/20 bg-destructive/10 p-4 text-sm font-medium text-destructive shadow-sm">
-            {error}
+          <div role="alert" className="mb-6 flex items-start gap-3 rounded-xl border border-destructive/30 bg-card p-4 text-sm shadow-sm">
+            <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-destructive" aria-hidden="true" />
+            <div className="min-w-0 flex-1">
+              <p className="font-semibold text-foreground">{t("dashboard.loadError")}</p>
+              <p className="mt-0.5 text-muted-foreground">{errorText(error)}</p>
+            </div>
+            <Button size="sm" variant="outline" onClick={loadDashboardData}>{t("common.retry")}</Button>
           </div>
         )}
 

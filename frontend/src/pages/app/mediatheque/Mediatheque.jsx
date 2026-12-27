@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import PageHeader from "@/components/layout/PageHeader";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -28,6 +29,8 @@ import { getAllLocalFiles, downloadFile, serveFile } from "@/services/files.serv
 import { useAuth } from "@/context/AuthContext";
 import { toast } from "sonner";
 import { loadDownloadedFiles, saveDownloadedFiles } from "@/utils/downloads";
+import { notifyError } from "@/utils/errors";
+import ErrorState from "@/components/feedback/ErrorState";
 
 // Helper for formatting file size
 function formatBytes(bytes, decimals = 2) {
@@ -80,14 +83,18 @@ export default function Mediatheque() {
   // Fichiers téléchargés par ce profil
   const [downloadedFiles, setDownloadedFiles] = useState(loadDownloadedFiles);
 
+  const [loadError, setLoadError] = useState(null);
+
   const loadFiles = async (silent = false) => {
     try {
       if (!silent) setLoading(true);
       const data = await getAllLocalFiles();
       setFiles(data);
+      setLoadError(null);
     } catch (error) {
-      console.error("Erreur réceptacle médiathèque:", error);
-      toast.error(t("common.error"));
+      setLoadError(error);
+      // Rechargement silencieux (après un téléchargement) : toast ; premier chargement : erreur dans la page
+      if (silent) notifyError(error, t("mediaPage.loadError"));
     } finally {
       if (!silent) setLoading(false);
     }
@@ -114,7 +121,7 @@ export default function Mediatheque() {
       toast.success(t("mediaPage.downloaded"));
       await loadFiles(true); // reload list silently
     } catch (error) {
-      toast.error(t("common.error"), { description: error.message || t("common.error") });
+      notifyError(error, t("mediaPage.actionError"));
     } finally {
       setDownloadingIds((prev) => {
         const copy = new Set(prev);
@@ -132,7 +139,7 @@ export default function Mediatheque() {
         window.URL.revokeObjectURL(blobUrl);
       }, 1000);
     } catch (error) {
-      toast.error(t("common.error"), { description: error.message || t("common.error") });
+      notifyError(error, t("mediaPage.actionError"));
     }
   };
 
@@ -170,8 +177,8 @@ export default function Mediatheque() {
         toast.warning(t("mediaPage.partial", { done: successCount, total: pending.length }));
       }
       await loadFiles(true);
-    } catch {
-      toast.error(t("common.error"));
+    } catch (error) {
+      notifyError(error, t("mediaPage.bulkError"));
     } finally {
       setBulkDownloading(false);
     }
@@ -213,24 +220,18 @@ export default function Mediatheque() {
   });
 
   return (
-    <div className="px-4 py-6 lg:p-6 space-y-5 sm:space-y-6 max-w-7xl mx-auto animate-in fade-in slide-in-from-bottom-4 duration-700 ease-out">
-      {/* HEADER SECTION */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <div>
-          <h1 className="text-2xl sm:text-4xl font-extrabold text-foreground tracking-tight">
-            {t("mediaPage.title")}
-          </h1>
-          <p className="mt-1 text-muted-foreground font-medium">
-            {t("mediaPage.subtitle")}
-          </p>
-        </div>
-        <div className="flex gap-3">
+    <div className="min-h-[calc(100vh-4rem)] bg-background">
+    <PageHeader
+      width="max-w-7xl"
+      title={t("mediaPage.title")}
+      subtitle={t("mediaPage.subtitle")}
+      actions={<>
           <Button
             onClick={() => loadFiles()}
             variant="outline"
             size="sm"
             disabled={loading}
-            className="border-border text-foreground/90 h-10 px-4 rounded-xl"
+            className="h-10 px-3"
             title={t("mediaPage.refresh")}
             aria-label={t("mediaPage.refresh")}
           >
@@ -241,7 +242,7 @@ export default function Mediatheque() {
             onClick={handleDownloadAll}
             disabled={bulkDownloading || loading}
             size="sm"
-            className="bg-primary hover:bg-primary/95 text-primary-foreground h-10 px-4 rounded-xl font-bold gap-2 shadow-sm"
+            className="h-10 px-4 font-semibold gap-2"
           >
             {bulkDownloading ? (
               <>
@@ -255,9 +256,9 @@ export default function Mediatheque() {
               </>
             )}
           </Button>
-        </div>
-      </div>
-
+      </>}
+    />
+    <div className="px-4 sm:px-6 lg:px-8 py-6 space-y-5 sm:space-y-6 max-w-7xl mx-auto">
       {/* STATS DE LA MÉDIATHÈQUE */}
       <div className="grid grid-cols-3 gap-2 sm:gap-4">
         <Card className="border border-border/60 rounded-2xl sm:rounded-3xl shadow-sm bg-card overflow-hidden p-3 sm:p-6 flex flex-row items-center justify-between gap-2">
@@ -381,13 +382,24 @@ export default function Mediatheque() {
           <Loader2 className="w-8 h-8 animate-spin text-primary" />
           <p className="text-sm font-semibold text-muted-foreground">{t("pageLoader.text")}...</p>
         </div>
+      ) : loadError && files.length === 0 ? (
+        <div className="rounded-2xl sm:rounded-3xl border border-border bg-card">
+          <ErrorState error={loadError} title={t("mediaPage.loadError")} onRetry={() => loadFiles()} />
+        </div>
       ) : filteredFiles.length === 0 ? (
-        <Card className="border border-dashed border-border rounded-2xl sm:rounded-3xl p-8 sm:p-16 text-center shadow-none bg-muted/30 gap-0">
-          <CloudOff className="mx-auto h-12 w-12 text-muted-foreground mb-4" />
-          <h3 className="text-lg font-bold text-foreground">{t("mediaPage.empty")}</h3>
-          <p className="text-sm text-muted-foreground max-w-sm mx-auto mt-2">
-            {t("common.noResults")}
-          </p>
+        <Card className="border border-dashed border-border rounded-2xl sm:rounded-3xl p-8 sm:p-16 text-center shadow-none bg-card/50 gap-0">
+          <CloudOff className="mx-auto h-10 w-10 text-muted-foreground mb-4" aria-hidden="true" />
+          {files.length === 0 ? (
+            <>
+              <h3 className="text-lg font-semibold text-foreground">{t("mediaPage.emptyTitle")}</h3>
+              <p className="text-sm text-muted-foreground max-w-sm mx-auto mt-2">{t("mediaPage.emptyHint")}</p>
+            </>
+          ) : (
+            <>
+              <h3 className="text-lg font-semibold text-foreground">{t("mediaPage.noMatchTitle")}</h3>
+              <p className="text-sm text-muted-foreground max-w-sm mx-auto mt-2">{t("mediaPage.noMatchHint")}</p>
+            </>
+          )}
         </Card>
       ) : (
         <Card className="border border-border/60 rounded-2xl sm:rounded-3xl shadow-sm bg-card overflow-hidden py-0 gap-0">
@@ -467,6 +479,7 @@ export default function Mediatheque() {
           </div>
         </Card>
       )}
+    </div>
     </div>
   );
 }

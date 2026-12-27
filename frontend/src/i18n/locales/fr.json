@@ -92,7 +92,7 @@
     "title": "Tableau de bord",
     "subtitle": "Votre centre de contrôle pour les activités et événements.",
     "loading": "Chargement du tableau de bord...",
-    "loadError": "Erreur lors du chargement du tableau de bord"
+    "loadError": "Le tableau de bord n'a pas pu être chargé"
   },
   "calendar": {
     "newEvent": "Nouvel événement",
@@ -234,7 +234,9 @@
     "register": "Créer un compte",
     "error": "Identifiants invalides ou absents",
     "selectProfile": "Sélectionner un profil",
-    "connect": "Se connecter"
+    "connect": "Se connecter",
+    "empty": "Entrez votre mot de passe local.",
+    "wrongPassword": "Mot de passe incorrect. C'est celui choisi à la création du profil, pas celui de Moodle."
   },
   "register": {
     "title": "Créer un compte",
@@ -345,7 +347,8 @@
     "deleteTitle": "Suppression de compte",
     "deleteDesc": "Une fois votre compte supprimé, toutes ses données seront définitivement perdues. Téléchargez d'abord ce que vous voulez conserver.",
     "notAvailable": "Fonction pas encore disponible.",
-    "deleteButton": "Supprimer le compte"
+    "deleteButton": "Supprimer le compte",
+    "currentPasswordWrong": "Le mot de passe actuel est incorrect."
   },
   "coursesPage": {
     "title": "Mes cours",
@@ -357,7 +360,7 @@
     "space": "Espace Cours",
     "back": "Retour au tableau de bord",
     "loading": "Chargement des cours...",
-    "loadError": "Impossible de charger les cours",
+    "loadError": "Les cours n'ont pas pu être chargés",
     "noMatch": "Aucun cours ne correspond à votre recherche.",
     "emptyHint": "Vos cours apparaîtront ici dès qu'ils seront disponibles. Essayez de synchroniser.",
     "created": "Vos cours créés",
@@ -388,7 +391,8 @@
     "count_other": "{{count}} devoirs",
     "emptyTodo": "Aucun devoir à remettre pour le moment.",
     "emptyFinished": "Aucun devoir terminé (échéance passée et copies corrigées).",
-    "emptySubmissions": "Aucun devoir envoyé ou corrigé pour le moment."
+    "emptySubmissions": "Aucun devoir envoyé ou corrigé pour le moment.",
+    "loadError": "Les devoirs n'ont pas pu être chargés"
   },
   "mediaPage": {
     "title": "Médiathèque",
@@ -409,7 +413,14 @@
     "partial": "{{done}} fichiers sur {{total}} téléchargés",
     "availableOffline": "Disponibles hors ligne",
     "onlineOnly": "En ligne seulement",
-    "all": "Tous"
+    "all": "Tous",
+    "loadError": "Les fichiers n'ont pas pu être chargés",
+    "actionError": "L'opération sur le fichier a échoué",
+    "bulkError": "Le téléchargement groupé a échoué",
+    "emptyTitle": "Aucun fichier pour l'instant",
+    "emptyHint": "Les fichiers de vos cours apparaissent ici après une synchronisation.",
+    "noMatchTitle": "Aucun fichier ne correspond",
+    "noMatchHint": "Modifiez la recherche ou les filtres pour en voir plus."
   },
   "commonExtra": {
     "saveSuccess": "Enregistré",
@@ -433,6 +444,105 @@
       "c2Desc": "Téléchargez les supports de cours pour les ouvrir sans connexion.",
       "c3Title": "Synchroniser avec Moodle",
       "c3Desc": "Vos modifications partent vers Moodle, les nouveautés arrivent chez vous."
+    }
+  },
+  "createProfile": {
+    "title": "Ajouter un profil",
+    "description": "Connectez-vous une première fois avec votre compte Moodle, puis choisissez le mot de passe qui protégera ce profil sur cet ordinateur.",
+    "moodleAccount": "Compte Moodle",
+    "usernamePlaceholder": "prenom.nom",
+    "email": "Adresse e-mail",
+    "emailPlaceholder": "prenom.nom@exemple.cm",
+    "moodlePassword": "Mot de passe Moodle",
+    "localSecurity": "Mot de passe de cet ordinateur",
+    "localPassword": "Mot de passe local",
+    "minChars": "8 caractères minimum",
+    "confirm": "Confirmer",
+    "confirmPlaceholder": "Retapez le mot de passe",
+    "mismatch": "Les deux mots de passe ne sont pas identiques.",
+    "creating": "Création du profil…",
+    "submit": "Créer le profil",
+    "success": "Profil créé",
+    "successHint": "Choisissez-le dans la liste pour vous connecter.",
+    "incomplete": "Remplissez tous les champs : le mot de passe local doit faire au moins 8 caractères et être confirmé.",
+    "exists": "Un profil existe déjà pour ce compte sur cet ordinateur. Choisissez-le dans la liste pour vous connecter."
+  },
+  "errors": {
+    "serverDown": {
+      "reason": "Le serveur local ne répond pas",
+      "hint": "Relancez Moodle Client avec son lanceur, puis réessayez."
+    },
+    "timeout": {
+      "reason": "L'opération a pris trop de temps",
+      "hint": "Vérifiez la connexion, puis réessayez."
+    },
+    "profileUnavailable": {
+      "reason": "Les données de ce profil sont indisponibles",
+      "hint": "Le serveur n'a pas pu ouvrir sa base : contactez la personne qui a installé l'application."
+    },
+    "notDownloaded": {
+      "reason": "Ce fichier n'est pas encore sur cet ordinateur",
+      "hint": "Téléchargez-le d'abord, en ligne."
+    },
+    "fileUnreadable": {
+      "reason": "Le fichier enregistré est illisible",
+      "hint": "Supprimez-le puis téléchargez-le à nouveau."
+    },
+    "moodleToken": {
+      "reason": "Votre accès à Moodle a expiré",
+      "hint": "Reconnectez-vous à Moodle en ligne pour le renouveler."
+    },
+    "sessionExpired": {
+      "reason": "Votre session a expiré",
+      "hint": "Reconnectez-vous pour continuer."
+    },
+    "forbidden": {
+      "reason": "Vous n'avez pas le droit de faire cette action",
+      "hint": "Elle est réservée à un autre rôle ou au propriétaire de l'élément."
+    },
+    "notFound": {
+      "reason": "Cet élément n'existe plus sur cet ordinateur",
+      "hint": "Synchronisez pour récupérer la version à jour."
+    },
+    "conflict": {
+      "reason": "Cette action est impossible pour le moment",
+      "hint": "Une autre opération est en cours ou l'élément a changé : réessayez dans un instant."
+    },
+    "tooLarge": {
+      "reason": "Le fichier est trop volumineux",
+      "hint": "Choisissez un fichier plus léger."
+    },
+    "badType": {
+      "reason": "Ce type de fichier n'est pas accepté",
+      "hint": "Choisissez un fichier dans un format autorisé."
+    },
+    "tooManyAttempts": {
+      "reason": "Trop d'essais à la suite",
+      "hint": "Patientez quelques minutes avant de réessayer."
+    },
+    "moodleError": {
+      "reason": "Moodle a refusé la demande",
+      "hint": "Vos droits sur Moodle ne le permettent peut-être pas. Réessayez plus tard ou contactez l'enseignant."
+    },
+    "moodleUnreachable": {
+      "reason": "Moodle est injoignable",
+      "hint": "Vérifiez la connexion à internet ou au réseau de l'école, puis réessayez."
+    },
+    "invalid": {
+      "reason": "Les informations envoyées ne sont pas valides",
+      "hint": "Vérifiez les champs, puis réessayez."
+    },
+    "server": {
+      "reason": "Le serveur local a rencontré un problème",
+      "hint": "Réessayez. Si cela continue, relancez Moodle Client."
+    },
+    "unknown": {
+      "reason": "Quelque chose s'est mal passé",
+      "hint": "Réessayez dans un instant."
+    },
+    "moodleCredentials": {
+      "reason": "Identifiant ou mot de passe Moodle incorrect",
+      "hint": "Utilisez les mêmes identifiants que sur le site Moodle de l'école."
     }
   }
 }

@@ -48,6 +48,8 @@ import { useUserRole } from "@/hooks/useUserRole";
 import { userRole, isStaffRole } from "@/services/user.service";
 import { ENDPOINTS } from "@/config/endpoints";
 import { loadDownloadedFiles, saveDownloadedFiles } from "@/utils/downloads";
+import ErrorState from "@/components/feedback/ErrorState";
+import { notifyError } from "@/utils/errors";
 
 // ─── Icône colorée selon le type de ressource ─────────────────────────────────
 function ContentIcon({ type, isDownloaded }) {
@@ -104,7 +106,7 @@ function ContentItem({ item, onFolderClick, onFileDownload, onFileOpen, download
         await onFileDownload(fileId);
       }
     } catch (error) {
-      toast.error(`Impossible d'accéder au fichier : ${error.message || error}`);
+      notifyError(error, "Le fichier n'est pas accessible");
     } finally {
       setIsDownloading(false);
     }
@@ -371,7 +373,7 @@ export default function CourseDetail({ cours = defaultCours, onRetour }) {
       loadCourseData();
     } catch (error) {
       console.error("Erreur lors de l'inscription:", error);
-      toast.error("Erreur lors de l'inscription : " + (error.message || error));
+      notifyError(error, "L'inscription n'a pas abouti");
     } finally {
       setIsEnrolling(false);
     }
@@ -414,7 +416,7 @@ export default function CourseDetail({ cours = defaultCours, onRetour }) {
       toast.success("Section créée");
     } catch (error) {
       console.error("Erreur lors de la création de la section:", error);
-      toast.error("Erreur lors de la création de la section : " + (error.message || error));
+      notifyError(error, "La section n'a pas pu être créée");
     } finally {
       setIsCreatingSection(false);
     }
@@ -498,7 +500,7 @@ export default function CourseDetail({ cours = defaultCours, onRetour }) {
 
     } catch (err) {
       // Erreur critique (ex: détails du cours)
-      setError(err.message || "Erreur lors du chargement des détails du cours");
+      setError(err);
       console.error("Erreur chargement détails cours:", err);
     } finally {
       setLoading(false);
@@ -526,13 +528,8 @@ export default function CourseDetail({ cours = defaultCours, onRetour }) {
   // ─── État d'erreur ──────────────────────────────────────────────────────────
   if (error) {
     return (
-      <div className="min-h-[calc(100vh-4rem)] bg-background flex items-center justify-center px-4">
-        <div className="text-center bg-card border border-border p-6 sm:p-8 rounded-xl shadow-md max-w-md">
-          <p className="text-destructive font-semibold mb-4">{error}</p>
-          <Button onClick={() => loadCourseData()}>
-            Réessayer
-          </Button>
-        </div>
+      <div className="min-h-[calc(100vh-4rem)] bg-background flex items-center justify-center">
+        <ErrorState error={error} title="Le cours n'a pas pu être chargé" onRetry={() => loadCourseData()} />
       </div>
     );
   }

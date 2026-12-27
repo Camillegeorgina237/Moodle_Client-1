@@ -4,8 +4,9 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
-import { ArrowLeft, Plus, Search, BookOpen } from "lucide-react";
+import { Plus, Search, BookOpen } from "lucide-react";
 import CourseDetail from "@/pages/app/courses/CourseDetail";
+import PageHeader from "@/components/layout/PageHeader";
 import apiClient from "@/client/apiClient";
 import CreateCourseModal from "@/components/courses/ModalFormCreationCours";
 import { getCatalogueOnline } from "@/services/courses.service";
@@ -15,6 +16,7 @@ import { PATHS } from "@/router/paths";
 import { ENDPOINTS } from "@/config/endpoints";
 // Import (et non chemin "/src/...") : sinon l'image disparaît une fois l'appli buildée.
 import defaultCourseImage from "@/assets/defaultCourseImage.jpg";
+import ErrorState from "@/components/feedback/ErrorState";
 
 // Grille des cartes : 1 colonne sur petit téléphone, jusqu'à 4 sur grand écran.
 const GRID_CLASS = "grid grid-cols-1 min-[420px]:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4";
@@ -27,6 +29,35 @@ function CourseCover({ imagePath }) {
       style={{ backgroundImage: `url(${imagePath})` }}
     >
       <div className="absolute inset-0 bg-black/30"></div>
+    </div>
+  );
+}
+
+// ─── Vignette d'un cours sans image ───────────────────────────────────────────
+// Le code du cours (ex. MATH-301) en grand, sur une teinte stable propre au cours :
+// chaque cours se reconnaît d'un coup d'œil, en clair comme en sombre.
+const COURSE_HUES = [24, 200, 152, 262, 340, 48, 182, 220];
+
+function hueFor(cours) {
+  const key = String(cours.id ?? cours.serverId ?? cours.title ?? "");
+  let hash = 0;
+  for (const ch of key) hash = (hash * 31 + ch.charCodeAt(0)) >>> 0;
+  return COURSE_HUES[hash % COURSE_HUES.length];
+}
+
+function CourseMonogram({ cours }) {
+  const code = (cours.shortName || cours.title || "?").trim();
+  return (
+    <div
+      style={{ "--h": hueFor(cours) }}
+      className="relative h-32 w-full overflow-hidden bg-[hsl(var(--h)_55%_94%)] dark:bg-[hsl(var(--h)_22%_19%)]"
+      aria-hidden="true"
+    >
+      {/* Quadrillage discret, comme une feuille de calcul */}
+      <div className="absolute inset-0 opacity-60 [background-image:linear-gradient(hsl(var(--h)_40%_50%/0.09)_1px,transparent_1px),linear-gradient(90deg,hsl(var(--h)_40%_50%/0.09)_1px,transparent_1px)] [background-size:16px_16px]" />
+      <span className="absolute bottom-3 left-4 right-4 truncate text-2xl font-bold tracking-tight text-[hsl(var(--h)_45%_32%)] dark:text-[hsl(var(--h)_65%_78%)]">
+        {code}
+      </span>
     </div>
   );
 }
@@ -47,9 +78,7 @@ function CourseCard({ cours, onClick, isExplorer = false }) {
       {imageUrl ? (
         <CourseCover imagePath={imageUrl} />
       ) : (
-        <div className="w-full h-32 bg-gradient-to-br from-primary/20 to-primary/5 flex items-center justify-center">
-          <BookOpen className="w-10 h-10 text-primary/60" />
-        </div>
+        <CourseMonogram cours={cours} />
       )}
       <CardContent className="p-4">
         <p className="text-sm font-bold text-foreground mb-0.5 line-clamp-2">{cours.title}</p>
@@ -69,7 +98,6 @@ function EspaceCours({ onOuvrirCours }) {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
-  const navigate = useNavigate();
 
   // ─── Charger les données au montage du composant ────────────────────
   useEffect(() => {
@@ -92,7 +120,7 @@ function EspaceCours({ onOuvrirCours }) {
         console.error("Erreur lors du chargement des cours locaux:", localError);
         setCoursInscrits([]);
         // Ne pas bloquer si les cours locaux échouent, mais c'est critique
-        setError(t("coursesPage.loadError"));
+        setError(localError);
       }
 
       // 🟢 Appel 2: Récupérer le catalogue complet (Moodle) - optionnel (mode en ligne)
@@ -113,7 +141,7 @@ function EspaceCours({ onOuvrirCours }) {
     } catch (err) {
       // Erreur critique seulement si les cours locaux échouent
       if (!coursInscrits || coursInscrits.length === 0) {
-        setError(err.message || t("coursesPage.loadError"));
+        setError(err);
       }
       console.error("Erreur chargement cours:", err);
     } finally {
@@ -159,13 +187,8 @@ function EspaceCours({ onOuvrirCours }) {
   // ─── Afficher message d'erreur ──────────────────────────────────────
   if (error) {
     return (
-      <div className="min-h-[calc(100vh-4rem)] bg-background flex items-center justify-center px-4">
-        <div className="text-center bg-card border border-border p-6 sm:p-8 rounded-xl shadow-md max-w-md">
-          <p className="text-destructive font-semibold mb-4">{error}</p>
-          <Button onClick={() => loadCourses()}>
-            {t("common.retry")}
-          </Button>
-        </div>
+      <div className="min-h-[calc(100vh-4rem)] bg-background flex items-center justify-center">
+        <ErrorState error={error} title={t("coursesPage.loadError")} onRetry={() => loadCourses()} />
       </div>
     );
   }
@@ -176,38 +199,20 @@ function EspaceCours({ onOuvrirCours }) {
   const role = userRole();
   return (
     <div className="min-h-screen bg-background">
-      {/* Bandeau orange */}
-      <div className="bg-gradient-to-br from-primary to-primary/70 rounded-b-[2rem] sm:rounded-b-[3rem] px-4 sm:px-6 md:px-8 pt-6 sm:pt-8 pb-20 sm:pb-24 text-primary-foreground">
-        <div className="max-w-5xl mx-auto flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-          <div>
-            <button
-               type="button"
-               onClick={() => navigate("/app")}
-               className="inline-flex items-center gap-1.5 text-sm font-medium bg-white/20 hover:bg-white/30 rounded-full px-4 h-9 sm:h-10 mb-3 sm:mb-4 cursor-pointer transition-colors"
-            >
-               <ArrowLeft className="w-4 h-4" />
-               <span className="sm:hidden">{t("nav.dashboard")}</span>
-               <span className="hidden sm:inline">{t("coursesPage.back")}</span>
-            </button>
-            <h1 className="text-3xl sm:text-4xl font-black tracking-tight">{t("coursesPage.space")}</h1>
-          </div>
-
-
-          {isStaffRole(role) &&(<Button
-            onClick={() => setIsCreateModalOpen(true)}
-            className="bg-card text-foreground hover:bg-card/90 shadow-md rounded-xl h-11 px-5 font-semibold gap-2 w-full sm:w-auto"
-          >
+      <PageHeader
+        title={t("coursesPage.space")}
+        subtitle={t("coursesPage.subtitle")}
+        actions={isStaffRole(role) && (
+          <Button onClick={() => setIsCreateModalOpen(true)} className="h-10 px-4 font-semibold gap-2 w-full sm:w-auto">
             <Plus className="w-4 h-4" />
             {t("coursesPage.create")}
-          </Button>)}
+          </Button>
+        )}
+      />
 
-
-        </div>
-      </div>
-
-      <div className="max-w-5xl mx-auto px-4 sm:px-6 md:px-8 -mt-12 pb-10">
-        {/* Barre recherche (chevauche le bandeau) */}
-        <Card className="border border-border shadow-lg rounded-2xl mb-8 bg-card py-2 gap-0">
+      <div className="max-w-5xl mx-auto px-4 sm:px-6 md:px-8 pt-6 pb-10">
+        {/* Barre de recherche */}
+        <Card className="border border-border shadow-none rounded-xl mb-8 bg-card py-1 gap-0 focus-within:border-ring focus-within:ring-[3px] focus-within:ring-ring/20 transition-shadow">
           <CardContent className="px-4 flex items-center gap-2">
             <Search className="w-4 h-4 text-muted-foreground flex-shrink-0" />
             {/* Filtrage en direct pendant la saisie */}
@@ -217,7 +222,7 @@ function EspaceCours({ onOuvrirCours }) {
               onChange={e => setQuery(e.target.value)}
               placeholder={t("coursesPage.searchPlaceholder")}
               aria-label={t("coursesPage.searchPlaceholder")}
-              className="border-none shadow-none focus-visible:ring-0 text-sm h-11"
+              className="border-none shadow-none bg-transparent dark:bg-transparent focus-visible:ring-0 text-sm h-11"
             />
           </CardContent>
         </Card>

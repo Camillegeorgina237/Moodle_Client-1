@@ -28,6 +28,7 @@ import { downloadFile, serveFile } from "@/services/files.service";
 import { DocumentSplitViewer } from "./DocumentSplitViewer";
 import { StudentStatusBadge } from "./StudentStatusBadge";
 import { toast } from "sonner";
+import { errorText, notifyError } from "@/utils/errors";
 
 function buildContentSnapshot(text, remark, existingFiles, selectedFiles) {
   return JSON.stringify({
@@ -197,9 +198,8 @@ export function AssignmentDetailsStudent({ assignment, onRetour, moodleUserId: m
       setSuccessMessage(msg);
       toast.success("Brouillon enregistré", { description: msg });
     } catch (err) {
-      const msg = err.message || "Impossible d'enregistrer le brouillon.";
-      setErrorSubmit(msg);
-      toast.error("Échec du brouillon", { description: msg });
+      setErrorSubmit(`Le brouillon n'a pas été enregistré. ${errorText(err)}`);
+      notifyError(err, "Le brouillon n'a pas été enregistré");
     } finally {
       setIsSavingDraft(false);
     }
@@ -233,7 +233,7 @@ export function AssignmentDetailsStudent({ assignment, onRetour, moodleUserId: m
         revoke: false,
       });
     } catch (err) {
-      toast.error(err.message || "Impossible d'ouvrir ce fichier");
+      notifyError(err, "Le fichier n'a pas pu être ouvert");
     } finally {
       setLoadingPreview(false);
     }
@@ -288,9 +288,7 @@ export function AssignmentDetailsStudent({ assignment, onRetour, moodleUserId: m
           description: "Vos modifications ont été sauvegardées.",
         });
       } catch (err) {
-        toast.error("Enregistrement impossible", {
-          description: err.message || "Le brouillon n'a pas pu être sauvegardé.",
-        });
+        notifyError(err, "Le brouillon n'a pas été enregistré");
         return;
       } finally {
         setIsSavingDraft(false);
@@ -323,9 +321,8 @@ export function AssignmentDetailsStudent({ assignment, onRetour, moodleUserId: m
       toast.success("Devoir remis", { description: msg });
       onRetour();
     } catch (err) {
-      const msg = err.message || "Erreur lors de la remise du devoir.";
-      setErrorSubmit(msg);
-      toast.error("Remise impossible", { description: msg });
+      setErrorSubmit(`Le devoir n'a pas été remis. ${errorText(err)}`);
+      notifyError(err, "Le devoir n'a pas été remis");
     } finally {
       setIsSubmitting(false);
     }

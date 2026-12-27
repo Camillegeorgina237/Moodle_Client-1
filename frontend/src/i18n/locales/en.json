@@ -92,7 +92,7 @@
     "title": "Dashboard",
     "subtitle": "Your control center for activities and events.",
     "loading": "Loading dashboard...",
-    "loadError": "Error while loading the dashboard"
+    "loadError": "The dashboard couldn't be loaded"
   },
   "calendar": {
     "newEvent": "New event",
@@ -234,7 +234,9 @@
     "register": "Create an account",
     "error": "Invalid or missing credentials",
     "selectProfile": "Select a profile",
-    "connect": "Sign in"
+    "connect": "Sign in",
+    "empty": "Enter your local password.",
+    "wrongPassword": "Wrong password. It's the one chosen when the profile was created, not your Moodle password."
   },
   "register": {
     "title": "Create an account",
@@ -345,7 +347,8 @@
     "deleteTitle": "Delete account",
     "deleteDesc": "Once your account is deleted, all its data is lost for good. First download anything you want to keep.",
     "notAvailable": "Not available yet.",
-    "deleteButton": "Delete account"
+    "deleteButton": "Delete account",
+    "currentPasswordWrong": "The current password is wrong."
   },
   "coursesPage": {
     "title": "My courses",
@@ -357,7 +360,7 @@
     "space": "Courses",
     "back": "Back to dashboard",
     "loading": "Loading courses...",
-    "loadError": "Could not load the courses",
+    "loadError": "The courses couldn't be loaded",
     "noMatch": "No course matches your search.",
     "emptyHint": "Your courses will appear here once available. Try syncing.",
     "created": "Courses you created",
@@ -388,7 +391,8 @@
     "count_other": "{{count}} assignments",
     "emptyTodo": "No assignment to hand in right now.",
     "emptyFinished": "No finished assignment (past due and graded).",
-    "emptySubmissions": "No submitted or graded assignment yet."
+    "emptySubmissions": "No submitted or graded assignment yet.",
+    "loadError": "The assignments couldn't be loaded"
   },
   "mediaPage": {
     "title": "Media library",
@@ -409,7 +413,14 @@
     "partial": "{{done}} of {{total}} files downloaded",
     "availableOffline": "Available offline",
     "onlineOnly": "Online only",
-    "all": "All"
+    "all": "All",
+    "loadError": "The files couldn't be loaded",
+    "actionError": "The file operation failed",
+    "bulkError": "The bulk download failed",
+    "emptyTitle": "No files yet",
+    "emptyHint": "Files from your courses appear here after a sync.",
+    "noMatchTitle": "No matching files",
+    "noMatchHint": "Change the search or filters to see more."
   },
   "commonExtra": {
     "saveSuccess": "Saved",
@@ -433,6 +444,105 @@
       "c2Desc": "Download course material and open it without a connection.",
       "c3Title": "Sync with Moodle",
       "c3Desc": "Your changes go to Moodle, new content comes to you."
+    }
+  },
+  "createProfile": {
+    "title": "Add a profile",
+    "description": "Sign in once with your Moodle account, then choose the password that will protect this profile on this computer.",
+    "moodleAccount": "Moodle account",
+    "usernamePlaceholder": "firstname.lastname",
+    "email": "Email address",
+    "emailPlaceholder": "firstname.lastname@example.com",
+    "moodlePassword": "Moodle password",
+    "localSecurity": "Password for this computer",
+    "localPassword": "Local password",
+    "minChars": "At least 8 characters",
+    "confirm": "Confirm",
+    "confirmPlaceholder": "Type the password again",
+    "mismatch": "The two passwords don't match.",
+    "creating": "Creating profile…",
+    "submit": "Create profile",
+    "success": "Profile created",
+    "successHint": "Pick it from the list to sign in.",
+    "incomplete": "Fill in every field: the local password needs at least 8 characters and must be confirmed.",
+    "exists": "A profile already exists for this account on this computer. Pick it from the list to sign in."
+  },
+  "errors": {
+    "serverDown": {
+      "reason": "The local server isn't responding",
+      "hint": "Restart Moodle Client with its launcher, then try again."
+    },
+    "timeout": {
+      "reason": "The operation took too long",
+      "hint": "Check the connection, then try again."
+    },
+    "profileUnavailable": {
+      "reason": "This profile's data is unavailable",
+      "hint": "The server couldn't open its database: contact whoever installed the app."
+    },
+    "notDownloaded": {
+      "reason": "This file isn't on this computer yet",
+      "hint": "Download it first, while online."
+    },
+    "fileUnreadable": {
+      "reason": "The saved file can't be read",
+      "hint": "Delete it and download it again."
+    },
+    "moodleToken": {
+      "reason": "Your Moodle access has expired",
+      "hint": "Sign in to Moodle online to renew it."
+    },
+    "sessionExpired": {
+      "reason": "Your session has expired",
+      "hint": "Sign in again to continue."
+    },
+    "forbidden": {
+      "reason": "You're not allowed to do this",
+      "hint": "It's reserved for another role or for the item's owner."
+    },
+    "notFound": {
+      "reason": "This item no longer exists on this computer",
+      "hint": "Sync to get the latest version."
+    },
+    "conflict": {
+      "reason": "This action isn't possible right now",
+      "hint": "Another operation is running or the item changed: try again in a moment."
+    },
+    "tooLarge": {
+      "reason": "The file is too large",
+      "hint": "Choose a smaller file."
+    },
+    "badType": {
+      "reason": "This file type isn't accepted",
+      "hint": "Choose a file in an allowed format."
+    },
+    "tooManyAttempts": {
+      "reason": "Too many attempts in a row",
+      "hint": "Wait a few minutes before trying again."
+    },
+    "moodleError": {
+      "reason": "Moodle refused the request",
+      "hint": "Your Moodle permissions may not allow it. Try later or contact the teacher."
+    },
+    "moodleUnreachable": {
+      "reason": "Moodle can't be reached",
+      "hint": "Check the internet or school network connection, then try again."
+    },
+    "invalid": {
+      "reason": "The information sent isn't valid",
+      "hint": "Check the fields, then try again."
+    },
+    "server": {
+      "reason": "The local server ran into a problem",
+      "hint": "Try again. If it keeps happening, restart Moodle Client."
+    },
+    "unknown": {
+      "reason": "Something went wrong",
+      "hint": "Try again in a moment."
+    },
+    "moodleCredentials": {
+      "reason": "Wrong Moodle username or password",
+      "hint": "Use the same credentials as on the school's Moodle site."
     }
   }
 }

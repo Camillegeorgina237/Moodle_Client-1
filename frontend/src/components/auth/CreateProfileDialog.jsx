@@ -12,6 +12,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/context/AuthContext";
+import { errorText } from "@/utils/errors";
 
 const INITIAL_FORM = {
   username: "",
@@ -66,7 +67,7 @@ export default function CreateProfileDialog({ open, onOpenChange, onSuccess }) {
     event.preventDefault();
 
     if (!canSubmit) {
-      setError(t("login.error"));
+      setError(t("createProfile.incomplete"));
       return;
     }
 
@@ -87,7 +88,7 @@ export default function CreateProfileDialog({ open, onOpenChange, onSuccess }) {
       }, 1000);
     } catch (err) {
       setIsLoading(false);
-      setError(err?.message || t("common.error"));
+      setError(err?.status === 409 ? t("createProfile.exists") : errorText(err));
     }
   };
 
@@ -95,10 +96,8 @@ export default function CreateProfileDialog({ open, onOpenChange, onSuccess }) {
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-lg">
         <DialogHeader>
-          <DialogTitle>Ajouter un profil</DialogTitle>
-          <DialogDescription>
-            Renseignez vos identifiants Moodle puis votre mot de passe local.
-          </DialogDescription>
+          <DialogTitle>{t("createProfile.title")}</DialogTitle>
+          <DialogDescription>{t("createProfile.description")}</DialogDescription>
         </DialogHeader>
 
         {/* {!isOnline && (
@@ -115,15 +114,15 @@ export default function CreateProfileDialog({ open, onOpenChange, onSuccess }) {
             <div className="flex h-14 w-14 items-center justify-center rounded-full bg-success/15 text-success">
               <CheckCircle2 className="h-7 w-7" />
             </div>
-            <h3 className="text-lg font-semibold">Profil cree avec succes</h3>
-            <p className="text-sm text-muted-foreground">Vous pouvez maintenant vous connecter.</p>
+            <h3 className="text-lg font-semibold">{t("createProfile.success")}</h3>
+            <p className="text-sm text-muted-foreground">{t("createProfile.successHint")}</p>
           </div>
         ) : (
           <form onSubmit={handleSubmit} className="space-y-4">
-            <div className="space-y-3 rounded-lg border border-border/80 p-3">
-              <div className="flex items-center gap-2 text-sm font-medium text-muted-foreground">
+            <div className="space-y-3 rounded-xl border border-border bg-muted/40 p-4">
+              <div className="flex items-center gap-2 text-sm font-semibold text-foreground">
                 <Info className="h-4 w-4" />
-                <span>Compte Moodle</span>
+                <span>{t("createProfile.moodleAccount")}</span>
               </div>
 
               <div className="grid gap-3 sm:grid-cols-2">
@@ -133,26 +132,26 @@ export default function CreateProfileDialog({ open, onOpenChange, onSuccess }) {
                     id="username"
                     value={form.username}
                     onChange={(e) => update("username", e.target.value)}
-                    placeholder="prenom.nom"
+                    placeholder={t("createProfile.usernamePlaceholder")}
                     disabled={isLoading}
                   />
                 </div>
 
                 <div className="space-y-2">
-                  <Label htmlFor="email">Email</Label>
+                  <Label htmlFor="email">{t("createProfile.email")}</Label>
                   <Input
                     id="email"
                     type="email"
                     value={form.email}
                     onChange={(e) => update("email", e.target.value)}
-                    placeholder="prenom.nom@universite.edu"
+                    placeholder={t("createProfile.emailPlaceholder")}
                     disabled={isLoading}
                   />
                 </div>
               </div>
 
               <div className="space-y-2">
-                <Label htmlFor="moodlePassword">Mot de passe Moodle</Label>
+                <Label htmlFor="moodlePassword">{t("createProfile.moodlePassword")}</Label>
                 <div className="relative">
                   <Input
                     id="moodlePassword"
@@ -177,22 +176,22 @@ export default function CreateProfileDialog({ open, onOpenChange, onSuccess }) {
               </div>
             </div>
 
-            <div className="space-y-3 rounded-lg border border-border/80 p-3">
-              <div className="flex items-center gap-2 text-sm font-medium text-muted-foreground">
+            <div className="space-y-3 rounded-xl border border-border bg-muted/40 p-4">
+              <div className="flex items-center gap-2 text-sm font-semibold text-foreground">
                 <Info className="h-4 w-4" />
-                <span>Securite locale (hors ligne)</span>
+                <span>{t("createProfile.localSecurity")}</span>
               </div>
 
               <div className="grid gap-3 sm:grid-cols-2">
                 <div className="space-y-2">
-                  <Label htmlFor="localPassword">Mot de passe local</Label>
+                  <Label htmlFor="localPassword">{t("createProfile.localPassword")}</Label>
                   <div className="relative">
                     <Input
                       id="localPassword"
                       type={showLocalPassword ? "text" : "password"}
                       value={form.localPassword}
                       onChange={(e) => update("localPassword", e.target.value)}
-                      placeholder="Minimum 8 caracteres"
+                      placeholder={t("createProfile.minChars")}
                       className="pr-10"
                       disabled={isLoading}
                     />
@@ -210,18 +209,18 @@ export default function CreateProfileDialog({ open, onOpenChange, onSuccess }) {
                 </div>
 
                 <div className="space-y-2">
-                  <Label htmlFor="confirmLocalPassword">Confirmer</Label>
+                  <Label htmlFor="confirmLocalPassword">{t("createProfile.confirm")}</Label>
                   <Input
                     id="confirmLocalPassword"
                     type={showLocalPassword ? "text" : "password"}
                     value={form.confirmLocalPassword}
                     onChange={(e) => update("confirmLocalPassword", e.target.value)}
-                    placeholder="Confirmer"
+                    placeholder={t("createProfile.confirmPlaceholder")}
                     className={!passwordsMatch && form.confirmLocalPassword ? "border-destructive focus-visible:ring-destructive" : ""}
                     disabled={isLoading}
                   />
                   {!passwordsMatch && form.confirmLocalPassword && (
-                    <p className="text-xs text-destructive">Les mots de passe ne correspondent pas.</p>
+                    <p className="text-xs text-destructive">{t("createProfile.mismatch")}</p>
                   )}
                 </div>
               </div>
@@ -236,16 +235,16 @@ export default function CreateProfileDialog({ open, onOpenChange, onSuccess }) {
 
             <div className="flex flex-col-reverse gap-2 sm:flex-row">
               <Button type="button" variant="outline" className="sm:flex-1" onClick={() => onOpenChange(false)} disabled={isLoading}>
-                Annuler
+                {t("common.cancel")}
               </Button>
               <Button type="submit" className="sm:flex-1" disabled={isLoading || !canSubmit}>
                 {isLoading ? (
                   <>
                     <Loader2 className="h-4 w-4 animate-spin" />
-                    Validation...
+                    {t("createProfile.creating")}
                   </>
                 ) : (
-                  "Creer le profil"
+                  t("createProfile.submit")
                 )}
               </Button>
             </div>

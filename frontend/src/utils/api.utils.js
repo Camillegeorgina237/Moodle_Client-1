@@ -54,7 +54,8 @@ export function normalizeError(error) {
   }
 
   if (!navigator.onLine || error?.message === "Failed to fetch") {
-    return { isApiError: true, status: 0, message: "Pas de connexion réseau.", data: null };
+    // L'API est sur cet ordinateur : un fetch impossible veut d'abord dire « serveur local arrêté »
+    return { isApiError: true, status: 0, message: "Le serveur local ne répond pas.", data: null };
   }
 
   return {

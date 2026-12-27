@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { ArrowLeft } from "lucide-react";
 import { serveFile } from "@/services/files.service";
+import ErrorState from "@/components/feedback/ErrorState";
 
 // Lecture, volume et plein écran passent par les contrôles natifs du <video>.
 export default function VueVideos({ fileId, fileName, onRetour }) {
@@ -34,7 +35,7 @@ export default function VueVideos({ fileId, fileName, onRetour }) {
       .catch((err) => {
         if (cancelled) return;
         console.error("Erreur chargement vidéo:", err);
-        setError("Impossible de charger la vidéo: " + (err.message || err));
+        setError(err);
       })
       .finally(() => {
         if (!cancelled) setLoading(false);
@@ -60,13 +61,9 @@ export default function VueVideos({ fileId, fileName, onRetour }) {
 
   if (error) {
     return (
-      <div className="min-h-[calc(100vh-4rem)] bg-background flex items-center justify-center px-4">
-        <div className="text-center bg-card border border-border p-6 sm:p-8 rounded-xl shadow-md max-w-md">
-          <p className="text-destructive font-semibold mb-4">{error}</p>
-          <Button onClick={onRetour}>
-            Retour
-          </Button>
-        </div>
+      <div className="min-h-[calc(100vh-4rem)] bg-background flex flex-col items-center justify-center">
+        <ErrorState error={error} title="La vidéo n'a pas pu être chargée" />
+        <Button variant="outline" onClick={onRetour} className="-mt-10">Retour au cours</Button>
       </div>
     );
   }

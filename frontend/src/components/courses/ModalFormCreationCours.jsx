@@ -12,6 +12,7 @@ import { Badge } from "@/components/ui/badge";
 import { X } from "lucide-react";
 import { FileUploadZone } from "@/components/upload/FileUploadZone";
 import { createLocalCourse } from "@/services/courses.service";
+import { notifyError } from "@/utils/errors";
 
 const CATEGORIES = ["Catégorie 1", "Catégorie 2", "Catégorie 3", "Mathématiques", "Informatique"];
 const VISIBILITE = ["Afficher", "Masquer"];
@@ -85,7 +86,7 @@ export default function CreateCourseModal({ open, onOpenChange, onCourseCreated 
       // Plus de « création simulée » en cas de 404/405 : la route POST /courses
       // existe, et un faux cours non enregistré induisait l'utilisateur en erreur.
       console.error("Erreur lors de la création du cours:", error);
-      toast.error("Erreur lors de la création du cours : " + (error.message || error));
+      notifyError(error, "Le cours n'a pas pu être créé");
     } finally {
       setIsSubmitting(false);
     }
@@ -94,7 +95,7 @@ export default function CreateCourseModal({ open, onOpenChange, onCourseCreated 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-2xl max-h-[90vh] overflow-y-auto p-0">
-        <DialogHeader className="px-6 pt-6 pb-4 border-b">
+        <DialogHeader className="sticky top-0 z-10 bg-card px-6 pt-6 pb-4 border-b">
           <DialogTitle className="text-lg font-semibold">Créer un nouveau cours</DialogTitle>
         </DialogHeader>
 
@@ -102,7 +103,7 @@ export default function CreateCourseModal({ open, onOpenChange, onCourseCreated 
 
           {/* Informations générales */}
           <section>
-            <h3 className="text-sm font-medium text-muted-foreground uppercase tracking-wide mb-4">
+            <h3 className="text-base font-semibold text-foreground mb-4">
               Informations générales
             </h3>
             <div className="space-y-4">
@@ -188,7 +189,7 @@ export default function CreateCourseModal({ open, onOpenChange, onCourseCreated 
 
           {/* Description */}
           <section>
-            <h3 className="text-sm font-medium text-muted-foreground uppercase tracking-wide mb-4">
+            <h3 className="text-base font-semibold text-foreground mb-4">
               Description
             </h3>
             <div className="space-y-4">
@@ -210,10 +211,11 @@ export default function CreateCourseModal({ open, onOpenChange, onCourseCreated 
                 <Label className="sm:pt-2 text-sm font-medium">Image de cours</Label>
                 <div className="sm:col-span-2">
                   <FileUploadZone
-                    accept=".jpg,.jpeg,.png,.gif,.svg"
+                    // Mêmes règles que le backend (middlewares/upload.ts) : pas de SVG (fichier actif)
+                    accept=".jpg,.jpeg,.png,.gif,.webp,.avif"
                     maxFileSize={5 * 1024 * 1024}
-                    title={form.image ? form.image.name : "Glissez un fichier ou cliquez pour en choisir un"}
-                    hint="JPG, JPEG, PNG, GIF, SVG acceptés"
+                    title={form.image ? form.image.name : "Glissez une image ou cliquez pour en choisir une"}
+                    hint="JPG, PNG, GIF, WebP ou AVIF · 5 Mo maximum"
                     className="h-28"
                     onFilesSelected={(files) => set("image", files[0] ?? null)}
                   />
@@ -223,7 +225,7 @@ export default function CreateCourseModal({ open, onOpenChange, onCourseCreated 
           </section>
         </div>
 
-        <DialogFooter className="px-6 py-4 border-t flex flex-col sm:flex-row gap-2">
+        <DialogFooter className="sticky bottom-0 z-10 bg-card px-6 py-4 border-t flex flex-col sm:flex-row gap-2">
           <Button variant="outline" onClick={() => onOpenChange(false)} className="w-full sm:w-auto" disabled={isSubmitting}>
             Annuler
           </Button>

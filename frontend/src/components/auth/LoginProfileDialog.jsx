@@ -13,17 +13,9 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/context/AuthContext";
 import { PATHS } from "@/router/paths";
+import { avatarColorFrom, initialsFrom } from "@/utils/avatar";
+import { errorText } from "@/utils/errors";
 
-function initialsFrom(name) {
-  if (!name) return "?";
-  return name
-    .split(" ")
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((part) => part[0])
-    .join("")
-    .toUpperCase();
-}
 
 export default function LoginProfileDialog({ profile, open, onOpenChange, onSuccess }) {
   const { login, isLoading } = useAuth();
@@ -58,7 +50,7 @@ export default function LoginProfileDialog({ profile, open, onOpenChange, onSucc
     event.preventDefault();
 
     if (!password.trim()) {
-      setError(t("login.error"));
+      setError(t("login.empty"));
       return;
     }
 
@@ -66,8 +58,9 @@ export default function LoginProfileDialog({ profile, open, onOpenChange, onSucc
       await login({ username: profile.username, password });
       onSuccess?.();
       navigate(PATHS.app.dashboard, { replace: true });
-    } catch {
-      setError(t("login.error"));
+    } catch (err) {
+      // 401 sans code Moodle = mauvais mot de passe local ; sinon, la vraie cause
+      setError(err?.status === 401 && !err?.data?.errorcode ? t("login.wrongPassword") : errorText(err));
       setShake(true);
       setTimeout(() => setShake(false), 450);
     }
@@ -77,12 +70,12 @@ export default function LoginProfileDialog({ profile, open, onOpenChange, onSucc
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-md">
         <DialogHeader className="text-center sm:text-center">
-          <div className="mx-auto mb-4">
-            <div className="mx-auto flex h-20 w-20 items-center justify-center overflow-hidden rounded-full bg-linear-to-br from-primary/20 to-primary/5 ring-2 ring-border">
-              <span className="text-xl font-semibold text-primary">{initialsFrom(profile?.name)}</span>
+          <div className="mx-auto mb-2">
+            <div className={`mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-linear-to-br ${avatarColorFrom(profile?.name)} shadow-sm`}>
+              <span className="text-xl font-bold text-white">{initialsFrom(profile?.name)}</span>
             </div>
           </div>
-          <DialogTitle className="text-xl">{profile?.name || t("nav.profile")}</DialogTitle>
+          <DialogTitle className="text-xl pr-0">{profile?.name || t("nav.profile")}</DialogTitle>
           <DialogDescription>
             {t("login.text")}
           </DialogDescription>
@@ -101,7 +94,7 @@ export default function LoginProfileDialog({ profile, open, onOpenChange, onSucc
                   if (error) setError("");
                 }}
                 disabled={isLoading}
-                className={`pr-10 text-center ${shake ? "animate-shake" : ""} ${
+                className={`h-11 pr-10 ${shake ? "animate-shake" : ""} ${
                   error ? "border-destructive focus-visible:ring-destructive" : ""
                 }`}
                 autoComplete="current-password"

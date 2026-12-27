@@ -25,6 +25,8 @@ import LanguagePicker from "@/components/simple/LanguagePicker";
 import ThemePicker from "@/components/simple/ThemePicker";
 import SyncStatusBadge from "@/components/simple/SyncStatusBadge";
 import { SYNC_DONE_EVENT } from "@/config/events";
+import { avatarColorFrom, initialsFrom } from "@/utils/avatar";
+import { notifyError } from "@/utils/errors";
 
 // Liens principaux, partagés entre la barre (desktop) et le menu mobile.
 // `end` : le tableau de bord (/app) n'est actif que sur sa propre page.
@@ -35,33 +37,7 @@ const NAV_ITEMS = [
   { to: PATHS.app.mediatheque, labelKey: "nav.mediatheque", Icon: FolderOpen },
 ];
 
-function initialsFrom(name) {
-  if (!name) return "?";
-  return name
-    .split(" ")
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((part) => part[0])
-    .join("")
-    .toUpperCase();
-}
 
-function avatarColorFrom(name) {
-  if (!name) return "from-primary/60 to-primary";
-  const colors = [
-    "from-sky-400 to-sky-600",
-    "from-emerald-400 to-emerald-600",
-    "from-violet-400 to-violet-600",
-    "from-orange-400 to-orange-600",
-    "from-rose-400 to-rose-600",
-    "from-cyan-400 to-cyan-600"
-  ];
-  let hash = 0;
-  for (let i = 0; i < name.length; i++) {
-    hash = name.charCodeAt(i) + ((hash << 5) - hash);
-  }
-  return colors[Math.abs(hash) % colors.length];
-}
 
 export function Navbar() {
   const { t } = useTranslation();
@@ -184,23 +160,24 @@ export function Navbar() {
           setSyncError(err?.message || t("nav.syncUnknownError"));
           setSyncPhase("ERROR");
           setIsSyncing(false);
-          toast.error(t("nav.syncError"), { description: err?.message || t("nav.syncErrorLater") });
+          notifyError(err, t("nav.syncError"));
           unsubscribe();
         }
       });
     } catch (error) {
       setSyncError(error?.message || t("nav.syncUnknownError"));
       setSyncPhase("ERROR");
-      toast.error(t("nav.syncStartError"), { description: error?.message || t("nav.syncUnknownError") });
+      notifyError(error, t("nav.syncStartError"));
       setIsSyncing(false);
     }
   };
 
   const desktopLinkClass = ({ isActive }) =>
-    `px-3.5 py-2 text-sm font-medium rounded-lg transition-all ${
+    `relative inline-flex h-16 items-center px-3 text-sm font-medium transition-colors
+     after:absolute after:inset-x-3 after:bottom-0 after:h-0.5 after:rounded-full after:transition-colors ${
       isActive
-        ? "text-accent-foreground bg-accent shadow-sm ring-1 ring-primary/20"
-        : "text-muted-foreground hover:text-foreground hover:bg-muted"
+        ? "text-foreground after:bg-primary"
+        : "text-muted-foreground hover:text-foreground after:bg-transparent"
     }`;
 
   const mobileLinkClass = ({ isActive }) =>
@@ -237,7 +214,7 @@ export function Navbar() {
           </button>
 
           {/* Liens desktop */}
-          <div className="hidden lg:flex items-center gap-1.5">
+          <div className="hidden lg:flex items-stretch self-stretch gap-1">
             {NAV_ITEMS.map(({ to, labelKey, end }) => (
               <NavLink key={to} to={to} end={end} className={desktopLinkClass}>
                 {t(labelKey)}

@@ -18,6 +18,7 @@ import { gradeSubmission } from "@/services/grading.service";
 import { parseSubmissionText } from "@/services/assignments.service";
 import { downloadFile, serveFile } from "@/services/files.service";
 import { toast } from "sonner";
+import { notifyError } from "@/utils/errors";
 
 function formatSubmissionDate(submission) {
   const ts = submission?.gradedAt || submission?.local_updated_at;
@@ -88,7 +89,7 @@ export function TeacherGradePage({
         revoke: false,
       });
     } catch (err) {
-      toast.error("Impossible d'ouvrir le fichier", { description: err.message });
+      notifyError(err, "Le fichier n'a pas pu être ouvert");
     } finally {
       setLoadingFile(false);
     }
@@ -114,7 +115,7 @@ export function TeacherGradePage({
       toast.success("Note enregistrée", { description: data.message });
       onSaved?.(data.submission);
     } catch (err) {
-      toast.error("Échec de la notation", { description: err.message });
+      notifyError(err, "La note n'a pas été enregistrée");
     } finally {
       setSaving(false);
     }
