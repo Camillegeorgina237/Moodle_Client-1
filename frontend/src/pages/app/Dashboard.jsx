@@ -6,6 +6,9 @@ import { Chronologie } from "@/components/content/Chronologie";
 import apiClient from "@/client/apiClient";
 import { formatEventsForCalendar } from "@/services/events.service";
 import { ENDPOINTS } from "@/config/endpoints";
+import { AlertTriangle } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { errorText } from "@/utils/errors";
 
 export default function Dashboard() {
   const { t } = useTranslation();
@@ -45,7 +48,7 @@ export default function Dashboard() {
 
       setEvents(enrichedEvents);
     } catch (err) {
-      setError(err.message || t("dashboard.loadError"));
+      setError(err);
     } finally {
       setLoading(false);
     }
@@ -68,8 +71,13 @@ export default function Dashboard() {
       <div className="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
 
         {error && (
-          <div className="mb-6 mx-auto rounded-xl border border-destructive/20 bg-destructive/10 p-4 text-sm font-medium text-destructive shadow-sm">
-            {error}
+          <div role="alert" className="mb-6 flex items-start gap-3 rounded-xl border border-destructive/30 bg-card p-4 text-sm shadow-sm">
+            <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-destructive" aria-hidden="true" />
+            <div className="min-w-0 flex-1">
+              <p className="font-semibold text-foreground">{t("dashboard.loadError")}</p>
+              <p className="mt-0.5 text-muted-foreground">{errorText(error)}</p>
+            </div>
+            <Button size="sm" variant="outline" onClick={loadDashboardData}>{t("common.retry")}</Button>
           </div>
         )}
 

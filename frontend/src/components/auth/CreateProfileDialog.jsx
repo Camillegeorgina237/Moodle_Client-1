@@ -12,6 +12,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/context/AuthContext";
+import { errorText } from "@/utils/errors";
 
 const INITIAL_FORM = {
   username: "",
@@ -66,7 +67,7 @@ export default function CreateProfileDialog({ open, onOpenChange, onSuccess }) {
     event.preventDefault();
 
     if (!canSubmit) {
-      setError(t("login.error"));
+      setError(t("createProfile.incomplete"));
       return;
     }
 
@@ -87,7 +88,7 @@ export default function CreateProfileDialog({ open, onOpenChange, onSuccess }) {
       }, 1000);
     } catch (err) {
       setIsLoading(false);
-      setError(err?.message || t("common.error"));
+      setError(err?.status === 409 ? t("createProfile.exists") : errorText(err));
     }
   };
 

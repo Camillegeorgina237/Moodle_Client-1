@@ -1,7 +1,7 @@
 import { toast } from "sonner";
+import { describeError } from "@/utils/errors";
 
 export const UPLOAD_TOAST_OPTS = {
-  position: "top-left",
   duration: 4500,
 };
 
@@ -23,8 +23,8 @@ export async function runWithUploadFeedback(task, {
     toast.success(successMessage, { id, ...UPLOAD_TOAST_OPTS });
     return result;
   } catch (err) {
-    const msg = err?.message || "Échec du chargement";
-    toast.error(msg, { id, ...UPLOAD_TOAST_OPTS });
+    const { reason, hint } = describeError(err);
+    toast.error(reason, { id, description: hint || undefined, ...UPLOAD_TOAST_OPTS });
     throw err;
   }
 }

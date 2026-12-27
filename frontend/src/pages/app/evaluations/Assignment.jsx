@@ -22,6 +22,7 @@ import { AssignmentDetailsTeacher } from "./components/AssignmentDetailsTeacher"
 import { TeacherGradePage } from "./components/TeacherGradePage";
 import { StudentCourseList } from "./components/StudentCourseList";
 import { StudentAssignmentListItem } from "./components/StudentAssignmentListItem";
+import ErrorState from "@/components/feedback/ErrorState";
 
 function SkeletonGrid() {
   return (
@@ -67,12 +68,7 @@ export default function Assignment() {
         : await getAllAssignments({ moodleUserId: user?.moodleUserId });
       setAssignments(data || []);
     } catch (err) {
-      const isNetwork = err?.status === 0 || !navigator.onLine;
-      setError(
-        isNetwork
-          ? "Impossible de joindre le serveur. Vérifiez votre connexion."
-          : "Une erreur s'est produite lors de la récupération des devoirs."
-      );
+      setError(err);
       console.error(err);
     } finally {
       setLoading(false);
@@ -259,11 +255,8 @@ export default function Assignment() {
         {loading ? (
           <SkeletonGrid />
         ) : error ? (
-          <div className="text-center py-14 sm:py-20 px-4 bg-card border border-destructive/30 rounded-2xl">
-            <p className="text-destructive font-medium mb-4">{error}</p>
-            <Button onClick={fetchData} variant="outline" className="rounded-xl">
-              {t("common.retry")}
-            </Button>
+          <div className="rounded-2xl border border-border bg-card">
+            <ErrorState error={error} title={t("assignmentsPage.loadError")} onRetry={fetchData} />
           </div>
         ) : !isTeacher && selectedCourseGroup ? (
           <div className="animate-in fade-in slide-in-from-right-4 duration-300">

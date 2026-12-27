@@ -18,6 +18,7 @@ import { fetchTeacherAssignment } from "@/services/assignments.service";
 import { getParticipantsByCourse } from "@/services/courses.service";
 import { bulkDownloadFiles } from "@/services/files.service";
 import { toast } from "sonner";
+import { notifyError } from "@/utils/errors";
 
 function formatDueDate(dueDate) {
   if (!dueDate) return "Pas de date limite";
@@ -150,7 +151,7 @@ export function AssignmentDetailsTeacher({
       setParticipants(parts || []);
     } catch (err) {
       console.error(err);
-      toast.error("Erreur de chargement", { description: err.message });
+      notifyError(err, "Les copies n'ont pas pu être chargées");
     } finally {
       setLoading(false);
     }
@@ -201,7 +202,7 @@ export function AssignmentDetailsTeacher({
         description: `${fileIds.length} fichier(s) en cours de récupération.`,
       });
     } catch (err) {
-      toast.error("Échec du téléchargement", { description: err.message });
+      notifyError(err, "Le téléchargement a échoué");
     } finally {
       setBulkLoading(false);
     }

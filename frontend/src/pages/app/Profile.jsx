@@ -10,6 +10,7 @@ import { toast } from "sonner";
 import apiClient from "@/client/apiClient";
 import { ENDPOINTS } from "@/config/endpoints";
 import { useAuth } from "@/hooks/useAuth";
+import { notifyError } from "@/utils/errors";
 
 const ROLE_KEYS = { student: "nav.student", teacher: "nav.teacher", admin: "nav.admin" };
 
@@ -149,7 +150,7 @@ function SectionProfil({ user, onSaved }) {
       await onSaved();
       toast.success(t("profilePage.saved"));
     } catch (error) {
-      toast.error(error?.message ?? t("profilePage.saveError"));
+      notifyError(error, t("profilePage.saveError"));
     } finally {
       setSaving(false);
     }
@@ -219,7 +220,8 @@ function SectionMotDePasse() {
       setConfirmPwd("");
       toast.success(t("profilePage.passwordUpdated"));
     } catch (error) {
-      toast.error(error?.message ?? t("profilePage.passwordError"));
+      if (error?.status === 400) toast.error(t("profilePage.currentPasswordWrong"));
+      else notifyError(error, t("profilePage.passwordError"));
     } finally {
       setSaving(false);
     }

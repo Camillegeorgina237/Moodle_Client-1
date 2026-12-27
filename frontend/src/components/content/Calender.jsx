@@ -21,6 +21,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
 import { createEvent, updateEvent } from "@/services/events.service";
+import { errorText } from "@/utils/errors";
 
 // Une couleur par type d'événement, les mêmes que dans la chronologie.
 // `dot` : la couleur pleine, pour les points affichés sur mobile.
@@ -387,7 +388,7 @@ export default function Calender({
         onEventCreated();
       }
     } catch (err) {
-      setSubmitError(err.message || t("calendar.saveError"));
+      setSubmitError(`${t("calendar.saveError")} ${errorText(err)}`);
     } finally {
       setSubmitting(false);
     }

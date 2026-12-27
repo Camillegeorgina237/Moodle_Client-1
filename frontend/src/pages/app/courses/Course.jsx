@@ -16,6 +16,7 @@ import { PATHS } from "@/router/paths";
 import { ENDPOINTS } from "@/config/endpoints";
 // Import (et non chemin "/src/...") : sinon l'image disparaît une fois l'appli buildée.
 import defaultCourseImage from "@/assets/defaultCourseImage.jpg";
+import ErrorState from "@/components/feedback/ErrorState";
 
 // Grille des cartes : 1 colonne sur petit téléphone, jusqu'à 4 sur grand écran.
 const GRID_CLASS = "grid grid-cols-1 min-[420px]:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4";
@@ -119,7 +120,7 @@ function EspaceCours({ onOuvrirCours }) {
         console.error("Erreur lors du chargement des cours locaux:", localError);
         setCoursInscrits([]);
         // Ne pas bloquer si les cours locaux échouent, mais c'est critique
-        setError(t("coursesPage.loadError"));
+        setError(localError);
       }
 
       // 🟢 Appel 2: Récupérer le catalogue complet (Moodle) - optionnel (mode en ligne)
@@ -140,7 +141,7 @@ function EspaceCours({ onOuvrirCours }) {
     } catch (err) {
       // Erreur critique seulement si les cours locaux échouent
       if (!coursInscrits || coursInscrits.length === 0) {
-        setError(err.message || t("coursesPage.loadError"));
+        setError(err);
       }
       console.error("Erreur chargement cours:", err);
     } finally {
@@ -186,13 +187,8 @@ function EspaceCours({ onOuvrirCours }) {
   // ─── Afficher message d'erreur ──────────────────────────────────────
   if (error) {
     return (
-      <div className="min-h-[calc(100vh-4rem)] bg-background flex items-center justify-center px-4">
-        <div className="text-center bg-card border border-border p-6 sm:p-8 rounded-xl shadow-md max-w-md">
-          <p className="text-destructive font-semibold mb-4">{error}</p>
-          <Button onClick={() => loadCourses()}>
-            {t("common.retry")}
-          </Button>
-        </div>
+      <div className="min-h-[calc(100vh-4rem)] bg-background flex items-center justify-center">
+        <ErrorState error={error} title={t("coursesPage.loadError")} onRetry={() => loadCourses()} />
       </div>
     );
   }

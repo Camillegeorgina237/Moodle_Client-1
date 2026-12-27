@@ -26,6 +26,7 @@ import ThemePicker from "@/components/simple/ThemePicker";
 import SyncStatusBadge from "@/components/simple/SyncStatusBadge";
 import { SYNC_DONE_EVENT } from "@/config/events";
 import { avatarColorFrom, initialsFrom } from "@/utils/avatar";
+import { notifyError } from "@/utils/errors";
 
 // Liens principaux, partagés entre la barre (desktop) et le menu mobile.
 // `end` : le tableau de bord (/app) n'est actif que sur sa propre page.
@@ -159,14 +160,14 @@ export function Navbar() {
           setSyncError(err?.message || t("nav.syncUnknownError"));
           setSyncPhase("ERROR");
           setIsSyncing(false);
-          toast.error(t("nav.syncError"), { description: err?.message || t("nav.syncErrorLater") });
+          notifyError(err, t("nav.syncError"));
           unsubscribe();
         }
       });
     } catch (error) {
       setSyncError(error?.message || t("nav.syncUnknownError"));
       setSyncPhase("ERROR");
-      toast.error(t("nav.syncStartError"), { description: error?.message || t("nav.syncUnknownError") });
+      notifyError(error, t("nav.syncStartError"));
       setIsSyncing(false);
     }
   };

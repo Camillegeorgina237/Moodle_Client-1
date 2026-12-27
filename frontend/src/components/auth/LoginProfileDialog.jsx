@@ -14,6 +14,7 @@ import { Button } from "@/components/ui/button";
 import { useAuth } from "@/context/AuthContext";
 import { PATHS } from "@/router/paths";
 import { avatarColorFrom, initialsFrom } from "@/utils/avatar";
+import { errorText } from "@/utils/errors";
 
 
 export default function LoginProfileDialog({ profile, open, onOpenChange, onSuccess }) {
@@ -49,7 +50,7 @@ export default function LoginProfileDialog({ profile, open, onOpenChange, onSucc
     event.preventDefault();
 
     if (!password.trim()) {
-      setError(t("login.error"));
+      setError(t("login.empty"));
       return;
     }
 
@@ -57,8 +58,9 @@ export default function LoginProfileDialog({ profile, open, onOpenChange, onSucc
       await login({ username: profile.username, password });
       onSuccess?.();
       navigate(PATHS.app.dashboard, { replace: true });
-    } catch {
-      setError(t("login.error"));
+    } catch (err) {
+      // 401 sans code Moodle = mauvais mot de passe local ; sinon, la vraie cause
+      setError(err?.status === 401 && !err?.data?.errorcode ? t("login.wrongPassword") : errorText(err));
       setShake(true);
       setTimeout(() => setShake(false), 450);
     }

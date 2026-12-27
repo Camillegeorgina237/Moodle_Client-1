@@ -12,6 +12,7 @@ import { Badge } from "@/components/ui/badge";
 import { X } from "lucide-react";
 import { FileUploadZone } from "@/components/upload/FileUploadZone";
 import { createLocalCourse } from "@/services/courses.service";
+import { notifyError } from "@/utils/errors";
 
 const CATEGORIES = ["Catégorie 1", "Catégorie 2", "Catégorie 3", "Mathématiques", "Informatique"];
 const VISIBILITE = ["Afficher", "Masquer"];
@@ -85,7 +86,7 @@ export default function CreateCourseModal({ open, onOpenChange, onCourseCreated 
       // Plus de « création simulée » en cas de 404/405 : la route POST /courses
       // existe, et un faux cours non enregistré induisait l'utilisateur en erreur.
       console.error("Erreur lors de la création du cours:", error);
-      toast.error("Erreur lors de la création du cours : " + (error.message || error));
+      notifyError(error, "Le cours n'a pas pu être créé");
     } finally {
       setIsSubmitting(false);
     }

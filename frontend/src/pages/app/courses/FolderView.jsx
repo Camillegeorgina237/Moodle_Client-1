@@ -11,6 +11,7 @@ import {
 import { getFileIcon, formatFileSize } from "@/utils/file.utils.js";
 import { downloadFile, serveFile } from "@/services/files.service.js";
 import { loadDownloadedFiles, saveDownloadedFiles } from "@/utils/downloads";
+import { notifyError } from "@/utils/errors";
 
 // ─── Élément de fichier ───────────────────────────────────────────────────
 function FileItem({ file, onDownload, onOpen, isDownloaded }) {
@@ -88,7 +89,7 @@ export default function FolderView({ folder, onRetour, downloadedFiles = new Set
       toast.success("Fichier disponible hors ligne");
     } catch (error) {
       console.error("Erreur lors du téléchargement:", error);
-      toast.error(`Erreur lors du téléchargement : ${error.message || error}`);
+      notifyError(error, "Le fichier n'a pas pu être téléchargé");
     }
   };
   
@@ -114,7 +115,7 @@ export default function FolderView({ folder, onRetour, downloadedFiles = new Set
       }, 1000);
     } catch (error) {
       console.error("Erreur lors de l'ouverture:", error);
-      toast.error(`Erreur lors de l'ouverture : ${error.message || error}`);
+      notifyError(error, "Le fichier n'a pas pu être ouvert");
     }
   };
   

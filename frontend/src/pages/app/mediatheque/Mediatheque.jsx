@@ -29,6 +29,8 @@ import { getAllLocalFiles, downloadFile, serveFile } from "@/services/files.serv
 import { useAuth } from "@/context/AuthContext";
 import { toast } from "sonner";
 import { loadDownloadedFiles, saveDownloadedFiles } from "@/utils/downloads";
+import { notifyError } from "@/utils/errors";
+import ErrorState from "@/components/feedback/ErrorState";
 
 // Helper for formatting file size
 function formatBytes(bytes, decimals = 2) {
@@ -81,14 +83,18 @@ export default function Mediatheque() {
   // Fichiers téléchargés par ce profil
   const [downloadedFiles, setDownloadedFiles] = useState(loadDownloadedFiles);
 
+  const [loadError, setLoadError] = useState(null);
+
   const loadFiles = async (silent = false) => {
     try {
       if (!silent) setLoading(true);
       const data = await getAllLocalFiles();
       setFiles(data);
+      setLoadError(null);
     } catch (error) {
-      console.error("Erreur réceptacle médiathèque:", error);
-      toast.error(t("common.error"));
+      setLoadError(error);
+      // Rechargement silencieux (après un téléchargement) : toast ; premier chargement : erreur dans la page
+      if (silent) notifyError(error, t("mediaPage.loadError"));
     } finally {
       if (!silent) setLoading(false);
     }
@@ -115,7 +121,7 @@ export default function Mediatheque() {
       toast.success(t("mediaPage.downloaded"));
       await loadFiles(true); // reload list silently
     } catch (error) {
-      toast.error(t("common.error"), { description: error.message || t("common.error") });
+      notifyError(error, t("mediaPage.actionError"));
     } finally {
       setDownloadingIds((prev) => {
         const copy = new Set(prev);
@@ -133,7 +139,7 @@ export default function Mediatheque() {
         window.URL.revokeObjectURL(blobUrl);
       }, 1000);
     } catch (error) {
-      toast.error(t("common.error"), { description: error.message || t("common.error") });
+      notifyError(error, t("mediaPage.actionError"));
     }
   };
 
@@ -171,8 +177,8 @@ export default function Mediatheque() {
         toast.warning(t("mediaPage.partial", { done: successCount, total: pending.length }));
       }
       await loadFiles(true);
-    } catch {
-      toast.error(t("common.error"));
+    } catch (error) {
+      notifyError(error, t("mediaPage.bulkError"));
     } finally {
       setBulkDownloading(false);
     }
@@ -376,13 +382,24 @@ export default function Mediatheque() {
           <Loader2 className="w-8 h-8 animate-spin text-primary" />
           <p className="text-sm font-semibold text-muted-foreground">{t("pageLoader.text")}...</p>
         </div>
+      ) : loadError && files.length === 0 ? (
+        <div className="rounded-2xl sm:rounded-3xl border border-border bg-card">
+          <ErrorState error={loadError} title={t("mediaPage.loadError")} onRetry={() => loadFiles()} />
+        </div>
       ) : filteredFiles.length === 0 ? (
-        <Card className="border border-dashed border-border rounded-2xl sm:rounded-3xl p-8 sm:p-16 text-center shadow-none bg-muted/30 gap-0">
-          <CloudOff className="mx-auto h-12 w-12 text-muted-foreground mb-4" />
-          <h3 className="text-lg font-bold text-foreground">{t("mediaPage.empty")}</h3>
-          <p className="text-sm text-muted-foreground max-w-sm mx-auto mt-2">
-            {t("common.noResults")}
-          </p>
+        <Card className="border border-dashed border-border rounded-2xl sm:rounded-3xl p-8 sm:p-16 text-center shadow-none bg-card/50 gap-0">
+          <CloudOff className="mx-auto h-10 w-10 text-muted-foreground mb-4" aria-hidden="true" />
+          {files.length === 0 ? (
+            <>
+              <h3 className="text-lg font-semibold text-foreground">{t("mediaPage.emptyTitle")}</h3>
+              <p className="text-sm text-muted-foreground max-w-sm mx-auto mt-2">{t("mediaPage.emptyHint")}</p>
+            </>
+          ) : (
+            <>
+              <h3 className="text-lg font-semibold text-foreground">{t("mediaPage.noMatchTitle")}</h3>
+              <p className="text-sm text-muted-foreground max-w-sm mx-auto mt-2">{t("mediaPage.noMatchHint")}</p>
+            </>
+          )}
         </Card>
       ) : (
         <Card className="border border-border/60 rounded-2xl sm:rounded-3xl shadow-sm bg-card overflow-hidden py-0 gap-0">

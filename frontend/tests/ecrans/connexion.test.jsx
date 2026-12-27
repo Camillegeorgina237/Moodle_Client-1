@@ -74,7 +74,7 @@ describe("Choix du profil et connexion", () => {
     mockApi({ ...base, "POST /auth/login": status(401, { error: "Invalid client password" }) });
     const dialog = await choisirAlice(user);
     await saisir(user, dialog, "faux");
-    expect(await dialog.findByText(fr.login.error)).toBeInTheDocument();
+    expect(await dialog.findByText(fr.login.wrongPassword)).toBeInTheDocument();
     expect(screen.getByTestId("adresse")).toHaveTextContent("/login");
     expect(getToken()).toBeNull();
   });
@@ -109,11 +109,18 @@ describe("Création d'un profil", () => {
     }));
   });
 
-  it("montre l'erreur du backend", async () => {
+  it("explique l'erreur du backend (profil déjà créé)", async () => {
     const user = userEvent.setup();
-    mockApi({ ...base, "POST /auth/profiles": status(409, { error: "Ce profil existe déjà" }) });
+    mockApi({ ...base, "POST /auth/profiles": status(409, { error: "A local profile already exists" }) });
     await user.click(await remplir(user, "motdepasse"));
-    expect(await screen.findByText("Ce profil existe déjà")).toBeInTheDocument();
+    expect(await screen.findByText(fr.createProfile.exists)).toBeInTheDocument();
+  });
+
+  it("identifiants Moodle refusés : le dit clairement", async () => {
+    const user = userEvent.setup();
+    mockApi({ ...base, "POST /auth/profiles": status(502, { error: "Moodle error: Invalid login", errorcode: "invalidlogin" }) });
+    await user.click(await remplir(user, "motdepasse"));
+    expect(await screen.findByText(new RegExp(fr.errors.moodleCredentials.reason))).toBeInTheDocument();
   });
 });
 
