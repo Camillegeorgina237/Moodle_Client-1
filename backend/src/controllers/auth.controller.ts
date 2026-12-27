@@ -13,7 +13,8 @@ import {
   validateChangePassword,
   validateDeleteMe,
 } from "../validators/auth.validator.js";
-import { isSyncRunning } from "./sync.controller.js";
+import { beginProfileDeletion, endProfileDeletion, isSyncRunning } from "./sync.controller.js";
+import { HttpError } from "../utils/errors.js";
 
 // POST /api/v1/auth/profile — Création de profil (internet requis)
 export const createProfile: RequestHandler = async (req, res) => {
@@ -115,6 +116,17 @@ export const deleteMe: RequestHandler = async (req, res) => {
     return res.status(409).json({ error: "Une synchronisation est en cours. Réessayez quand elle est terminée." });
   }
 
-  await authService.deleteProfile(auth.prisma, auth.user.email, clientPassword);
+  // Le mot de passe est vérifié (argon2, ~100 ms) avant de poser le verrou : une synchro
+  // a pu démarrer entre-temps, on revérifie au moment de bloquer les synchros.
+  const email = auth.user.email;
+  try {
+    await authService.deleteProfile(auth.prisma, email, clientPassword, () => {
+      if (!beginProfileDeletion(email)) {
+        throw new HttpError(409, "Une synchronisation est en cours. Réessayez quand elle est terminée.");
+      }
+    });
+  } finally {
+    endProfileDeletion(email);
+  }
   res.status(204).end();
 };

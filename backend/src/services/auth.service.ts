@@ -101,8 +101,9 @@ export const createProfile = async ({
   if (pathTaken) {
     throw new HttpError(409, "Another local profile already uses this database file.");
   }
-  // Fichier d'un profil supprimé dont l'effacement est encore en attente (Windows)
-  if (fs.existsSync(resolveDbPath(dbRelPath))) {
+  // Fichiers restés d'un profil supprimé : aucun profil ne référence cette base
+  // (vérifié juste au-dessus), on les efface ; 409 seulement si un fichier résiste.
+  if (!removeOrphanProfileFiles(email, dbRelPath)) {
     throw new HttpError(409, "The previous files of this profile are still being deleted. Try again in a minute.");
   }
 
@@ -319,6 +320,18 @@ export const logout = async (prisma: UserDb, userId: number): Promise<void> => {
   });
 };
 
+// ─── removeOrphanProfileFiles ────────────────────────────────
+// Base et médias laissés par un profil supprimé : fichier verrouillé sous Windows, ou
+// serveur arrêté entre la suppression de l'entrée master.db et celle des fichiers.
+// À n'appeler que si AUCUN profil de master.db ne référence dbRelPath.
+// @returns true si plus rien ne reste (ou s'il n'y avait rien)
+
+export const removeOrphanProfileFiles = (email: string, dbRelPath: string): boolean => {
+  const dbFile = resolveDbPath(dbRelPath);
+  if (!fs.existsSync(dbFile)) return true;
+  return removeOrSchedule([dbFile, `${dbFile}-wal`, `${dbFile}-shm`, resolveUserMediaDir(email)]).length === 0;
+};
+
 // ─── deleteProfile ───────────────────────────────────────────
 // Supprime TOUT ce que le client garde pour ce profil : entrée dans master.db, base
 // chiffrée (+ fichiers -wal/-shm) et dossier de médias. Rien n'est supprimé sur Moodle.
@@ -328,13 +341,17 @@ export const logout = async (prisma: UserDb, userId: number): Promise<void> => {
 export const deleteProfile = async (
   prisma: UserDb,
   email: string,
-  clientPassword: string
+  clientPassword: string,
+  /** Appelé après la vérification du mot de passe, avant toute suppression (peut lever) */
+  beforeDelete?: () => void
 ): Promise<void> => {
   const user = await prisma.localUser.findFirst();
   if (!user) throw new HttpError(404, "Local user not found");
 
   const { valid } = await verifyPassword(clientPassword, user.clientPasswordHash, user.email);
   if (!valid) throw new HttpError(400, "Password is incorrect");
+
+  beforeDelete?.();
 
   const profile = await masterDb.profile.findUnique({ where: { email } });
   if (!profile) throw new HttpError(404, "Profile not found");

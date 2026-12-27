@@ -26,6 +26,23 @@ const runningSyncs = new Map<string, string>();
 /** true si une synchro tourne pour ce profil (la suppression du profil attend sa fin) */
 export const isSyncRunning = (email: string): boolean => runningSyncs.has(email);
 
+// Profils en cours de suppression : aucune synchro ne doit démarrer pendant ce temps.
+// Vérification et pose du verrou sont synchrones (ici et dans startSync) : une synchro
+// et une suppression ne peuvent donc pas démarrer « en même temps ».
+const deletingProfiles = new Set<string>();
+
+/** Pose le verrou de suppression ; false si une synchro tourne déjà pour ce profil */
+export const beginProfileDeletion = (email: string): boolean => {
+  if (runningSyncs.has(email)) return false;
+  deletingProfiles.add(email);
+  return true;
+};
+
+/** Retire le verrou de suppression (succès ou échec) */
+export const endProfileDeletion = (email: string): void => {
+  deletingProfiles.delete(email);
+};
+
 // Données de chaque sync : syncId → SyncSession
 const activeSyncs = new Map<string, SyncSession>();
 
@@ -46,6 +63,11 @@ const setStatus = (syncId: string, status: SyncSession["status"]): void => {
 export const startSync: RequestHandler = async (req, res) => {
   const auth = getAuthContext(req);
   const { email } = auth.user;
+
+  // Profil en cours de suppression : pas de synchro
+  if (deletingProfiles.has(email)) {
+    return res.status(409).json({ error: "This profile is being deleted." });
+  }
 
   // Vérifier qu'une sync ne tourne pas déjà pour cet utilisateur
   if (runningSyncs.has(email)) {

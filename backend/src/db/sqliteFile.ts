@@ -15,6 +15,11 @@
 //   - crée la base chiffrée si le fichier n'existe pas ;
 //   - chiffre une base encore EN CLAIR (installations antérieures) ;
 //   - rechiffre avec la clé active une base chiffrée avec une ancienne clé (rotation).
+//
+// Avant le tout premier chiffrement d'une base en clair, une copie est gardée à côté
+// (<fichier>.avant-chiffrement) pour pouvoir revenir en arrière : « npm run db:backup »
+// ne peut pas sauvegarder une base encore en clair (il l'ouvre avec la clé). Cette copie
+// est EN CLAIR : à supprimer à la main une fois l'application vérifiée.
 // ─────────────────────────────────────────────────────────────
 
 import fs from "fs";
@@ -82,6 +87,25 @@ const rekey = async (client: Client, newKey: string): Promise<void> => {
   }
 };
 
+/** Suffixe de la copie en clair gardée avant le premier chiffrement */
+export const PLAIN_BACKUP_SUFFIX = ".avant-chiffrement";
+
+/**
+ * Copie la base en clair (et son journal WAL s'il existe) avant de la chiffrer.
+ * Une copie déjà présente n'est pas écrasée : c'est la plus ancienne qui compte.
+ */
+const backupBeforeEncryption = (absPath: string): void => {
+  for (const suffix of ["", "-wal"]) {
+    const from = absPath + suffix;
+    const to = absPath + PLAIN_BACKUP_SUFFIX + suffix;
+    if (fs.existsSync(from) && !fs.existsSync(to)) fs.copyFileSync(from, to);
+  }
+  console.warn(
+    `[DB] Copie en clair gardée avant chiffrement : ${path.basename(absPath)}${PLAIN_BACKUP_SUFFIX} ` +
+      `(à supprimer une fois l'application vérifiée)`
+  );
+};
+
 export type EncryptionOutcome =
   | "created"    // nouveau fichier, chiffré dès le départ
   | "ok"         // déjà chiffré avec la clé active
@@ -124,6 +148,7 @@ export const ensureEncrypted = async (
   // 3. Base créée avant le chiffrement : encore en clair
   const plain = await tryOpen(absPath, null);
   if (plain) {
+    backupBeforeEncryption(absPath);
     await rekey(plain, activeKey);
     plain.close();
     return { client: openSqlite(absPath, activeKey), outcome: "encrypted" };

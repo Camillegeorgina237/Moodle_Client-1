@@ -38,7 +38,9 @@ brouillons pas encore synchronisés).
 
 **Rotation** : ajouter une clé (`ENCRYPTION_KEYS=v1:…,v2:…`), passer `ACTIVE_KEY_ID=v2`,
 redémarrer. Au démarrage, chaque base et chaque fichier est rechiffré avec `v2`. Retirer
-`v1` seulement après ce démarrage.
+`v1` seulement après ce démarrage, **et** quand plus aucune sauvegarde faite avec `v1`
+n'est gardée : une sauvegarde reste chiffrée avec la clé active au moment où elle a été
+faite, elle n'est relisible que si cette clé est encore dans `ENCRYPTION_KEYS`.
 
 **Limite** : la clé est dans le `.env`, sur la même machine. Le chiffrement protège une
 copie du dossier `data/` (clé USB, sauvegarde, dossier partagé), pas une machine
@@ -54,7 +56,11 @@ Dans l'ordre (`src/server.ts`) :
 
 1. Suppressions en attente (`.pending-delete.json`).
 2. `master.db` : chiffrée si elle est encore en clair, rechiffrée si la clé a changé,
-   puis migrée. Un échec arrête le serveur.
+   puis migrée. Un échec arrête le serveur. Avant de chiffrer une base encore **en
+   clair** (installation antérieure), une copie est gardée à côté
+   (`master.db.avant-chiffrement`, idem pour chaque profil) : c'est le seul retour
+   arrière possible, `npm run db:backup` ne sachant pas lire une base en clair. Cette
+   copie n'est pas chiffrée : la supprimer une fois l'application vérifiée.
 3. Chaque base de profil : même traitement. **Un profil en échec est bloqué** : login
    et API répondent `503` (`PROFILE_DB_UNAVAILABLE`), le détail est dans les journaux.
    Les autres profils fonctionnent normalement (D7).
@@ -100,6 +106,14 @@ recrée la table `LocalUser`, recopier le trigger à la fin du fichier SQL.
 brouillons non synchronisés sont perdus : le frontend doit le dire avant d'appeler la
 route.
 
+- Refusée (`409`) si une synchronisation tourne ; pendant la suppression, aucune
+  synchronisation ne peut démarrer pour ce profil.
+- Un fichier qui résiste (verrouillé sous Windows) est réessayé en arrière-plan puis au
+  démarrage (`.pending-delete.json`). Si des fichiers d'un profil supprimé restent sur
+  le disque (fichier verrouillé, ou serveur arrêté au milieu de la suppression), ils
+  sont effacés quand le profil est recréé : aucun profil de `master.db` ne les
+  référence. La recréation n'est refusée (`409`) que si un fichier résiste encore.
+
 ## Sauvegarde et restauration (D10)
 
 ```bash
@@ -113,7 +127,11 @@ npm run db:backup                  # → ./backups/<date>/ (ou BACKUP_DIR)
   mots de passe.
 
 Restaurer : arrêter le serveur, mettre de côté `data/`, copier `backups/<date>/data/`
-à la place, redémarrer avec les **mêmes** `ENCRYPTION_KEYS`.
+à la place, redémarrer avec les **mêmes** `ENCRYPTION_KEYS` (après une rotation, la clé
+qui était active le jour de la sauvegarde doit toujours être dans le trousseau).
+
+Les médias sont copiés juste après leur base, hors du verrou : une sauvegarde faite
+pendant une synchro peut avoir quelques secondes d'écart entre une base et ses fichiers.
 
 Réglages SQLite : `journal_mode=WAL` (la synchro écrit pendant que l'API lit) et
 `busy_timeout=5000` sur chaque connexion.
