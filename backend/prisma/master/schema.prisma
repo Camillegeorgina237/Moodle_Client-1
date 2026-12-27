@@ -14,6 +14,12 @@ datasource db {
   // La connexion est configurée dans prisma.config.js via l'adapter libsql
 }
 
+enum ProfileRole {
+  STUDENT
+  TEACHER
+  ADMIN
+}
+
 // Registre des profils — un enregistrement par utilisateur ayant créé un profil local
 // MOODLE_URL et MOODLE_SERVICE sont dans .env — fixes pour toute l'instance
 model Profile {
@@ -21,8 +27,12 @@ model Profile {
   email       String    @unique  // email fourni par l'utilisateur à la création
   username    String    @unique  // username Moodle (identifiant de connexion)
   name        String
-  role        String    @default("STUDENT")  // STUDENT | TEACHER | ADMIN
-  dbPath      String    // chemin absolu vers la base SQLite de cet utilisateur
+  // Copie du rôle pour l'écran des profils. Source de vérité : LocalUser.role dans la
+  // base du profil (recalculé au login et à la synchro, puis recopié ici).
+  role        ProfileRole @default(STUDENT)
+  // Chemin RELATIF de la base SQLite du profil (ex. "data/alice_x_fr_1a2b3c4d.db"),
+  // résolu depuis le dossier de lancement du serveur. Jamais un chemin absolu.
+  dbPath      String
   createdAt   DateTime  @default(now())
   lastLoginAt DateTime?
 }

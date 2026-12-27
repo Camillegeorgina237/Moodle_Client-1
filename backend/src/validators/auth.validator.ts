@@ -82,6 +82,15 @@ export const validateRefreshToken = ({
   return { errors };
 };
 
+/** DELETE /auth/me : le mot de passe local confirme la suppression */
+export const validateDeleteMe = ({ clientPassword }: { clientPassword?: unknown }): ValidationResult => {
+  const errors: string[] = [];
+  if (isMissing(clientPassword) || typeof clientPassword !== "string") {
+    errors.push("clientPassword is required to delete the profile");
+  }
+  return { errors };
+};
+
 export const validateChangePassword = ({
   currentPassword,
   newPassword,

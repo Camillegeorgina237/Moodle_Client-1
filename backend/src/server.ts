@@ -5,6 +5,8 @@ import { env } from "./config/env.js";
 import { disconnectAll, masterDb } from "./config/db.js";
 import { migrateAllUserDbs, migrateMasterDb } from "./scripts/migrate-user.js";
 import { sealLegacyPasswordHashes } from "./scripts/seal-passwords.js";
+import { migrateMediaFolders } from "./scripts/migrate-media.js";
+import { purgePendingDeletes } from "./db/pendingDelete.js";
 import fs from "fs";
 
 // Assurer que le dossier data/ existe au démarrage
@@ -12,17 +14,32 @@ if (!fs.existsSync(env.DATABASE_DIR)) {
   fs.mkdirSync(env.DATABASE_DIR, { recursive: true });
 }
 
-// Mettre à jour les schémas AVANT toute requête : master.db puis chaque base user
-console.log("⏳ Applying database migrations...");
-migrateMasterDb();
-const profiles = await masterDb.profile.findMany({ select: { dbPath: true } });
-const { migrated, failed } = migrateAllUserDbs(profiles.map((p) => p.dbPath));
-console.log(`✅ Migrations OK — master + ${migrated} profile(s)${failed.length ? `, ${failed.length} failed` : ""}`);
+// Fichiers de profils supprimés qui étaient encore verrouillés (Windows)
+const purged = purgePendingDeletes();
+if (purged) console.log(`🗑️  Pending deletions processed: ${purged}`);
+
+// Préparer les bases AVANT toute requête : chiffrement (AES-256) puis migrations,
+// master.db d'abord, puis chaque base user. Un profil en échec est bloqué (503).
+console.log("⏳ Preparing databases (encryption + migrations)...");
+await migrateMasterDb();
+const profiles = await masterDb.profile.findMany({ select: { email: true, dbPath: true } });
+const { migrated, encrypted, failed } = await migrateAllUserDbs(profiles);
+console.log(
+  `✅ Databases OK — master + ${migrated} profile(s)` +
+    (encrypted ? `, ${encrypted} (re)encrypted` : "") +
+    (failed.length ? `, ${failed.length} BLOCKED (see errors above)` : "")
+);
 
 // Mots de passe : chiffrer les anciens hash bcrypt restés en clair (argon2id au prochain login)
 const pw = await sealLegacyPasswordHashes();
 if (pw.sealed || pw.failed) {
   console.log(`🔐 Password hashes sealed: ${pw.sealed}${pw.failed ? `, ${pw.failed} failed` : ""}`);
+}
+
+// Médias : dossiers uniques par profil + fichiers chiffrés (AES-256-GCM)
+const media = await migrateMediaFolders(profiles);
+if (media.encrypted || media.failed) {
+  console.log(`🔐 Media files encrypted: ${media.encrypted}${media.failed ? `, ${media.failed} failed` : ""}`);
 }
 
 const host = env.HOST ? "0.0.0.0" : "127.0.0.1";

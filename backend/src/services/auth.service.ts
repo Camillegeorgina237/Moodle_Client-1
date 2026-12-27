@@ -10,7 +10,10 @@
 // master.db stocke le chemin RELATIF de la base user (ex: "data/alice.db")
 // jamais le chemin absolu — portable entre machines et OS.
 
-import { masterDb, getDb, buildDbRelPath } from "../config/db.js";
+import fs from "fs";
+import { masterDb, getDb, buildDbRelPath, closeUserDb, resolveDbPath } from "../config/db.js";
+import { resolveUserMediaDir } from "../utils/storage.js";
+import { removeOrSchedule } from "../db/pendingDelete.js";
 import { signJwt } from "../utils/jwt.js";
 import { getMoodleToken, moodleFetch, checkMoodleReachable as checkMoodleApiReachable } from "../config/moodleApi.js";
 import { migrateUserDb } from "../scripts/migrate-user.js";
@@ -21,6 +24,7 @@ import type { MoodleSiteInfo } from "../types/moodle.js";
 import { resolveMoodleRole } from "./moodleRole.service.js";
 import { encryptSecret, decryptSecret, needsReencrypt } from "../utils/secretBox.js";
 import { hashPassword, verifyPassword } from "../utils/password.js";
+import { getProfileBlockReason, PROFILE_UNAVAILABLE_MESSAGE } from "../db/profileHealth.js";
 
 export interface CreateProfileInput {
   email: string;
@@ -97,9 +101,14 @@ export const createProfile = async ({
   if (pathTaken) {
     throw new HttpError(409, "Another local profile already uses this database file.");
   }
+  // Fichiers restés d'un profil supprimé : aucun profil ne référence cette base
+  // (vérifié juste au-dessus), on les efface ; 409 seulement si un fichier résiste.
+  if (!removeOrphanProfileFiles(email, dbRelPath)) {
+    throw new HttpError(409, "The previous files of this profile are still being deleted. Try again in a minute.");
+  }
 
-  // 5. Appliquer les migrations sur la nouvelle base user
-  migrateUserDb(dbRelPath);
+  // 5. Créer la base user chiffrée et appliquer les migrations
+  await migrateUserDb(dbRelPath, email);
 
   // 6. Enregistrer dans master.db (registre des profils)
   await masterDb.profile.create({
@@ -146,6 +155,10 @@ export const login = async ({ username, clientPassword }: LoginInput): Promise<A
 
   if (!profile) {
     throw new HttpError(401, "No local profile found. Create a profile first.");
+  }
+
+  if (getProfileBlockReason(profile.email)) {
+    throw new HttpError(503, PROFILE_UNAVAILABLE_MESSAGE);
   }
 
   const userPrisma = getDb(profile.email, profile.dbPath);
@@ -305,6 +318,54 @@ export const logout = async (prisma: UserDb, userId: number): Promise<void> => {
     where: { id: userId },
     data:  { tokenVersion: { increment: 1 } },
   });
+};
+
+// ─── removeOrphanProfileFiles ────────────────────────────────
+// Base et médias laissés par un profil supprimé : fichier verrouillé sous Windows, ou
+// serveur arrêté entre la suppression de l'entrée master.db et celle des fichiers.
+// À n'appeler que si AUCUN profil de master.db ne référence dbRelPath.
+// @returns true si plus rien ne reste (ou s'il n'y avait rien)
+
+export const removeOrphanProfileFiles = (email: string, dbRelPath: string): boolean => {
+  const dbFile = resolveDbPath(dbRelPath);
+  if (!fs.existsSync(dbFile)) return true;
+  return removeOrSchedule([dbFile, `${dbFile}-wal`, `${dbFile}-shm`, resolveUserMediaDir(email)]).length === 0;
+};
+
+// ─── deleteProfile ───────────────────────────────────────────
+// Supprime TOUT ce que le client garde pour ce profil : entrée dans master.db, base
+// chiffrée (+ fichiers -wal/-shm) et dossier de médias. Rien n'est supprimé sur Moodle.
+// Le profil disparaît d'abord de master.db : les JWT encore ouverts sont refusés tout de
+// suite (authenticate ne trouve plus le profil), même si un fichier résiste ensuite.
+
+export const deleteProfile = async (
+  prisma: UserDb,
+  email: string,
+  clientPassword: string,
+  /** Appelé après la vérification du mot de passe, avant toute suppression (peut lever) */
+  beforeDelete?: () => void
+): Promise<void> => {
+  const user = await prisma.localUser.findFirst();
+  if (!user) throw new HttpError(404, "Local user not found");
+
+  const { valid } = await verifyPassword(clientPassword, user.clientPasswordHash, user.email);
+  if (!valid) throw new HttpError(400, "Password is incorrect");
+
+  beforeDelete?.();
+
+  const profile = await masterDb.profile.findUnique({ where: { email } });
+  if (!profile) throw new HttpError(404, "Profile not found");
+
+  await masterDb.profile.delete({ where: { email } });
+  await closeUserDb(email);
+
+  // Sous Windows, un fichier encore ouvert résiste : il est réessayé en arrière-plan
+  // puis au prochain démarrage (db/pendingDelete.ts). Il reste chiffré entre-temps.
+  const dbFile = resolveDbPath(profile.dbPath);
+  const leftovers = removeOrSchedule([dbFile, `${dbFile}-wal`, `${dbFile}-shm`, resolveUserMediaDir(email)]);
+  if (leftovers.length) {
+    console.warn(`[AUTH] Profile deleted; still locked, will retry: ${leftovers.join(", ")}`);
+  }
 };
 
 // ─── refreshMoodleToken ──────────────────────────────────────

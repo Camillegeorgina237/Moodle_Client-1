@@ -63,7 +63,7 @@ npm run dev                 # API sur http://localhost:5000/api/v1
 
 Le serveur **refuse de démarrer** si `JWT_SECRET` est vide, fait moins de 32 caractères ou reprend l'ancienne valeur d'exemple, ou si `ENCRYPTION_KEYS` / `ACTIVE_KEY_ID` sont absents ou invalides. Chaque installation doit avoir son propre secret et ses propres clés.
 
-Au démarrage, le serveur applique tout seul les migrations : d'abord `master.db`, puis la base de chaque profil. Tu n'as pas besoin de lancer `prisma migrate` à la main.
+Au démarrage, le serveur prépare tout seul les bases : d'abord `master.db`, puis la base de chaque profil. Il les **chiffre** (AES-256, clés tirées de `ENCRYPTION_KEYS`) si elles sont encore en clair, puis applique les migrations. Tu n'as pas besoin de lancer `prisma migrate` à la main. Détails : `backend/docs/BASE_DE_DONNEES.md`.
 
 ### 2. Frontend
 
@@ -110,7 +110,9 @@ Puis vérifie ces quatre lignes dans `backend/.env`. Chacune ne doit apparaître
 | `ACTIVE_KEY_ID=` | `v1` |
 | `CORS_ORIGIN=` | `http://localhost:5173,http://127.0.0.1:5173` |
 
-Au démarrage suivant, le backend affiche `Password hashes sealed: N` : les profils existants sont chiffrés avec la nouvelle clé, et les mots de passe locaux ne changent pas. Changer `JWT_SECRET` ferme seulement les sessions ouvertes : il suffit de se reconnecter. En revanche, **ne change plus jamais `ENCRYPTION_KEYS`** une fois les profils chiffrés. Sinon, il faut recréer les profils.
+Au démarrage suivant, le backend affiche `Password hashes sealed: N` : les profils existants sont chiffrés avec la nouvelle clé, et les mots de passe locaux ne changent pas. Changer `JWT_SECRET` ferme seulement les sessions ouvertes : il suffit de se reconnecter. En revanche, **ne change plus jamais `ENCRYPTION_KEYS`** et ne la perds pas : elle chiffre aussi les bases SQLite et les fichiers téléchargés. **Sauvegarde `backend/.env`** à part (coffre, gestionnaire de mots de passe) : sans cette clé, toutes les données locales sont perdues.
+
+Au premier démarrage avec le chiffrement, chaque base encore en clair est chiffrée sur place. Une copie de la version en clair est d'abord gardée à côté (`master.db.avant-chiffrement`, `<profil>.db.avant-chiffrement`) : supprime-la une fois l'application vérifiée, car elle n'est pas chiffrée.
 
 ## Configuration du serveur Moodle
 
@@ -169,7 +171,7 @@ Une fonction manquante n'empêche pas la synchronisation, mais l'action concern�
 | `HOST` | `true` pour exposer l'API sur le réseau local | `false` |
 | `DATABASE_DIR` | Dossier des bases SQLite | `./data` |
 | `JWT_SECRET` | **Obligatoire.** Secret de la connexion locale, au moins 32 caractères aléatoires. Sinon le serveur ne démarre pas | sortie de la commande `node -e ...` ci-dessus |
-| `ENCRYPTION_KEYS` | **Obligatoire.** Trousseau de clés AES-256 (token Moodle, mots de passe locaux), au format `<id>:<clé base64 de 32 octets>`, séparées par des virgules | `v1:<base64>` |
+| `ENCRYPTION_KEYS` | **Obligatoire.** Trousseau de clés AES-256 (token Moodle, mots de passe locaux, bases SQLite, fichiers téléchargés), au format `<id>:<clé base64 de 32 octets>`, séparées par des virgules | `v1:<base64>` |
 | `ACTIVE_KEY_ID` | **Obligatoire.** Identifiant de la clé utilisée pour chiffrer ; les autres clés ne servent qu'à déchiffrer (rotation) | `v1` |
 | `TOKEN_ENCRYPTION_KEY` | Obsolète. Ne sert qu'à relire les anciens tokens `enc:v1:` ; ne plus la définir sur une nouvelle installation | (vide) |
 | `JWT_EXPIRES_IN` | Durée de validité de la session locale | `1d` |
@@ -245,12 +247,12 @@ Si `core_course_get_user_administration_options` n'est pas dans le service web, 
 
 ## Sécurité des données locales
 
-- **Trousseau de clés** (`backend/src/config/keys.ts`) : les clés AES-256 viennent de `ENCRYPTION_KEYS`, et `ACTIVE_KEY_ID` désigne celle qui chiffre. Une sous-clé est dérivée (HKDF) pour chaque usage (token Moodle, mots de passe). Pour une **rotation** : ajouter une nouvelle clé, changer `ACTIVE_KEY_ID`, redémarrer ; chaque profil est rechiffré à sa prochaine connexion. Garder l'ancienne clé tant que des données chiffrées avec elle existent. Perdre les clés, c'est perdre les données chiffrées.
+- **Trousseau de clés** (`backend/src/config/keys.ts`) : les clés AES-256 viennent de `ENCRYPTION_KEYS`, et `ACTIVE_KEY_ID` désigne celle qui chiffre. Une sous-clé est dérivée (HKDF) pour chaque usage (token Moodle, mots de passe, chaque base SQLite, les fichiers de chaque profil). Pour une **rotation** : ajouter une nouvelle clé, changer `ACTIVE_KEY_ID`, redémarrer ; les bases et les fichiers sont rechiffrés au démarrage, les tokens et mots de passe à la prochaine connexion. Garder l'ancienne clé tant que des données ou des sauvegardes chiffrées avec elle existent. **Perdre les clés, c'est perdre toutes les données locales** (bases, copies, fichiers téléchargés). Détails : `backend/docs/BASE_DE_DONNEES.md`.
 - **Token Moodle** chiffré en base en AES-256-GCM (`enc:v2:<id clé>:...`, `backend/src/utils/secretBox.ts`). Les anciens formats (en clair ou `enc:v1:`) restent lisibles et sont rechiffrés au prochain login.
 - **Mot de passe local** : haché avec **argon2id** (sel aléatoire inclus), puis ce hash est chiffré en AES-256-GCM, lié à l'email du profil (`backend/src/utils/password.ts`). Le mot de passe lui-même n'est jamais chiffré ni stocké. Les anciens hash bcrypt sont scellés au démarrage puis remplacés par argon2id à la connexion suivante. Le mot de passe se change depuis la page Profil (`PATCH /api/v1/auth/me/password`).
 - **Session locale (JWT)** : `JWT_SECRET` obligatoire. Chaque JWT porte la version du profil (`tokenVersion`) : `POST /api/v1/auth/logout` et le changement de mot de passe invalident toutes les sessions ouvertes.
 - **Limite d'essais au login** : blocage du profil après `LOGIN_MAX_ATTEMPTS` erreurs pendant `LOGIN_LOCK_MINUTES` minutes (aussi par adresse IP). La liste publique des profils ne montre ni email ni rôle.
-- Chaque profil a son propre fichier SQLite (le nom contient un hash de l'email).
+- **Bases et fichiers chiffrés** : `master.db` et la base de chaque profil (son propre fichier, dont le nom contient un hash de l'email) sont chiffrées par libSQL ; les copies, sujets et images téléchargés sont chiffrés en AES-256-GCM (`backend/src/utils/mediaCrypto.ts`). Prisma Studio et `sqlite3` ne peuvent plus ouvrir les bases directement.
 
 ## Commandes utiles
 
@@ -265,7 +267,8 @@ Si `core_course_get_user_administration_options` n'est pas dans le service web, 
 | `npm run sync` | Lance une synchronisation en ligne de commande |
 | `npm run db:generate` | Régénère les clients Prisma (master et user) |
 | `npm run db:migrate:master` / `db:migrate:user` | Crée une nouvelle migration après une modification d'un `schema.prisma` |
-| `npm run db:studio` | Ouvre Prisma Studio pour explorer les données |
+| `npm run db:studio` | Prisma Studio : ne peut **pas** ouvrir les bases réelles, qui sont chiffrées |
+| `npm run db:backup` | Sauvegarde chiffrée des bases et médias dans `./backups/<date>/` (serveur lancé ou non) |
 
 ### Frontend (`frontend/`)
 
@@ -320,6 +323,7 @@ docs/                   récapitulatif et rapport de travail
 - `backend/docs/GUIDE_TEST_COURSES.md` et `GUIDE_TEST_MULTIDB.md` : guides de test
 - `backend/docs/Guide Plugin Moodle pour un client complet.txt` : configuration côté Moodle
 - `CHANGEMENTS_BACKEND_TS.md` : détail des changements de sécurité du backend (routes centralisées, rôles, chiffrement)
+- `backend/docs/BASE_DE_DONNEES.md` : bases et médias chiffrés, migrations, suppression de profil, sauvegarde, conventions de dates
 - `launcher/LISEZMOI.md` : lanceur en un clic sous Linux
 
 ## Dépannage
@@ -328,6 +332,9 @@ docs/                   récapitulatif et rapport de travail
 |---|---|
 | `Cannot find module '.../generated'` | Lance `npm run db:generate` dans `backend/`. |
 | `Missing required environment variable` | Vérifie que `backend/.env` existe et qu'il est complet. |
+| `503` « base locale de ce profil indisponible » | La base du profil n'a pas pu être préparée au démarrage : lire l'erreur `[MIGRATION]` dans les journaux du serveur (clé retirée de `ENCRYPTION_KEYS`, migration en échec). |
+| `file is not a database` / `cannot be decrypted with any key` | La clé qui a chiffré la base n'est plus dans `ENCRYPTION_KEYS`. Remettre l'ancienne clé, redémarrer (rechiffrement), puis seulement la retirer. |
+| `database is in use by another process` au démarrage | Un autre serveur tourne encore sur le même dossier `data/` : l'arrêter, puis relancer. |
 | `Erreur 502` à la création d'un profil | Le mot de passe Moodle est probablement incorrect. |
 | Erreur CORS dans le navigateur | Mets l'adresse exacte du frontend, port compris, dans `CORS_ORIGIN` : `http://localhost:5173,http://127.0.0.1:5173`. `http://localhost` seul ne suffit plus. |
 | `JWT_SECRET is missing, too short...` | Génère un secret avec la commande `node -e ...` de l'installation et colle-le dans `JWT_SECRET`. |

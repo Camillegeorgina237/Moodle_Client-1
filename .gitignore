@@ -4,11 +4,17 @@
 **/.env
 **/*.db
 **/*.db-journal
+**/*.db-wal
+**/*.db-shm
+# Copies EN CLAIR gardées avant le premier chiffrement des bases (sqliteFile.ts)
+**/*.avant-chiffrement
+**/*.avant-chiffrement-wal
 **/prisma/generated/
 **/prisma/*/generated/
 **/uploads/
 **/coverage/
 **/media/
+**/backups/
 **/dist/
 
 # Frontend

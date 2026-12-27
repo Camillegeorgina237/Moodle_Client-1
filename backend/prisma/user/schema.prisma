@@ -36,6 +36,9 @@ enum SubmissionState {
 // INFRASTRUCTURE DE SYNCHRONISATION ET AUTH LOCAL
 // ─────────────────────────────────────────────────────────────
 
+// UNE SEULE ligne par base (un profil = une base) : garanti par le trigger SQL
+// "LocalUser_single_row" (migration 20261215130000_db_integrity). Prisma ne connaît pas
+// les triggers : si une future migration RECRÉE la table LocalUser, recopier le trigger.
 model LocalUser {
   id                 Int        @id @default(autoincrement())
   email              String     @unique
@@ -62,6 +65,8 @@ model LocalUser {
 
   syncCursor SyncCursor?
   syncLogs   SyncLog[]
+
+  @@index([sync_status])
 }
 
 model SyncCursor {
@@ -69,7 +74,7 @@ model SyncCursor {
   userId     Int       @unique
   lastCursor Int       @default(0)
   updatedAt  DateTime  @updatedAt
-  user       LocalUser @relation(fields: [userId], references: [id])
+  user       LocalUser @relation(fields: [userId], references: [id], onDelete: Cascade)
 }
 
 model SyncLog {
@@ -82,7 +87,9 @@ model SyncLog {
   pulled       Int       @default(0)
   conflicts    Int       @default(0)
   errorMessage String?
-  user         LocalUser @relation(fields: [userId], references: [id])
+  user         LocalUser @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
 }
 
 // ─────────────────────────────────────────────────────────────
@@ -110,10 +117,18 @@ model LocalFile {
   last_synced_at      Int?
 
   // Relations
-  fileResource   FileResource?         @relation(fields: [fileResourceId], references: [id])
-  folderResource FolderResource?       @relation(fields: [folderResourceId], references: [id])
-  assignment     Assignment?           @relation(fields: [assignmentId], references: [id])
-  submission     AssignmentSubmission? @relation(fields: [submissionId], references: [id])
+  // Les métadonnées d'un fichier suivent leur parent (le fichier chiffré sur le disque
+  // est supprimé avec le dossier de médias du profil)
+  fileResource   FileResource?         @relation(fields: [fileResourceId], references: [id], onDelete: Cascade)
+  folderResource FolderResource?       @relation(fields: [folderResourceId], references: [id], onDelete: Cascade)
+  assignment     Assignment?           @relation(fields: [assignmentId], references: [id], onDelete: Cascade)
+  submission     AssignmentSubmission? @relation(fields: [submissionId], references: [id], onDelete: Cascade)
+
+  @@index([fileResourceId])
+  @@index([folderResourceId])
+  @@index([assignmentId])
+  @@index([submissionId])
+  @@index([sync_status])
 }
 
 // ─────────────────────────────────────────────────────────────
@@ -129,17 +144,21 @@ model Grade {
   grade        Float?
   maxGrade     Float?  
   percentage   Float?
-  moodleUserId Int?    // Élève concerné (id Moodle) — une ligne par item ET par élève
+  moodleUserId Int     // Élève concerné (id Moodle) — une ligne par item ET par élève
 
-  server_id           Int?       // id de l'item de notation Moodle (partagé par tous les élèves)
+  // id de l'item de notation Moodle (partagé par tous les élèves). OBLIGATOIRE, comme
+  // moodleUserId : SQLite considère deux NULL comme différents, une clé unique avec des
+  // colonnes nullables laissait passer les doublons.
+  server_id           Int
   sync_status         SyncStatus @default(SYNCED)
   server_timemodified Int?
   local_updated_at    DateTime   @updatedAt
   last_synced_at      Int?
 
-  course Course @relation(fields: [courseId], references: [id])
+  course Course @relation(fields: [courseId], references: [id], onDelete: Cascade)
 
   @@unique([server_id, moodleUserId])
+  @@index([courseId])
 }
 
 // ─────────────────────────────────────────────────────────────
@@ -180,8 +199,9 @@ model Course {
   assignments Assignment[]
   grades      Grade[]
 
-  // ─── LIGNE À AJOUTER POUR RÉPARER LA RELATION ───
   participants CourseParticipant[]
+
+  @@index([sync_status])
 }
 
 model Section {
@@ -198,8 +218,10 @@ model Section {
   local_updated_at    DateTime   @updatedAt
   last_synced_at      Int?
 
-  course  Course   @relation(fields: [courseId], references: [id])
+  course  Course   @relation(fields: [courseId], references: [id], onDelete: Cascade)
   modules Module[]
+
+  @@index([courseId])
 }
 
 model Module {
@@ -219,13 +241,17 @@ model Module {
   local_updated_at    DateTime   @updatedAt
   last_synced_at      Int?
 
-  course   Course    @relation(fields: [courseId], references: [id])
-  section  Section?  @relation(fields: [sectionId], references: [id])
+  course   Course    @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  section  Section?  @relation(fields: [sectionId], references: [id], onDelete: SetNull)
   
   fileResources   FileResource[]
   folderResources FolderResource[]
   externalUrls    ExternalUrl[]
   assignments     Assignment[]
+
+  @@index([courseId])
+  @@index([sectionId])
+  @@index([sync_status])
 }
 
 // ─────────────────────────────────────────────────────────────
@@ -245,8 +271,10 @@ model FileResource {
   local_updated_at    DateTime   @updatedAt
   last_synced_at      Int?
 
-  module Module?     @relation(fields: [moduleId], references: [id])
+  module Module?     @relation(fields: [moduleId], references: [id], onDelete: SetNull)
   files  LocalFile[] // Liste des fichiers associés (généralement 1 fichier + annexes éventuelles)
+
+  @@index([moduleId])
 }
 
 // Moodle "mod_folder" : Un dossier contenant un ensemble de fichiers
@@ -262,8 +290,10 @@ model FolderResource {
   local_updated_at    DateTime   @updatedAt
   last_synced_at      Int?
 
-  module Module?     @relation(fields: [moduleId], references: [id])
+  module Module?     @relation(fields: [moduleId], references: [id], onDelete: SetNull)
   files  LocalFile[] // Tous les fichiers présents dans ce dossier Moodle
+
+  @@index([moduleId])
 }
 
 // Moodle "mod_url" : Un lien web externe
@@ -280,7 +310,9 @@ model ExternalUrl {
   local_updated_at    DateTime   @updatedAt
   last_synced_at      Int?
 
-  module Module? @relation(fields: [moduleId], references: [id])
+  module Module? @relation(fields: [moduleId], references: [id], onDelete: SetNull)
+
+  @@index([moduleId])
 }
 
 // Moodle "mod_assign" : Un devoir
@@ -313,10 +345,13 @@ model Assignment {
   local_updated_at    DateTime   @updatedAt
   last_synced_at      Int?
 
-  course       Course                 @relation(fields: [courseId], references: [id])
-  module       Module?                @relation(fields: [moduleId], references: [id])
+  course       Course                 @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  module       Module?                @relation(fields: [moduleId], references: [id], onDelete: SetNull)
   introFiles   LocalFile[]            // Fichiers joints aux consignes (sujet PDF, etc.)
   submissions  AssignmentSubmission[]
+
+  @@index([courseId])
+  @@index([moduleId])
 }
 
 // Rendu de devoir effectué par l'étudiant (Propriété exclusive CLIENT)
@@ -338,8 +373,11 @@ model AssignmentSubmission {
   local_updated_at    DateTime   @updatedAt
   last_synced_at      Int?
 
-  assignment     Assignment  @relation(fields: [assignmentId], references: [id])
+  assignment     Assignment  @relation(fields: [assignmentId], references: [id], onDelete: Cascade)
   submittedFiles LocalFile[] 
+
+  @@index([assignmentId, moodleUserId])
+  @@index([sync_status])
 }
 
 // ─────────────────────────────────────────────────────────────
@@ -363,7 +401,10 @@ model CalendarEvent {
   local_updated_at    DateTime   @updatedAt
   last_synced_at      Int?
 
-  course      Course? @relation(fields: [courseId], references: [id])
+  course      Course? @relation(fields: [courseId], references: [id], onDelete: Cascade)
+
+  @@index([courseId])
+  @@index([sync_status])
 }
 
 // ─── NOUVELLE TABLE : Les étudiants inscrits au cours ─────────
@@ -375,7 +416,7 @@ model CourseParticipant {
   email           String?
   profileImageUrl String?
 
-  course          Course   @relation(fields: [courseId], references: [id])
+  course          Course   @relation(fields: [courseId], references: [id], onDelete: Cascade)
   
   @@unique([courseId, moodleUserId]) // Un utilisateur n'est inscrit qu'une fois par cours
 }
