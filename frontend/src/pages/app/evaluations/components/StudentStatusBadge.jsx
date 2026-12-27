@@ -14,17 +14,17 @@ const STATUS_STYLES = {
   },
   [STUDENT_SUBMISSION_STATUS.DRAFT]: {
     className:
-      "bg-warning/10 text-warning ring-warning/20",
+      "bg-amber-500/10 text-amber-800 dark:text-amber-200 ring-amber-600/20",
     Icon: FileEdit,
   },
   [STUDENT_SUBMISSION_STATUS.SUBMITTED]: {
     className:
-      "bg-info/10 text-info ring-info/20",
+      "bg-blue-500/10 text-blue-800 dark:text-blue-200 ring-blue-600/20",
     Icon: CheckCircle,
   },
   [STUDENT_SUBMISSION_STATUS.GRADED]: {
     className:
-      "bg-success/10 text-success ring-success/20",
+      "bg-emerald-500/10 text-emerald-800 dark:text-emerald-200 ring-emerald-600/20",
     Icon: Award,
   },
 };

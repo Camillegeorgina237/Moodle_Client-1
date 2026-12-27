@@ -24,9 +24,9 @@ function PhotoProfil({ nom, photo, onPhotoChange, t }) {
     .slice(0, 2);
 
   return (
-    <div className="flex flex-col sm:flex-row gap-4 sm:gap-8">
+    <div className="flex flex-col md:flex-row gap-4 md:gap-8">
       {/* Titre section */}
-      <div className="sm:w-48 flex-shrink-0">
+      <div className="md:w-48 md:flex-shrink-0">
         <p className="text-sm font-semibold text-foreground">{t("profilePage.photoTitle")}</p>
         <p className="text-xs text-muted-foreground mt-1 leading-relaxed">
           {t("profilePage.photoDesc")}
@@ -44,6 +44,7 @@ function PhotoProfil({ nom, photo, onPhotoChange, t }) {
         <div className="flex flex-col gap-1">
           <span className="text-xs text-muted-foreground">{t("profilePage.currentPhoto")}</span>
           <button
+            type="button"
             onClick={() => fileRef.current?.click()}
             className="text-primary text-sm font-medium hover:underline text-left"
           >
@@ -73,9 +74,9 @@ function InformationsPersonnelles({ nom, email, username, role, saving, onNomCha
   const roleKey = ROLE_KEYS[String(role || "").toLowerCase()];
 
   return (
-    <div className="flex flex-col sm:flex-row gap-4 sm:gap-8">
+    <div className="flex flex-col md:flex-row gap-4 md:gap-8">
       {/* Titre section */}
-      <div className="sm:w-48 flex-shrink-0">
+      <div className="md:w-48 md:flex-shrink-0">
         <p className="text-sm font-semibold text-foreground">{t("profilePage.personalInfo")}</p>
         <p className="text-xs text-muted-foreground mt-1 leading-relaxed">
           {t("profilePage.personalDesc")}
@@ -85,7 +86,7 @@ function InformationsPersonnelles({ nom, email, username, role, saving, onNomCha
       {/* Formulaire */}
       <div className="flex-1 min-w-0 flex flex-col gap-4">
         <div className="flex flex-col gap-1.5">
-          <Label htmlFor="nom" className="text-sm text-foreground">
+          <Label htmlFor="nom" className="text-sm text-foreground/90">
             {t("profilePage.fullName")}
           </Label>
           <Input
@@ -96,7 +97,7 @@ function InformationsPersonnelles({ nom, email, username, role, saving, onNomCha
           />
         </div>
         <div className="flex flex-col gap-1.5">
-          <Label htmlFor="email" className="text-sm text-foreground">
+          <Label htmlFor="email" className="text-sm text-foreground/90">
             {t("profilePage.email")}
           </Label>
           <Input
@@ -111,15 +112,15 @@ function InformationsPersonnelles({ nom, email, username, role, saving, onNomCha
             {t("profilePage.emailHint")}
           </span>
         </div>
-        <div className="flex flex-wrap gap-x-4 gap-y-1 text-sm text-muted-foreground">
-          <span>{t("profilePage.moodleId")} : <strong>{username}</strong></span>
-          <span>{t("profilePage.role")} : <strong>{roleKey ? t(roleKey) : role}</strong></span>
+        <div className="flex flex-col sm:flex-row sm:flex-wrap gap-x-4 gap-y-1 text-sm text-muted-foreground">
+          <span>{t("profilePage.moodleId")} : <strong className="text-foreground">{username}</strong></span>
+          <span>{t("profilePage.role")} : <strong className="text-foreground">{roleKey ? t(roleKey) : role}</strong></span>
         </div>
         <div className="flex justify-end mt-1">
           <Button
             onClick={onSave}
             disabled={saving}
-            className="bg-primary hover:bg-primary/90 text-primary-foreground text-xs font-bold uppercase tracking-wider rounded-lg"
+            className="w-full sm:w-auto text-xs font-bold uppercase tracking-wider rounded-lg"
           >
             {t("common.save")}
           </Button>
@@ -160,14 +161,14 @@ function SectionProfil({ user, onSaved }) {
   }
 
   return (
-    <Card className="border border-border shadow-none rounded-xl gap-4">
-      <CardHeader className="pb-0">
+    <Card className="border border-border shadow-none rounded-xl">
+      <CardHeader className="pb-0 px-4 sm:px-6">
         <h1 className="text-lg font-bold leading-none text-foreground">{t("nav.profile")}</h1>
         <CardDescription className="text-sm text-muted-foreground leading-relaxed">
           {t("profilePage.intro")}
         </CardDescription>
       </CardHeader>
-      <CardContent>
+      <CardContent className="pt-4 px-4 sm:px-6">
         <Separator className="mb-6" />
         <PhotoProfil nom={nom || user.username || "?"} photo={photo} onPhotoChange={handlePhotoChange} t={t} />
         <Separator className="my-6" />
@@ -225,8 +226,8 @@ function SectionMotDePasse() {
   }
 
   return (
-    <Card className="border border-border shadow-none rounded-xl gap-4">
-      <CardHeader className="pb-0">
+    <Card className="border border-border shadow-none rounded-xl">
+      <CardHeader className="pb-0 px-4 sm:px-6">
         <CardTitle className="text-lg font-bold text-foreground">
           {t("profilePage.updatePassword")}
         </CardTitle>
@@ -234,11 +235,11 @@ function SectionMotDePasse() {
           {t("profilePage.localPassword")}
         </CardDescription>
       </CardHeader>
-      <CardContent>
+      <CardContent className="pt-4 px-4 sm:px-6">
         <Separator className="mb-6" />
         <div className="flex flex-col gap-4 max-w-lg">
           <div className="flex flex-col gap-1.5">
-            <Label htmlFor="current-pwd" className="text-sm text-foreground">
+            <Label htmlFor="current-pwd" className="text-sm text-foreground/90">
               {t("profilePage.currentPassword")}
             </Label>
             <Input
@@ -250,7 +251,7 @@ function SectionMotDePasse() {
             />
           </div>
           <div className="flex flex-col gap-1.5">
-            <Label htmlFor="new-pwd" className="text-sm text-foreground">
+            <Label htmlFor="new-pwd" className="text-sm text-foreground/90">
               {t("profilePage.newPassword")}
             </Label>
             <Input
@@ -262,7 +263,7 @@ function SectionMotDePasse() {
             />
           </div>
           <div className="flex flex-col gap-1.5">
-            <Label htmlFor="confirm-pwd" className="text-sm text-foreground">
+            <Label htmlFor="confirm-pwd" className="text-sm text-foreground/90">
               {t("profilePage.confirmPassword")}
             </Label>
             <Input
@@ -277,7 +278,7 @@ function SectionMotDePasse() {
             <Button
               onClick={handleSave}
               disabled={saving}
-              className="bg-primary hover:bg-primary/90 text-primary-foreground text-xs font-bold uppercase tracking-wider rounded-lg"
+              className="w-full sm:w-auto text-xs font-bold uppercase tracking-wider rounded-lg"
             >
               {t("common.save")}
             </Button>
@@ -296,15 +297,15 @@ function SectionSuppression() {
   function handleDelete() {}
 
   return (
-    <Card className="border border-destructive/30 shadow-none rounded-xl gap-4">
-      <CardHeader className="pb-0">
+    <Card className="border border-destructive/30 shadow-none rounded-xl">
+      <CardHeader className="pb-0 px-4 sm:px-6">
         <CardTitle className="text-lg font-bold text-foreground">
           {t("profilePage.deleteTitle")}
         </CardTitle>
       </CardHeader>
-      <CardContent>
+      <CardContent className="pt-4 px-4 sm:px-6">
         <Separator className="mb-5 bg-destructive/20" />
-        <p className="text-sm text-foreground leading-relaxed mb-5">
+        <p className="text-sm text-foreground/90 leading-relaxed mb-5">
           {t("profilePage.deleteDesc")}
         </p>
         <p className="text-xs text-muted-foreground mb-3">{t("profilePage.notAvailable")}</p>
@@ -312,7 +313,7 @@ function SectionSuppression() {
           onClick={handleDelete}
           disabled
           variant="destructive"
-          className="text-xs font-bold uppercase tracking-wider rounded-lg"
+          className="w-full sm:w-auto text-xs font-bold uppercase tracking-wider rounded-lg"
         >
           {t("profilePage.deleteButton")}
         </Button>
@@ -327,11 +328,11 @@ export default function ProfilePage() {
   const { user, refreshUser } = useAuth();
 
   if (!user) {
-    return <div className="min-h-[calc(100vh-4rem)] bg-background py-6 sm:py-10 px-4 sm:px-6 text-sm text-muted-foreground">{t("common.loading")}</div>;
+    return <div className="min-h-[calc(100vh-4rem)] bg-muted/40 py-10 px-4 sm:px-6 text-sm text-muted-foreground">{t("common.loading")}</div>;
   }
 
   return (
-    <div className="min-h-[calc(100vh-4rem)] bg-background py-6 sm:py-10 px-4 sm:px-6">
+    <div className="min-h-[calc(100vh-4rem)] bg-muted/40 py-6 sm:py-10 px-4 sm:px-6">
       <div className="max-w-2xl mx-auto flex flex-col gap-6">
         {/* key : réinitialise le formulaire si l'utilisateur change */}
         <SectionProfil key={user.id} user={user} onSaved={refreshUser} />

@@ -20,12 +20,13 @@ function Settings() {
             size="icon"
             aria-label={t("common.back")}
             onClick={() => navigate(PATHS.app.dashboard)}
-            className="text-muted-foreground hover:text-foreground"
+            aria-label={t("nav.dashboard")}
+            className="shrink-0 text-muted-foreground hover:text-foreground"
           >
             <ArrowLeft size={20} />
           </Button>
           <div>
-            <h1 className="text-2xl font-semibold text-foreground tracking-tight">
+            <h1 className="text-xl sm:text-2xl font-semibold text-foreground tracking-tight">
               {t("settings.title")}
             </h1>
             <p className="text-sm text-muted-foreground">{t("settings.subtitle")}</p>
@@ -33,7 +34,7 @@ function Settings() {
         </div>
       </div>
 
-      <div className="max-w-5xl mx-auto px-4 md:px-8 py-8 grid gap-6">
+      <div className="max-w-5xl mx-auto px-4 md:px-8 py-6 sm:py-8 grid gap-4 sm:gap-6">
         <Card className="border-border bg-card shadow-sm">
           <CardHeader className="border-b border-border/70 bg-muted/30">
             <div className="flex items-center gap-3">

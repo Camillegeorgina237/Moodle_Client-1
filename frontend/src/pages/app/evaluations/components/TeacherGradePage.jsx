@@ -133,11 +133,11 @@ export function TeacherGradePage({
     submission?.state === "GRADED" ? "Déjà évalué" : "À évaluer";
   const statusClass =
     submission?.state === "GRADED"
-      ? "bg-emerald-100 text-emerald-800"
-      : "bg-indigo-100 text-indigo-800";
+      ? "bg-emerald-500/15 text-emerald-800 dark:text-emerald-200"
+      : "bg-primary/15 text-primary";
 
   return (
-    <div className="min-h-screen bg-muted/40/80 font-sans">
+    <div className="min-h-screen bg-muted/40 font-sans">
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-6 md:py-10">
         {/* Fil d'Ariane */}
         <nav className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground mb-6">
@@ -149,12 +149,12 @@ export function TeacherGradePage({
             <ArrowLeft className="w-4 h-4" />
             Retour au devoir
           </button>
-          <span className="text-slate-300">/</span>
-          <span className="text-foreground/90 font-medium truncate max-w-[200px]">
+          <span className="text-muted-foreground/50">/</span>
+          <span className="text-foreground/90 font-medium truncate max-w-[140px] sm:max-w-[200px]">
             {assignment?.name}
           </span>
-          <span className="text-slate-300">/</span>
-          <span className="text-foreground font-semibold truncate max-w-[180px]">
+          <span className="text-muted-foreground/50">/</span>
+          <span className="text-foreground font-semibold truncate max-w-[140px] sm:max-w-[180px]">
             {studentName}
           </span>
         </nav>
@@ -218,7 +218,7 @@ export function TeacherGradePage({
           )}
         </header>
 
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
           {/* Copie étudiant — lecture confortable */}
           <div className="lg:col-span-7 space-y-5">
             <section className="bg-card rounded-2xl border border-border/80 shadow-sm p-6">
@@ -227,7 +227,7 @@ export function TeacherGradePage({
               </h2>
 
               {parsed.body ? (
-                <div className="rounded-xl bg-muted/40/80 border border-slate-100 p-5 mb-4">
+                <div className="rounded-xl bg-muted/40 border border-border p-5 mb-4">
                   <p className="text-xs font-medium text-muted-foreground mb-2">Réponse</p>
                   <p className="text-foreground leading-relaxed whitespace-pre-wrap text-[15px]">
                     {parsed.body}
@@ -236,8 +236,8 @@ export function TeacherGradePage({
               ) : null}
 
               {parsed.remark ? (
-                <div className="rounded-xl bg-amber-50/60 border border-amber-100/80 p-5 mb-4">
-                  <p className="text-xs font-medium text-amber-800 mb-2">
+                <div className="rounded-xl bg-amber-500/10 border border-amber-500/25 p-5 mb-4">
+                  <p className="text-xs font-medium text-amber-800 dark:text-amber-200 mb-2">
                     Remarque de l&apos;étudiant
                   </p>
                   <p className="text-foreground leading-relaxed whitespace-pre-wrap text-[15px]">
@@ -264,7 +264,7 @@ export function TeacherGradePage({
                           onClick={() => openFile(file)}
                           className={`w-full flex items-center gap-3 rounded-xl border px-4 py-3 text-left transition-colors ${
                             preview?.filename === file.filename
-                              ? "border-indigo-300 bg-primary/10/50"
+                              ? "border-primary/40 bg-primary/10"
                               : "border-border hover:border-border hover:bg-muted/40"
                           }`}
                         >
@@ -282,19 +282,19 @@ export function TeacherGradePage({
                       <p className="text-xs px-4 py-2 bg-muted text-muted-foreground font-medium truncate">
                         {preview.filename}
                       </p>
-                      <div className="min-h-[320px] max-h-[480px] relative">
+                      <div className="min-h-[240px] sm:min-h-[320px] max-h-[60vh] sm:max-h-[480px] relative">
                         {preview.embeddable ? (
                           preview.url && preview.filename?.match(/\.(png|jpe?g|gif|webp)$/i) ? (
                             <img
                               src={preview.url}
                               alt={preview.filename}
-                              className="w-full max-h-[480px] object-contain p-4"
+                              className="w-full max-h-[60vh] sm:max-h-[480px] object-contain p-4"
                             />
                           ) : (
                             <iframe
                               src={preview.url}
                               title={preview.filename}
-                              className="w-full h-[480px] border-0"
+                              className="w-full h-[60vh] sm:h-[480px] border-0"
                             />
                           )
                         ) : (
@@ -311,7 +311,7 @@ export function TeacherGradePage({
           </div>
 
           {/* Panneau notation — fixe, aéré */}
-          <div className="lg:col-span-5 lg:sticky lg:top-8">
+          <div className="lg:col-span-5 lg:sticky lg:top-20">
             <section className="bg-card rounded-2xl border border-border/80 shadow-sm p-6 space-y-6">
               <div>
                 <h2 className="text-sm font-semibold text-foreground mb-1">Notation</h2>
@@ -376,7 +376,7 @@ export function TeacherGradePage({
                 type="button"
                 onClick={handleSave}
                 disabled={saving}
-                className="w-full h-12 rounded-xl font-semibold bg-primary hover:bg-indigo-700 shadow-sm"
+                className="w-full h-12 rounded-xl font-semibold bg-primary hover:bg-primary/90 shadow-sm"
               >
                 {saving ? (
                   <>

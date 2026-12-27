@@ -213,11 +213,11 @@ export default function Mediatheque() {
   });
 
   return (
-    <div className="p-4 lg:p-6 space-y-6 max-w-7xl mx-auto animate-in fade-in slide-in-from-bottom-4 duration-700 ease-out">
+    <div className="px-4 py-6 lg:p-6 space-y-5 sm:space-y-6 max-w-7xl mx-auto animate-in fade-in slide-in-from-bottom-4 duration-700 ease-out">
       {/* HEADER SECTION */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
-          <h1 className="text-3xl sm:text-4xl font-extrabold text-foreground tracking-tight">
+          <h1 className="text-2xl sm:text-4xl font-extrabold text-foreground tracking-tight">
             {t("mediaPage.title")}
           </h1>
           <p className="mt-1 text-muted-foreground font-medium">
@@ -259,45 +259,45 @@ export default function Mediatheque() {
       </div>
 
       {/* STATS DE LA MÉDIATHÈQUE */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4">
-        <Card className="border border-border/60 rounded-3xl shadow-sm bg-card overflow-hidden p-4 sm:p-6 flex-row gap-3 items-center justify-between">
+      <div className="grid grid-cols-3 gap-2 sm:gap-4">
+        <Card className="border border-border/60 rounded-2xl sm:rounded-3xl shadow-sm bg-card overflow-hidden p-3 sm:p-6 flex flex-row items-center justify-between gap-2">
           <div>
-            <p className="text-xs font-bold text-muted-foreground uppercase tracking-widest">{t("mediaPage.title")}</p>
-            <h3 className="text-3xl font-black text-foreground mt-2">{totalFiles}</h3>
+            <p className="text-[11px] sm:text-xs font-bold text-muted-foreground uppercase tracking-wide sm:tracking-widest leading-tight">{t("mediaPage.title")}</p>
+            <h3 className="text-2xl sm:text-3xl font-black text-foreground mt-1 sm:mt-2">{totalFiles}</h3>
           </div>
-          <div className="p-3 bg-info/10 text-info rounded-2xl">
+          <div className="hidden sm:block p-3 bg-primary/10 text-primary rounded-2xl">
             <Server className="w-6 h-6" />
           </div>
         </Card>
 
-        <Card className="border border-border/60 rounded-3xl shadow-sm bg-card overflow-hidden p-4 sm:p-6 flex-row gap-3 items-center justify-between">
+        <Card className="border border-border/60 rounded-2xl sm:rounded-3xl shadow-sm bg-card overflow-hidden p-3 sm:p-6 flex flex-row items-center justify-between gap-2">
           <div>
-            <p className="text-xs font-bold text-muted-foreground uppercase tracking-widest">{t("mediaPage.availableOffline")}</p>
-            <h3 className="text-3xl font-black text-success mt-2">{offlineFilesCount}</h3>
+            <p className="text-[11px] sm:text-xs font-bold text-muted-foreground uppercase tracking-wide sm:tracking-widest leading-tight">{t("mediaPage.availableOffline")}</p>
+            <h3 className="text-2xl sm:text-3xl font-black text-emerald-600 dark:text-emerald-400 mt-1 sm:mt-2">{offlineFilesCount}</h3>
           </div>
-          <div className="p-3 bg-success/10 text-success rounded-2xl">
+          <div className="hidden sm:block p-3 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 rounded-2xl">
             <CheckCircle2 className="w-6 h-6" />
           </div>
         </Card>
 
-        <Card className="border border-border/60 rounded-3xl shadow-sm bg-card overflow-hidden p-4 sm:p-6 flex-row gap-3 items-center justify-between">
+        <Card className="border border-border/60 rounded-2xl sm:rounded-3xl shadow-sm bg-card overflow-hidden p-3 sm:p-6 flex flex-row items-center justify-between gap-2">
           <div>
-            <p className="text-xs font-bold text-muted-foreground uppercase tracking-widest">{t("mediaPage.onlineOnly")}</p>
-            <h3 className="text-3xl font-black text-muted-foreground mt-2">{onlineOnlyCount}</h3>
+            <p className="text-[11px] sm:text-xs font-bold text-muted-foreground uppercase tracking-wide sm:tracking-widest leading-tight">{t("mediaPage.onlineOnly")}</p>
+            <h3 className="text-2xl sm:text-3xl font-black text-muted-foreground mt-1 sm:mt-2">{onlineOnlyCount}</h3>
           </div>
-          <div className="p-3 bg-muted/40 text-muted-foreground rounded-2xl">
+          <div className="hidden sm:block p-3 bg-muted/40 text-muted-foreground rounded-2xl">
             <Cloud className="w-6 h-6" />
           </div>
         </Card>
       </div>
 
       {/* RECHERCHE ET FILTRES */}
-      <Card className="border border-border/60 rounded-3xl shadow-sm bg-card p-5 md:p-6 gap-4">
+      <Card className="border border-border/60 rounded-2xl sm:rounded-3xl shadow-sm bg-card p-4 md:p-6 gap-4">
         <div className="flex flex-col md:flex-row gap-3">
           <div className="relative flex-1">
             <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
             <Input
-              type="text"
+              type="search"
               placeholder={t("mediaPage.searchPlaceholder")}
               aria-label={t("mediaPage.searchPlaceholder")}
               value={searchQuery}
@@ -308,8 +308,10 @@ export default function Mediatheque() {
 
           <div className="flex gap-2 shrink-0 overflow-x-auto pb-1 md:pb-0">
             <button
+              type="button"
+              aria-pressed={activeOfflineFilter === "all"}
               onClick={() => setActiveOfflineFilter("all")}
-              className={`px-4 py-2 text-xs font-bold rounded-xl transition-all border ${
+              className={`shrink-0 px-4 py-2 text-xs font-bold rounded-xl transition-all border ${
                 activeOfflineFilter === "all"
                   ? "bg-primary border-primary text-primary-foreground"
                   : "bg-card hover:bg-muted text-muted-foreground border-border"
@@ -318,8 +320,10 @@ export default function Mediatheque() {
               {t("mediaPage.all")}
             </button>
             <button
+              type="button"
+              aria-pressed={activeOfflineFilter === "cached"}
               onClick={() => setActiveOfflineFilter("cached")}
-              className={`px-4 py-2 text-xs font-bold rounded-xl transition-all border ${
+              className={`shrink-0 px-4 py-2 text-xs font-bold rounded-xl transition-all border ${
                 activeOfflineFilter === "cached"
                   ? "bg-success border-success text-success-foreground"
                   : "bg-card hover:bg-muted text-muted-foreground border-border"
@@ -328,8 +332,10 @@ export default function Mediatheque() {
               {t("common.offline")}
             </button>
             <button
+              type="button"
+              aria-pressed={activeOfflineFilter === "pending"}
               onClick={() => setActiveOfflineFilter("pending")}
-              className={`px-4 py-2 text-xs font-bold rounded-xl transition-all border ${
+              className={`shrink-0 px-4 py-2 text-xs font-bold rounded-xl transition-all border ${
                 activeOfflineFilter === "pending"
                   ? "bg-secondary border-border text-secondary-foreground"
                   : "bg-card hover:bg-muted text-muted-foreground border-border"
@@ -344,7 +350,7 @@ export default function Mediatheque() {
 
         {/* Type Filter pills */}
         <div className="flex items-center gap-2 overflow-x-auto pb-1">
-          <span className="text-xs font-bold text-muted-foreground uppercase tracking-widest mr-2">{t("mediaPage.extensions", { defaultValue: "Extensions" })}:</span>
+          <span className="shrink-0 text-xs font-bold text-muted-foreground uppercase tracking-widest mr-2">{t("mediaPage.extensions", { defaultValue: "Extensions" })}:</span>
           {[
             { id: "all", label: t("mediaPage.all") },
             { id: "docs", label: t("mediaPage.docs", { defaultValue: "Documents" }) },
@@ -353,9 +359,11 @@ export default function Mediatheque() {
             { id: "archives", label: t("mediaPage.archives", { defaultValue: "Archives" }) },
           ].map((type) => (
             <button
+              type="button"
               key={type.id}
+              aria-pressed={activeTypeFilter === type.id}
               onClick={() => setActiveTypeFilter(type.id)}
-              className={`px-3 py-1.5 text-xs font-bold rounded-lg transition-all border ${
+              className={`shrink-0 px-3 py-1.5 text-xs font-bold rounded-lg transition-all border ${
                 activeTypeFilter === type.id
                   ? "bg-primary/10 text-primary border-primary/20"
                   : "bg-transparent text-muted-foreground border-transparent hover:bg-muted hover:text-foreground"
@@ -374,7 +382,7 @@ export default function Mediatheque() {
           <p className="text-sm font-semibold text-muted-foreground">{t("pageLoader.text")}...</p>
         </div>
       ) : filteredFiles.length === 0 ? (
-        <Card className="border border-dashed border-border rounded-3xl p-16 text-center shadow-none bg-muted/30">
+        <Card className="border border-dashed border-border rounded-2xl sm:rounded-3xl p-8 sm:p-16 text-center shadow-none bg-muted/30 gap-0">
           <CloudOff className="mx-auto h-12 w-12 text-muted-foreground mb-4" />
           <h3 className="text-lg font-bold text-foreground">{t("mediaPage.empty")}</h3>
           <p className="text-sm text-muted-foreground max-w-sm mx-auto mt-2">
@@ -382,7 +390,7 @@ export default function Mediatheque() {
           </p>
         </Card>
       ) : (
-        <Card className="border border-border/60 rounded-3xl shadow-sm bg-card overflow-hidden py-0 gap-0">
+        <Card className="border border-border/60 rounded-2xl sm:rounded-3xl shadow-sm bg-card overflow-hidden py-0 gap-0">
           <div className="divide-y divide-border">
             {filteredFiles.map((file) => {
               const fileIdConfig = getFileTypeConfig(file.filename, file.mimeType);
@@ -393,7 +401,7 @@ export default function Mediatheque() {
               return (
                 <div
                   key={file.id}
-                  className="flex flex-col sm:flex-row sm:items-center justify-between p-4 hover:bg-muted/40 transition-colors gap-3"
+                  className="flex flex-col sm:flex-row sm:items-center justify-between p-3 sm:p-4 hover:bg-muted/40 transition-colors gap-3"
                 >
                   <div className="flex items-start sm:items-center gap-3.5 flex-1 min-w-0">
                     <div className={`p-2.5 rounded-xl border flex-shrink-0 ${fileIdConfig.bg}`}>
@@ -429,7 +437,7 @@ export default function Mediatheque() {
                         variant="outline"
                         className="h-9 px-4 rounded-xl border-border text-foreground/90 font-bold hover:bg-muted gap-1.5"
                       >
-                        <Eye className="w-4 h-4 text-success" />
+                        <Eye className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
                         {t("common.open", { defaultValue: "Open" })}
                       </Button>
                     ) : (
@@ -437,7 +445,7 @@ export default function Mediatheque() {
                         onClick={() => handleDownload(file.id)}
                         disabled={isCurrentDownloading}
                         size="sm"
-                        className="h-9 px-4 rounded-xl bg-primary hover:bg-primary/95 text-primary-foreground font-bold gap-1.5"
+                        className="h-9 px-4 rounded-xl bg-primary hover:bg-primary/90 text-primary-foreground font-bold gap-1.5"
                       >
                         {isCurrentDownloading ? (
                           <>

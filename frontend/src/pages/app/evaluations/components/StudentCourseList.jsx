@@ -13,11 +13,11 @@ export function StudentCourseList({ courseGroups, onSelectCourse }) {
             key={course.id}
             type="button"
             onClick={() => onSelectCourse({ course, assignments })}
-            className="group text-left flex flex-col rounded-2xl border border-border bg-card p-5 shadow-sm hover:shadow-md hover:border-primary/40 hover:-translate-y-0.5 transition-all duration-300 animate-in fade-in slide-in-from-bottom-2"
+            className="group text-left flex flex-col rounded-2xl border border-border bg-card p-5 shadow-sm hover:shadow-md hover:border-primary/30 hover:-translate-y-0.5 transition-all duration-300 animate-in fade-in slide-in-from-bottom-2"
             style={{ animationDelay: `${index * 60}ms`, animationFillMode: "backwards" }}
           >
             <div className="flex items-start justify-between gap-3 mb-4">
-              <div className="w-11 h-11 rounded-xl bg-primary/10 flex items-center justify-center shrink-0 group-hover:bg-primary/20 transition-colors">
+              <div className="w-11 h-11 rounded-xl bg-primary/10 flex items-center justify-center shrink-0 group-hover:bg-primary/15 transition-colors">
                 <BookOpen className="w-5 h-5 text-primary" />
               </div>
               <span className="inline-flex items-center gap-1 text-xs font-bold text-primary bg-primary/10 px-2.5 py-1 rounded-full">
@@ -46,7 +46,7 @@ export function StudentCourseList({ courseGroups, onSelectCourse }) {
               </p>
             )}
 
-            <div className="flex items-center justify-end mt-3 text-primary opacity-0 group-hover:opacity-100 transition-opacity">
+            <div className="flex items-center justify-end mt-3 text-primary sm:opacity-0 sm:group-hover:opacity-100 sm:group-focus-visible:opacity-100 transition-opacity">
               <span className="text-xs font-semibold mr-1">Voir les devoirs</span>
               <ChevronRight className="w-4 h-4" />
             </div>

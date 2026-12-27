@@ -159,7 +159,9 @@
     "today": "Today",
     "title": "Calendar",
     "year": "Year",
-    "month": "Month"
+    "month": "Month",
+    "noEventsDay": "No events on this day.",
+    "eventsOfDay": "Events of the day"
   },
   "timeline": {
     "title": "Activity timeline",

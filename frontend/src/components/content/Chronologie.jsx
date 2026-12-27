@@ -118,7 +118,9 @@ export function Chronologie({ events = [], onEventClick }) {
         </CardTitle>
       </CardHeader>
 
-      <CardContent className="space-y-4 py-4">
+      <CardContent className="space-y-4 pt-4 px-4 sm:px-6">
+        {/* Filtres : côte à côte sur tablette, empilés dans la colonne latérale (xl) */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-1 gap-4">
         <div className="space-y-2">
           <label className="text-xs font-medium text-muted-foreground">{t("timeline.deadline")}</label>
           <Select value={filterDate} onValueChange={setFilterDate}>
@@ -150,6 +152,7 @@ export function Chronologie({ events = [], onEventClick }) {
             </SelectContent>
           </Select>
         </div>
+        </div>
 
         <ScrollArea className="h-72">
           <div className="space-y-3 pr-2">
@@ -158,7 +161,7 @@ export function Chronologie({ events = [], onEventClick }) {
                 const { typeConfig, typeColor, displayType } = getEventInfo(event);
                 const Icon = typeConfig.icon;
                 const eventDate = new Date(event.timeStart * 1000 || event.date);
-                const formattedDate = eventDate.toLocaleDateString(locale, {
+                const formattedDate = eventDate.toLocaleString(locale, {
                   day: "numeric",
                   month: "2-digit",
                   year: "numeric",

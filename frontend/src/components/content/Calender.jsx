@@ -23,16 +23,18 @@ import { Button } from "@/components/ui/button";
 import { createEvent, updateEvent } from "@/services/events.service";
 
 // Une couleur par type d'événement, les mêmes que dans la chronologie.
+// `dot` : la couleur pleine, pour les points affichés sur mobile.
 const EV_COLORS = {
-  cours: { bg: "bg-success/10", text: "text-success" },
-  site: { bg: "bg-info/10", text: "text-info" },
-  categorie: { bg: "bg-primary/10", text: "text-primary" },
-  utilisateur: { bg: "bg-muted", text: "text-muted-foreground" },
-  due: { bg: "bg-warning/10", text: "text-warning" },
-  gradingdue: { bg: "bg-destructive/10", text: "text-destructive" },
-  default: { bg: "bg-muted", text: "text-muted-foreground" },
+  cours: { bg: "bg-success/10", text: "text-success", dot: "bg-success" },
+  site: { bg: "bg-info/10", text: "text-info", dot: "bg-info" },
+  categorie: { bg: "bg-primary/10", text: "text-primary", dot: "bg-primary" },
+  utilisateur: { bg: "bg-muted", text: "text-muted-foreground", dot: "bg-muted-foreground" },
+  due: { bg: "bg-warning/10", text: "text-warning", dot: "bg-warning" },
+  gradingdue: { bg: "bg-destructive/10", text: "text-destructive", dot: "bg-destructive" },
+  default: { bg: "bg-muted", text: "text-muted-foreground", dot: "bg-muted-foreground" },
 };
 
+const eventColors = (ev) => EV_COLORS[ev.type] ?? EV_COLORS.default;
 
 // ─── Utilitaires ─────────────────────────────────────────────────────────────
 
@@ -58,7 +60,7 @@ function toKey(y, m, d) {
 
 /** Pastille d'événement dans la cellule */
 function EventPill({ ev, onClick }) {
-  const c = EV_COLORS[ev.type] ?? EV_COLORS.default;
+  const c = eventColors(ev);
   return (
     <button
       type="button"
@@ -70,9 +72,7 @@ function EventPill({ ev, onClick }) {
       }}
       className={`${c.bg} ${c.text} block text-left outline-none focus-visible:ring-2 focus-visible:ring-ring text-xs px-1.5 py-1 min-h-6 rounded-full truncate w-full mb-0.5 cursor-pointer font-medium hover:brightness-95 transition-all`}
     >
-      {/* Sur téléphone la case est trop étroite pour un titre : une barre de couleur suffit. */}
-      <span className="hidden sm:inline">{ev.label}</span>
-      <span className="sm:hidden block h-1.5 my-1 rounded-full bg-current" aria-hidden="true" />
+      {ev.label}
     </button>
   );
 }
@@ -82,7 +82,7 @@ function DayCell({ day, dayLabel, events = [], isToday, isSelected, onClick, onE
   return (
     <div
       onClick={onClick}
-      className={`min-h-[64px] sm:min-h-[84px] min-w-0 rounded-lg sm:rounded-xl p-1 sm:p-1.5 border transition-colors ${
+      className={`min-h-[48px] sm:min-h-[84px] min-w-0 rounded-lg sm:rounded-xl p-1 sm:p-1.5 border transition-colors ${
         day ? "cursor-pointer hover:bg-muted/70" : "bg-transparent border-transparent"
       } ${
         isSelected ? "bg-accent border-primary/30 ring-1 ring-primary/20" : day ? "bg-background/40 border-border/60" : ""
@@ -91,21 +91,31 @@ function DayCell({ day, dayLabel, events = [], isToday, isSelected, onClick, onE
       {day && (
         <>
           {/* Le numéro est un vrai bouton : le jour se choisit aussi au clavier. */}
-          <button
-            type="button"
-            aria-label={dayLabel}
-            aria-pressed={isSelected}
-            aria-current={isToday ? "date" : undefined}
-            onClick={(e) => { e.stopPropagation(); onClick(); }}
-            className={`mb-1 inline-flex items-center justify-center w-6 h-6 rounded-full outline-none focus-visible:ring-2 focus-visible:ring-ring ${
-              isToday
-                ? "bg-primary text-primary-foreground text-xs font-bold shadow-sm"
-                : `text-sm font-medium ${isSelected ? "text-accent-foreground" : "text-foreground"}`
-            }`}
-          >
-            {day}
-          </button>
-          <div>
+          <div className="mb-1 text-center sm:text-left">
+            <button
+              type="button"
+              aria-label={dayLabel}
+              aria-pressed={isSelected}
+              aria-current={isToday ? "date" : undefined}
+              onClick={(e) => { e.stopPropagation(); onClick(); }}
+              className={`inline-flex items-center justify-center w-6 h-6 rounded-full outline-none focus-visible:ring-2 focus-visible:ring-ring ${
+                isToday
+                  ? "bg-primary text-primary-foreground text-xs font-bold shadow-sm"
+                  : `text-sm font-medium ${isSelected ? "text-accent-foreground" : "text-foreground"}`
+              }`}
+            >
+              {day}
+            </button>
+          </div>
+          {/* Mobile : un point par événement (détail sous la grille) */}
+          {events.length > 0 && (
+            <div className="flex sm:hidden justify-center gap-0.5" aria-hidden="true">
+              {events.slice(0, 3).map((ev) => (
+                <span key={ev.id} className={`w-1.5 h-1.5 rounded-full ${eventColors(ev).dot}`} />
+              ))}
+            </div>
+          )}
+          <div className="hidden sm:block">
             {events.slice(0, 2).map((ev) => (
               <EventPill key={ev.id} ev={ev} onClick={onEventClick} />
             ))}
@@ -134,10 +144,6 @@ function NavBtn({ onClick, children, title }) {
     </button>
   );
 }
-
-/** Modal ajout d'événement */
-
-/** Panneau détail d'un jour sélectionné */
 
 // ─── Composant principal : Calendrier ─────────────────────────────────────────
 
@@ -305,6 +311,9 @@ export default function Calender({
     return arr;
   }, [totalDays, offset]);
 
+  const selectedKey = selectedDay ? toKey(year, month, selectedDay) : null;
+  const selectedEvents = selectedKey ? (calendarEvents[selectedKey] || []) : [];
+
   const isToday = (d) =>
     d === today.getDate() &&
     month === today.getMonth() &&
@@ -385,15 +394,15 @@ export default function Calender({
   };
 
   return (
-    <div className="bg-card rounded-xl p-2 sm:p-3 font-sans">
+    <div className="bg-card rounded-2xl border border-border shadow-sm p-3 sm:p-5 font-sans">
 
-      <div className="flex items-center justify-between mb-5 flex-wrap gap-3">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between mb-4 sm:mb-5 gap-3">
         <div>
           <h2 className="text-lg font-bold text-foreground">{t("calendar.title")}</h2>
           <p className="text-xs text-muted-foreground">{monthNames[month]} {year}</p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto">
+        <div className="flex items-center gap-2 w-full sm:w-auto">
           <Select value={filterType} onValueChange={setFilterType}>
             <SelectTrigger aria-label={t("calendar.typeLabel")} className="flex-1 sm:flex-none sm:w-[185px] bg-background text-foreground border-border">
               <SelectValue placeholder={t("calendar.typeLabel")} />
@@ -408,15 +417,16 @@ export default function Calender({
 
           <Button
             onClick={handleOpenDialog}
-            className="bg-primary text-primary-foreground hover:bg-primary/90 flex flex-1 sm:flex-none items-center gap-1.5 shadow-sm"
+            className="shrink-0 flex items-center gap-1.5 shadow-sm"
+            aria-label={t("calendar.newEvent")}
           >
             <Plus className="w-4 h-4" />
-            {t("calendar.newEvent")}
+            <span className="hidden min-[420px]:inline">{t("calendar.newEvent")}</span>
           </Button>
         </div>
       </div>
 
-      <div className="flex items-center justify-between mb-4 gap-2 flex-wrap rounded-xl border border-border bg-muted/40 p-3">
+      <div className="flex items-center justify-between mb-4 gap-2 flex-wrap rounded-xl border border-border bg-muted/40 p-2 sm:p-3">
         <div className="flex items-center gap-1">
           <NavBtn onClick={goToPrevYear} title={t("calendar.prevYear")}>«</NavBtn>
           <input
@@ -429,13 +439,13 @@ export default function Calender({
           <NavBtn onClick={goToNextYear} title={t("calendar.nextYear")}>»</NavBtn>
         </div>
 
-        <div className="flex items-center gap-1 flex-1 justify-center">
+        <div className="flex items-center gap-1 w-full sm:w-auto sm:flex-1 justify-center order-first sm:order-none">
           <NavBtn onClick={goToPrevMonth} title={t("calendar.prevMonth")}>‹</NavBtn>
           <select
             aria-label={t("calendar.month")}
             value={month}
             onChange={handleMonthSelect}
-            className="px-2 py-1.5 rounded-lg border border-border bg-card text-sm font-medium text-foreground outline-none cursor-pointer min-w-[130px] text-center focus:ring-2 focus:ring-ring/30"
+            className="flex-1 sm:flex-none px-2 py-1.5 rounded-lg border border-border bg-card text-sm font-medium text-foreground outline-none cursor-pointer sm:min-w-[130px] text-center focus:ring-2 focus:ring-ring/30"
           >
             {monthNames.map((n, i) => (
               <option key={i} value={i}>{n}</option>
@@ -451,7 +461,7 @@ export default function Calender({
 
       <div className="grid grid-cols-7 gap-1 sm:gap-1.5 rounded-xl border border-border bg-muted/20 p-1 sm:p-2">
         {dayNamesShort.map((d) => (
-          <div key={d} className="text-center text-xs font-semibold text-muted-foreground py-2 rounded-md bg-muted/50">
+          <div key={d} className="text-center text-[11px] sm:text-xs font-semibold text-muted-foreground py-1.5 sm:py-2 rounded-md bg-muted/50">
             {d}
           </div>
         ))}
@@ -477,6 +487,41 @@ export default function Calender({
         })}
       </div>
 
+      {/* ── Événements du jour sélectionné ── */}
+      {selectedDay && (
+        <div className="mt-4 rounded-xl border border-border bg-background/40 p-3 sm:p-4 animate-in fade-in duration-200">
+          <div className="flex items-center justify-between gap-2 mb-3">
+            <h3 className="text-sm font-semibold text-foreground">
+              {t("calendar.eventsOfDay")} · {selectedDay} {monthNames[month]}
+            </h3>
+            <Button size="sm" variant="outline" onClick={handleOpenDialog} className="shrink-0 gap-1">
+              <Plus className="w-3.5 h-3.5" />
+              <span className="hidden min-[420px]:inline">{t("calendar.newEvent")}</span>
+            </Button>
+          </div>
+          {selectedEvents.length > 0 ? (
+            <ul className="space-y-2">
+              {selectedEvents.map((ev) => {
+                const c = eventColors(ev);
+                return (
+                  <li key={ev.id}>
+                    <button
+                      type="button"
+                      onClick={() => onEventClick && onEventClick(ev)}
+                      className={`w-full text-left rounded-lg px-3 py-2 text-sm font-medium ${c.bg} ${c.text} hover:brightness-95 transition-all`}
+                    >
+                      {ev.label}
+                    </button>
+                  </li>
+                );
+              })}
+            </ul>
+          ) : (
+            <p className="text-sm text-muted-foreground">{t("calendar.noEventsDay")}</p>
+          )}
+        </div>
+      )}
+
       {/* ── Modal de création d'événement ── */}
       <Dialog open={isDialogOpen} onOpenChange={(open) => {
         setIsDialogOpen(open);
@@ -485,7 +530,7 @@ export default function Calender({
           if (onEditEventClose) onEditEventClose();
         }
       }}>
-        <DialogContent className="sm:max-w-[460px] bg-popover text-foreground border border-border shadow-lg">
+        <DialogContent className="sm:max-w-[460px] max-h-[90vh] overflow-y-auto bg-popover text-foreground border border-border shadow-lg">
           <DialogHeader>
             <DialogTitle className="text-xl font-bold text-foreground">
               {editingEventId
@@ -536,7 +581,7 @@ export default function Calender({
               />
             </div>
 
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 min-[420px]:grid-cols-2 gap-4">
               <div className="space-y-2">
                 <Label htmlFor="date" className="text-sm font-medium text-foreground">
                   {t("calendar.dateLabel")} <span className="text-destructive">*</span>
