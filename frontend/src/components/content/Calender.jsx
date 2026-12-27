@@ -21,8 +21,6 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
 import { createEvent, updateEvent } from "@/services/events.service";
-import { useUserRole } from "@/hooks";
-import { isStaffRole } from "@/services/user.service";
 
 const EV_COLORS = [
   { bg: "bg-primary/15", text: "text-primary" },
@@ -34,6 +32,11 @@ const EV_COLORS = [
   { bg: "bg-accent", text: "text-accent-foreground" },
 ];
 
+// Même ordre que EV_COLORS, en couleur pleine pour les points (mobile)
+const EV_DOT = [
+  "bg-primary", "bg-info", "bg-success", "bg-warning",
+  "bg-destructive", "bg-secondary-foreground", "bg-accent-foreground",
+];
 
 // ─── Utilitaires ─────────────────────────────────────────────────────────────
 
@@ -61,16 +64,17 @@ function toKey(y, m, d) {
 function EventPill({ ev, onClick }) {
   const c = EV_COLORS[ev.color % EV_COLORS.length];
   return (
-    <div
+    <button
+      type="button"
       title={ev.label}
       onClick={(e) => {
         e.stopPropagation();
         onClick && onClick(ev);
       }}
-      className={`${c.bg} ${c.text} text-xs px-1.5 py-0.5 rounded-full truncate w-full mb-0.5 cursor-pointer font-medium hover:brightness-95 transition-all`}
+      className={`${c.bg} ${c.text} block text-left text-xs px-1.5 py-0.5 rounded-full truncate w-full mb-0.5 cursor-pointer font-medium hover:brightness-95 transition-all`}
     >
       {ev.label}
-    </div>
+    </button>
   );
 }
 
@@ -79,7 +83,13 @@ function DayCell({ day, events = [], isToday, isSelected, onClick, onEventClick,
   return (
     <div
       onClick={onClick}
-      className={`min-h-[84px] rounded-xl p-1.5 border transition-colors ${
+      role={day ? "button" : undefined}
+      tabIndex={day ? 0 : undefined}
+      aria-pressed={day ? isSelected : undefined}
+      onKeyDown={(e) => {
+        if (day && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); onClick(); }
+      }}
+      className={`min-h-[48px] sm:min-h-[84px] rounded-lg sm:rounded-xl p-1 sm:p-1.5 border transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring ${
         day ? "cursor-pointer hover:bg-muted/70" : "bg-transparent border-transparent"
       } ${
         isSelected ? "bg-accent border-primary/30 ring-1 ring-primary/20" : day ? "bg-background/40 border-border/60" : ""
@@ -87,7 +97,7 @@ function DayCell({ day, events = [], isToday, isSelected, onClick, onEventClick,
     >
       {day && (
         <>
-          <div className="mb-1">
+          <div className="mb-1 text-center sm:text-left">
             {isToday ? (
               <span className="inline-flex items-center justify-center w-6 h-6 rounded-full bg-primary text-primary-foreground text-xs font-bold shadow-sm">
                 {day}
@@ -98,7 +108,15 @@ function DayCell({ day, events = [], isToday, isSelected, onClick, onEventClick,
               </span>
             )}
           </div>
-          <div>
+          {/* Mobile : un point par événement (détail sous la grille) */}
+          {events.length > 0 && (
+            <div className="flex sm:hidden justify-center gap-0.5" aria-hidden="true">
+              {events.slice(0, 3).map((ev) => (
+                <span key={ev.id} className={`w-1.5 h-1.5 rounded-full ${EV_DOT[ev.color % EV_DOT.length]}`} />
+              ))}
+            </div>
+          )}
+          <div className="hidden sm:block">
             {events.slice(0, 2).map((ev) => (
               <EventPill key={ev.id} ev={ev} onClick={onEventClick} />
             ))}
@@ -117,18 +135,16 @@ function DayCell({ day, events = [], isToday, isSelected, onClick, onEventClick,
 function NavBtn({ onClick, children, title }) {
   return (
     <button
+      type="button"
       onClick={onClick}
       title={title}
+      aria-label={title}
       className="w-8 h-8 rounded-md border border-border bg-card text-muted-foreground text-sm font-semibold cursor-pointer flex items-center justify-center transition-colors hover:bg-muted hover:text-foreground flex-shrink-0"
     >
       {children}
     </button>
   );
 }
-
-/** Modal ajout d'événement */
-
-/** Panneau détail d'un jour sélectionné */
 
 // ─── Composant principal : Calendrier ─────────────────────────────────────────
 
@@ -140,9 +156,7 @@ export default function Calender({
   onEditEventClose,
   onEventClick
 }) {
-  const { t, i18n } = useTranslation();
-  const { role } = useUserRole();
-  const isTeacher = isStaffRole(role);
+  const { t } = useTranslation();
 
   const today = new Date();
   const monthNames = t("calendar.months", { returnObjects: true });
@@ -249,7 +263,7 @@ export default function Calender({
     });
 
     return grouped;
-  }, [backendEvents, filterType]);
+  }, [backendEvents, filterType, t]);
 
   // ── Navigation ────────────────────────────────────────────────────────────
 
@@ -298,15 +312,16 @@ export default function Calender({
     ];
     while (arr.length % 7 !== 0) arr.push(null);
     return arr;
-  }, [year, month, totalDays, offset]);
+  }, [totalDays, offset]);
+
+  const selectedKey = selectedDay ? toKey(year, month, selectedDay) : null;
+  const selectedEvents = selectedKey ? (calendarEvents[selectedKey] || []) : [];
 
   const isToday = (d) =>
     d === today.getDate() &&
     month === today.getMonth() &&
     year === today.getFullYear();
 
-  const selectedKey    = selectedDay ? toKey(year, month, selectedDay) : null;
-  const selectedEvents = selectedKey ? (calendarEvents[selectedKey] || []) : [];
 
   const handleOpenDialog = () => {
     let initialDate = "";
@@ -382,17 +397,17 @@ export default function Calender({
   };
 
   return (
-    <div className="bg-card rounded-xl border border-border p-5 font-sans">
+    <div className="bg-card rounded-2xl border border-border shadow-sm p-3 sm:p-5 font-sans">
 
-      <div className="flex items-center justify-between mb-5 flex-wrap gap-3">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between mb-4 sm:mb-5 gap-3">
         <div>
-          <h2 className="text-lg font-bold text-foreground">{t("dashboard.title")}</h2>
+          <h2 className="text-lg font-bold text-foreground">{t("calendar.title")}</h2>
           <p className="text-xs text-muted-foreground">{monthNames[month]} {year}</p>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2 w-full sm:w-auto">
           <Select value={filterType} onValueChange={setFilterType}>
-            <SelectTrigger className="w-[185px] bg-background text-foreground border-border">
+            <SelectTrigger className="flex-1 sm:flex-none sm:w-[185px] bg-background text-foreground border-border">
               <SelectValue placeholder={t("calendar.typeLabel")} />
             </SelectTrigger>
             <SelectContent className="bg-popover border border-border shadow-sm text-foreground">
@@ -405,32 +420,35 @@ export default function Calender({
 
           <Button
             onClick={handleOpenDialog}
-            className="bg-primary text-primary-foreground hover:bg-primary/90 flex items-center gap-1.5 shadow-sm"
+            className="shrink-0 flex items-center gap-1.5 shadow-sm"
+            aria-label={t("calendar.newEvent")}
           >
             <Plus className="w-4 h-4" />
-            {t("calendar.newEvent")}
+            <span className="hidden min-[420px]:inline">{t("calendar.newEvent")}</span>
           </Button>
         </div>
       </div>
 
-      <div className="flex items-center justify-between mb-4 gap-2 flex-wrap rounded-xl border border-border bg-muted/40 p-3">
+      <div className="flex items-center justify-between mb-4 gap-2 flex-wrap rounded-xl border border-border bg-muted/40 p-2 sm:p-3">
         <div className="flex items-center gap-1">
           <NavBtn onClick={goToPrevYear} title={t("calendar.prevYear")}>«</NavBtn>
           <input
             type="number"
             value={year}
             onChange={handleYearInput}
+            aria-label={String(year)}
             className="w-20 text-center p-1.5 rounded-lg border border-border bg-card text-sm font-semibold text-foreground outline-none focus:ring-2 focus:ring-ring/30"
           />
           <NavBtn onClick={goToNextYear} title={t("calendar.nextYear")}>»</NavBtn>
         </div>
 
-        <div className="flex items-center gap-1 flex-1 justify-center">
+        <div className="flex items-center gap-1 w-full sm:w-auto sm:flex-1 justify-center order-first sm:order-none">
           <NavBtn onClick={goToPrevMonth} title={t("calendar.prevMonth")}>‹</NavBtn>
           <select
             value={month}
             onChange={handleMonthSelect}
-            className="px-2 py-1.5 rounded-lg border border-border bg-card text-sm font-medium text-foreground outline-none cursor-pointer min-w-[130px] text-center focus:ring-2 focus:ring-ring/30"
+            aria-label={monthNames[month]}
+            className="flex-1 sm:flex-none px-2 py-1.5 rounded-lg border border-border bg-card text-sm font-medium text-foreground outline-none cursor-pointer sm:min-w-[130px] text-center focus:ring-2 focus:ring-ring/30"
           >
             {monthNames.map((n, i) => (
               <option key={i} value={i}>{n}</option>
@@ -444,9 +462,9 @@ export default function Calender({
         </Button>
       </div>
 
-      <div className="grid grid-cols-7 gap-1.5 rounded-xl border border-border bg-muted/20 p-2">
+      <div className="grid grid-cols-7 gap-1 sm:gap-1.5 rounded-xl border border-border bg-muted/20 p-1 sm:p-2">
         {dayNamesShort.map((d) => (
-          <div key={d} className="text-center text-xs font-semibold text-muted-foreground py-2 rounded-md bg-muted/50">
+          <div key={d} className="text-center text-[11px] sm:text-xs font-semibold text-muted-foreground py-1.5 sm:py-2 rounded-md bg-muted/50">
             {d}
           </div>
         ))}
@@ -471,6 +489,41 @@ export default function Calender({
         })}
       </div>
 
+      {/* ── Événements du jour sélectionné ── */}
+      {selectedDay && (
+        <div className="mt-4 rounded-xl border border-border bg-background/40 p-3 sm:p-4 animate-in fade-in duration-200">
+          <div className="flex items-center justify-between gap-2 mb-3">
+            <h3 className="text-sm font-semibold text-foreground">
+              {t("calendar.eventsOfDay")} · {selectedDay} {monthNames[month]}
+            </h3>
+            <Button size="sm" variant="outline" onClick={handleOpenDialog} className="shrink-0 gap-1">
+              <Plus className="w-3.5 h-3.5" />
+              <span className="hidden min-[420px]:inline">{t("calendar.newEvent")}</span>
+            </Button>
+          </div>
+          {selectedEvents.length > 0 ? (
+            <ul className="space-y-2">
+              {selectedEvents.map((ev) => {
+                const c = EV_COLORS[ev.color % EV_COLORS.length];
+                return (
+                  <li key={ev.id}>
+                    <button
+                      type="button"
+                      onClick={() => onEventClick && onEventClick(ev)}
+                      className={`w-full text-left rounded-lg px-3 py-2 text-sm font-medium ${c.bg} ${c.text} hover:brightness-95 transition-all`}
+                    >
+                      {ev.label}
+                    </button>
+                  </li>
+                );
+              })}
+            </ul>
+          ) : (
+            <p className="text-sm text-muted-foreground">{t("calendar.noEventsDay")}</p>
+          )}
+        </div>
+      )}
+
       {/* ── Modal de création d'événement ── */}
       <Dialog open={isDialogOpen} onOpenChange={(open) => {
         setIsDialogOpen(open);
@@ -479,7 +532,7 @@ export default function Calender({
           if (onEditEventClose) onEditEventClose();
         }
       }}>
-        <DialogContent className="sm:max-w-[460px] bg-popover text-foreground border border-border shadow-lg">
+        <DialogContent className="sm:max-w-[460px] max-h-[90vh] overflow-y-auto bg-popover text-foreground border border-border shadow-lg">
           <DialogHeader>
             <DialogTitle className="text-xl font-bold text-foreground">
               {editingEventId
@@ -530,7 +583,7 @@ export default function Calender({
               />
             </div>
 
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 min-[420px]:grid-cols-2 gap-4">
               <div className="space-y-2">
                 <Label htmlFor="date" className="text-sm font-medium text-foreground">
                   {t("calendar.dateLabel")} <span className="text-destructive">*</span>

@@ -44,25 +44,25 @@ function getFileTypeConfig(filename, mimeType) {
   const mime = mimeType?.toLowerCase() || "";
 
   if (ext === "pdf" || mime.includes("pdf")) {
-    return { icon: FileText, bg: "bg-red-50 text-red-600 border-red-100", label: "PDF" };
+    return { icon: FileText, bg: "bg-red-500/10 text-red-600 dark:text-red-400 border-red-500/20", label: "PDF" };
   }
   if (["doc", "docx", "txt", "rtf", "odt"].includes(ext) || mime.includes("text") || mime.includes("word")) {
-    return { icon: FileText, bg: "bg-blue-50 text-blue-600 border-blue-100", label: "Document" };
+    return { icon: FileText, bg: "bg-blue-500/10 text-blue-600 dark:text-blue-400 border-blue-500/20", label: "Document" };
   }
   if (["xls", "xlsx", "csv", "ods"].includes(ext) || mime.includes("excel") || mime.includes("spreadsheet")) {
-    return { icon: FileText, bg: "bg-emerald-50 text-emerald-600 border-emerald-100", label: "Tableur" };
+    return { icon: FileText, bg: "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20", label: "Tableur" };
   }
   if (["png", "jpg", "jpeg", "gif", "svg", "webp"].includes(ext) || mime.includes("image")) {
-    return { icon: Image, bg: "bg-purple-50 text-purple-600 border-purple-100", label: "Image" };
+    return { icon: Image, bg: "bg-purple-500/10 text-purple-600 dark:text-purple-400 border-purple-500/20", label: "Image" };
   }
   if (["mp4", "mkv", "avi", "mov", "webm"].includes(ext) || mime.includes("video")) {
-    return { icon: Video, bg: "bg-pink-50 text-pink-600 border-pink-100", label: "Vidéo" };
+    return { icon: Video, bg: "bg-pink-500/10 text-pink-600 dark:text-pink-400 border-pink-500/20", label: "Vidéo" };
   }
   if (["zip", "rar", "7z", "tar", "gz"].includes(ext) || mime.includes("zip") || mime.includes("archive")) {
-    return { icon: FileArchive, bg: "bg-amber-50 text-amber-600 border-amber-100", label: "Archive" };
+    return { icon: FileArchive, bg: "bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/20", label: "Archive" };
   }
 
-  return { icon: File, bg: "bg-muted/40 text-muted-foreground border-slate-100", label: "Fichier" };
+  return { icon: File, bg: "bg-muted/40 text-muted-foreground border-border", label: "Fichier" };
 }
 
 export default function Mediatheque() {
@@ -166,9 +166,13 @@ export default function Mediatheque() {
         }
       }
 
-      toast.success(t("commonExtra.saveSuccess"));
+      if (successCount === pending.length) {
+        toast.success(t("commonExtra.saveSuccess"));
+      } else {
+        toast.warning(`${successCount}/${pending.length} fichiers téléchargés`);
+      }
       await loadFiles(true);
-    } catch (error) {
+    } catch {
       toast.error("Erreur lors de l'export sélectif");
     } finally {
       setBulkDownloading(false);
@@ -211,11 +215,11 @@ export default function Mediatheque() {
   });
 
   return (
-    <div className="p-4 lg:p-6 space-y-6 max-w-7xl mx-auto animate-in fade-in slide-in-from-bottom-4 duration-700 ease-out">
+    <div className="px-4 py-6 lg:p-6 space-y-5 sm:space-y-6 max-w-7xl mx-auto animate-in fade-in slide-in-from-bottom-4 duration-700 ease-out">
       {/* HEADER SECTION */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
-          <h1 className="text-3xl sm:text-4xl font-extrabold text-foreground tracking-tight">
+          <h1 className="text-2xl sm:text-4xl font-extrabold text-foreground tracking-tight">
             {t("mediaPage.title")}
           </h1>
           <p className="mt-1 text-muted-foreground font-medium">
@@ -230,6 +234,7 @@ export default function Mediatheque() {
             disabled={loading}
             className="border-border text-foreground/90 h-10 px-4 rounded-xl"
             title={t("nav.sync")}
+            aria-label={t("nav.sync")}
           >
             <RefreshCw className={`w-4 h-4 ${loading ? "animate-spin" : ""}`} />
           </Button>
@@ -238,7 +243,7 @@ export default function Mediatheque() {
             onClick={handleDownloadAll}
             disabled={bulkDownloading || loading}
             size="sm"
-            className="bg-primary hover:bg-primary/95 text-white h-10 px-4 rounded-xl font-bold gap-2 shadow-sm"
+            className="bg-primary hover:bg-primary/95 text-primary-foreground h-10 px-4 rounded-xl font-bold gap-2 shadow-sm"
           >
             {bulkDownloading ? (
               <>
@@ -256,46 +261,47 @@ export default function Mediatheque() {
       </div>
 
       {/* STATS DE LA MÉDIATHÈQUE */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <Card className="border border-border/60 rounded-3xl shadow-sm bg-card overflow-hidden p-6 flex items-center justify-between">
+      <div className="grid grid-cols-3 gap-2 sm:gap-4">
+        <Card className="border border-border/60 rounded-2xl sm:rounded-3xl shadow-sm bg-card overflow-hidden p-3 sm:p-6 flex flex-row items-center justify-between gap-2">
           <div>
-            <p className="text-xs font-bold text-muted-foreground uppercase tracking-widest">{t("mediaPage.title")}</p>
-            <h3 className="text-3xl font-black text-foreground mt-2">{totalFiles}</h3>
+            <p className="text-[10px] sm:text-xs font-bold text-muted-foreground uppercase tracking-wide sm:tracking-widest leading-tight">{t("mediaPage.title")}</p>
+            <h3 className="text-2xl sm:text-3xl font-black text-foreground mt-1 sm:mt-2">{totalFiles}</h3>
           </div>
-          <div className="p-3 bg-blue-50 text-blue-600 rounded-2xl">
+          <div className="hidden sm:block p-3 bg-primary/10 text-primary rounded-2xl">
             <Server className="w-6 h-6" />
           </div>
         </Card>
 
-        <Card className="border border-border/60 rounded-3xl shadow-sm bg-card overflow-hidden p-6 flex items-center justify-between">
+        <Card className="border border-border/60 rounded-2xl sm:rounded-3xl shadow-sm bg-card overflow-hidden p-3 sm:p-6 flex flex-row items-center justify-between gap-2">
           <div>
-            <p className="text-xs font-bold text-muted-foreground uppercase tracking-widest">Dispo hors-ligne</p>
-            <h3 className="text-3xl font-black text-emerald-600 mt-2">{offlineFilesCount}</h3>
+            <p className="text-[10px] sm:text-xs font-bold text-muted-foreground uppercase tracking-wide sm:tracking-widest leading-tight">Dispo hors-ligne</p>
+            <h3 className="text-2xl sm:text-3xl font-black text-emerald-600 dark:text-emerald-400 mt-1 sm:mt-2">{offlineFilesCount}</h3>
           </div>
-          <div className="p-3 bg-emerald-50 text-emerald-600 rounded-2xl">
+          <div className="hidden sm:block p-3 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 rounded-2xl">
             <CheckCircle2 className="w-6 h-6" />
           </div>
         </Card>
 
-        <Card className="border border-border/60 rounded-3xl shadow-sm bg-card overflow-hidden p-6 flex items-center justify-between">
+        <Card className="border border-border/60 rounded-2xl sm:rounded-3xl shadow-sm bg-card overflow-hidden p-3 sm:p-6 flex flex-row items-center justify-between gap-2">
           <div>
-            <p className="text-xs font-bold text-muted-foreground uppercase tracking-widest">En ligne seulement</p>
-            <h3 className="text-3xl font-black text-muted-foreground mt-2">{onlineOnlyCount}</h3>
+            <p className="text-[10px] sm:text-xs font-bold text-muted-foreground uppercase tracking-wide sm:tracking-widest leading-tight">En ligne seulement</p>
+            <h3 className="text-2xl sm:text-3xl font-black text-muted-foreground mt-1 sm:mt-2">{onlineOnlyCount}</h3>
           </div>
-          <div className="p-3 bg-muted/40 text-muted-foreground rounded-2xl">
+          <div className="hidden sm:block p-3 bg-muted/40 text-muted-foreground rounded-2xl">
             <Cloud className="w-6 h-6" />
           </div>
         </Card>
       </div>
 
       {/* RECHERCHE ET FILTRES */}
-      <Card className="border border-border/60 rounded-3xl shadow-sm bg-card p-5 md:p-6 space-y-4">
+      <Card className="border border-border/60 rounded-2xl sm:rounded-3xl shadow-sm bg-card p-4 md:p-6 gap-4">
         <div className="flex flex-col md:flex-row gap-3">
           <div className="relative flex-1">
             <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
             <Input
-              type="text"
+              type="search"
               placeholder={t("mediaPage.searchPlaceholder")}
+              aria-label={t("mediaPage.searchPlaceholder")}
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               className="pl-10 h-10 border-border focus-visible:ring-primary focus-visible:ring-offset-0 rounded-xl"
@@ -304,8 +310,10 @@ export default function Mediatheque() {
 
           <div className="flex gap-2 shrink-0 overflow-x-auto pb-1 md:pb-0">
             <button
+              type="button"
+              aria-pressed={activeOfflineFilter === "all"}
               onClick={() => setActiveOfflineFilter("all")}
-              className={`px-4 py-2 text-xs font-bold rounded-xl transition-all border ${
+              className={`shrink-0 px-4 py-2 text-xs font-bold rounded-xl transition-all border ${
                 activeOfflineFilter === "all"
                   ? "bg-primary border-primary text-primary-foreground"
                   : "bg-card hover:bg-muted text-muted-foreground border-border"
@@ -314,8 +322,10 @@ export default function Mediatheque() {
               {t("common.all", { defaultValue: "Tous" })}
             </button>
             <button
+              type="button"
+              aria-pressed={activeOfflineFilter === "cached"}
               onClick={() => setActiveOfflineFilter("cached")}
-              className={`px-4 py-2 text-xs font-bold rounded-xl transition-all border ${
+              className={`shrink-0 px-4 py-2 text-xs font-bold rounded-xl transition-all border ${
                 activeOfflineFilter === "cached"
                   ? "bg-success border-success text-success-foreground"
                   : "bg-card hover:bg-muted text-muted-foreground border-border"
@@ -324,8 +334,10 @@ export default function Mediatheque() {
               {t("common.offline")}
             </button>
             <button
+              type="button"
+              aria-pressed={activeOfflineFilter === "pending"}
               onClick={() => setActiveOfflineFilter("pending")}
-              className={`px-4 py-2 text-xs font-bold rounded-xl transition-all border ${
+              className={`shrink-0 px-4 py-2 text-xs font-bold rounded-xl transition-all border ${
                 activeOfflineFilter === "pending"
                   ? "bg-secondary border-border text-secondary-foreground"
                   : "bg-card hover:bg-muted text-muted-foreground border-border"
@@ -340,7 +352,7 @@ export default function Mediatheque() {
 
         {/* Type Filter pills */}
         <div className="flex items-center gap-2 overflow-x-auto pb-1">
-          <span className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest mr-2">{t("mediaPage.extensions", { defaultValue: "Extensions" })}:</span>
+          <span className="shrink-0 text-[10px] font-bold text-muted-foreground uppercase tracking-widest mr-2">{t("mediaPage.extensions", { defaultValue: "Extensions" })}:</span>
           {[
             { id: "all", label: t("common.all", { defaultValue: "All" }) },
             { id: "docs", label: t("mediaPage.docs", { defaultValue: "Documents" }) },
@@ -349,9 +361,11 @@ export default function Mediatheque() {
             { id: "archives", label: t("mediaPage.archives", { defaultValue: "Archives" }) },
           ].map((type) => (
             <button
+              type="button"
               key={type.id}
+              aria-pressed={activeTypeFilter === type.id}
               onClick={() => setActiveTypeFilter(type.id)}
-              className={`px-3 py-1.5 text-xs font-bold rounded-lg transition-all border ${
+              className={`shrink-0 px-3 py-1.5 text-xs font-bold rounded-lg transition-all border ${
                 activeTypeFilter === type.id
                   ? "bg-primary/10 text-primary border-primary/20"
                   : "bg-transparent text-muted-foreground border-transparent hover:bg-muted hover:text-foreground"
@@ -370,7 +384,7 @@ export default function Mediatheque() {
           <p className="text-sm font-semibold text-muted-foreground">{t("pageLoader.text")}...</p>
         </div>
       ) : filteredFiles.length === 0 ? (
-        <Card className="border border-dashed border-border rounded-3xl p-16 text-center shadow-none bg-muted/30">
+        <Card className="border border-dashed border-border rounded-2xl sm:rounded-3xl p-8 sm:p-16 text-center shadow-none bg-muted/30 gap-0">
           <CloudOff className="mx-auto h-12 w-12 text-muted-foreground mb-4" />
           <h3 className="text-lg font-bold text-foreground">{t("mediaPage.empty")}</h3>
           <p className="text-sm text-muted-foreground max-w-sm mx-auto mt-2">
@@ -378,7 +392,7 @@ export default function Mediatheque() {
           </p>
         </Card>
       ) : (
-        <Card className="border border-border/60 rounded-3xl shadow-sm bg-card overflow-hidden">
+        <Card className="border border-border/60 rounded-2xl sm:rounded-3xl shadow-sm bg-card overflow-hidden py-0 gap-0">
           <div className="divide-y divide-border">
             {filteredFiles.map((file) => {
               const fileIdConfig = getFileTypeConfig(file.filename, file.mimeType);
@@ -389,7 +403,7 @@ export default function Mediatheque() {
               return (
                 <div
                   key={file.id}
-                  className="flex flex-col sm:flex-row sm:items-center justify-between p-4 hover:bg-muted/40 transition-colors gap-3"
+                  className="flex flex-col sm:flex-row sm:items-center justify-between p-3 sm:p-4 hover:bg-muted/40 transition-colors gap-3"
                 >
                   <div className="flex items-start sm:items-center gap-3.5 flex-1 min-w-0">
                     <div className={`p-2.5 rounded-xl border flex-shrink-0 ${fileIdConfig.bg}`}>
@@ -425,7 +439,7 @@ export default function Mediatheque() {
                         variant="outline"
                         className="h-9 px-4 rounded-xl border-border text-foreground/90 font-bold hover:bg-muted gap-1.5"
                       >
-                        <Eye className="w-4 h-4 text-emerald-500" />
+                        <Eye className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
                         {t("common.open", { defaultValue: "Open" })}
                       </Button>
                     ) : (
@@ -433,7 +447,7 @@ export default function Mediatheque() {
                         onClick={() => handleDownload(file.id)}
                         disabled={isCurrentDownloading}
                         size="sm"
-                        className="h-9 px-4 rounded-xl bg-primary hover:bg-primary/95 text-white font-bold gap-1.5"
+                        className="h-9 px-4 rounded-xl bg-primary hover:bg-primary/90 text-primary-foreground font-bold gap-1.5"
                       >
                         {isCurrentDownloading ? (
                           <>

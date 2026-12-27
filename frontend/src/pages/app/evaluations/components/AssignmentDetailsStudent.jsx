@@ -233,7 +233,7 @@ export function AssignmentDetailsStudent({ assignment, onRetour, moodleUserId: m
         revoke: false,
       });
     } catch (err) {
-      alert(err.message || "Impossible d'ouvrir ce fichier");
+      toast.error(err.message || "Impossible d'ouvrir ce fichier");
     } finally {
       setLoadingPreview(false);
     }
@@ -369,19 +369,19 @@ export function AssignmentDetailsStudent({ assignment, onRetour, moodleUserId: m
 
       <div className={preview ? "space-y-4" : "grid grid-cols-1 xl:grid-cols-3 gap-6"}>
         <div className={preview ? "space-y-4" : "xl:col-span-2 space-y-5"}>
-          <div className="bg-card rounded-2xl border border-border p-6 shadow-sm">
+          <div className="bg-card rounded-2xl border border-border p-4 sm:p-6 shadow-sm">
             <h2 className="text-xs font-bold text-muted-foreground uppercase tracking-wider mb-4">
               Consignes
             </h2>
             <div
-              className="prose prose-slate max-w-none text-muted-foreground prose-p:leading-relaxed text-sm"
+              className="rich-text text-sm text-foreground/90"
               dangerouslySetInnerHTML={{
                 __html: assignment.intro || assignment.activity || "Aucune consigne définie.",
               }}
             />
 
             {introFiles.length > 0 && (
-              <div className="mt-5 pt-4 border-t border-slate-100">
+              <div className="mt-5 pt-4 border-t border-border">
                 <p className="text-xs font-bold text-muted-foreground uppercase tracking-wider mb-3">
                   Documents du professeur
                 </p>
@@ -392,7 +392,7 @@ export function AssignmentDetailsStudent({ assignment, onRetour, moodleUserId: m
                         type="button"
                         disabled={loadingPreview}
                         onClick={() => openServerFilePreview(file)}
-                        className="w-full flex items-center gap-3 rounded-xl border border-border px-4 py-3 text-left hover:bg-primary/10 hover:border-indigo-200 transition-colors"
+                        className="w-full flex items-center gap-3 rounded-xl border border-border px-4 py-3 text-left hover:bg-primary/10 hover:border-primary/30 transition-colors"
                       >
                         <FileText className="w-4 h-4 text-primary shrink-0" />
                         <span className="text-sm font-medium text-foreground truncate flex-1">
@@ -432,7 +432,7 @@ export function AssignmentDetailsStudent({ assignment, onRetour, moodleUserId: m
               )}
 
               {isDraft && (
-                <div className="mb-4 p-3 rounded-xl bg-amber-50 text-amber-900 text-sm border border-amber-100">
+                <div className="mb-4 p-3 rounded-xl bg-amber-500/10 text-amber-800 dark:text-amber-200 text-sm border border-amber-500/25">
                   {getStudentStatusHint(STUDENT_SUBMISSION_STATUS.DRAFT)}
                 </div>
               )}
@@ -445,13 +445,13 @@ export function AssignmentDetailsStudent({ assignment, onRetour, moodleUserId: m
               )}
 
               {successMessage && (
-                <div className="mb-4 p-3 rounded-xl bg-emerald-50 text-emerald-800 text-sm border border-emerald-100">
+                <div className="mb-4 p-3 rounded-xl bg-emerald-500/10 text-emerald-800 dark:text-emerald-200 text-sm border border-emerald-500/25">
                   {successMessage}
                 </div>
               )}
 
               {errorSubmit && (
-                <div className="mb-4 p-3 rounded-xl bg-red-50 text-red-700 text-sm border border-red-100">
+                <div className="mb-4 p-3 rounded-xl bg-red-500/10 text-red-800 dark:text-red-200 text-sm border border-red-500/25">
                   {errorSubmit}
                 </div>
               )}
@@ -460,7 +460,7 @@ export function AssignmentDetailsStudent({ assignment, onRetour, moodleUserId: m
                 <div className="mb-5">
                   <label className="block text-xs font-bold text-muted-foreground uppercase tracking-wider mb-2">
                     Réponse textuelle
-                    {requiresText && <span className="text-red-500 ml-1">*</span>}
+                    {requiresText && <span className="text-red-600 dark:text-red-400 ml-1">*</span>}
                   </label>
                   <Textarea
                     placeholder="Saisissez votre réponse..."
@@ -471,7 +471,7 @@ export function AssignmentDetailsStudent({ assignment, onRetour, moodleUserId: m
                   {assignment.wordLimit && (
                     <p
                       className={`text-xs mt-1.5 ${
-                        isWordLimitExceeded ? "text-red-600 font-semibold" : "text-muted-foreground"
+                        isWordLimitExceeded ? "text-red-600 dark:text-red-400 font-semibold" : "text-muted-foreground"
                       }`}
                     >
                       {wordCount} / {assignment.wordLimit} mots
@@ -500,7 +500,7 @@ export function AssignmentDetailsStudent({ assignment, onRetour, moodleUserId: m
               <div className="mb-6">
                 <label className="block text-xs font-bold text-muted-foreground uppercase tracking-wider mb-2">
                   Fichiers
-                  {requiresFile && <span className="text-red-500 ml-1">*</span>}
+                  {requiresFile && <span className="text-red-600 dark:text-red-400 ml-1">*</span>}
                   {!requiresFile && (
                     <span className="text-muted-foreground font-normal normal-case ml-1">(optionnel)</span>
                   )}
@@ -536,7 +536,7 @@ export function AssignmentDetailsStudent({ assignment, onRetour, moodleUserId: m
                   />
 
                   {isMaxFilesExceeded && (
-                    <p className="text-xs text-red-600 mt-2 font-medium">
+                    <p className="text-xs text-red-600 dark:text-red-400 mt-2 font-medium">
                       Maximum {assignment.maxFiles} fichier(s) autorisé(s).
                     </p>
                   )}
@@ -572,7 +572,7 @@ export function AssignmentDetailsStudent({ assignment, onRetour, moodleUserId: m
                     isWordLimitExceeded ||
                     isMaxFilesExceeded
                   }
-                  className="rounded-xl h-12 font-bold bg-primary hover:bg-indigo-700"
+                  className="rounded-xl h-12 font-bold bg-primary hover:bg-primary/90"
                 >
                   {isSubmitting ? (
                     <>
@@ -589,26 +589,26 @@ export function AssignmentDetailsStudent({ assignment, onRetour, moodleUserId: m
             <div
               className={`rounded-2xl border p-6 ${
                 isGraded
-                  ? "bg-emerald-50 border-emerald-200"
-                  : "bg-blue-50/50 border-blue-100"
+                  ? "bg-emerald-500/10 border-emerald-500/25"
+                  : "bg-blue-500/10 border-blue-500/25"
               }`}
             >
               <h2 className="text-sm font-bold text-foreground mb-2">
                 {isGraded ? "Devoir corrigé" : "Devoir remis"}
               </h2>
-              <p className={`text-sm ${isGraded ? "text-emerald-800" : "text-blue-800"}`}>
+              <p className={`text-sm ${isGraded ? "text-emerald-800 dark:text-emerald-200" : "text-blue-800 dark:text-blue-200"}`}>
                 {isGraded
                   ? "Votre enseignant a publié une note et un commentaire."
                   : "Votre travail a été transmis. Vous serez notifié après correction."}
               </p>
               {submittedContent.body && (
-                <div className="mt-4 p-4 bg-card rounded-xl border border-emerald-100">
+                <div className="mt-4 p-4 bg-card rounded-xl border border-emerald-500/25">
                   <p className="text-xs font-bold text-muted-foreground uppercase mb-2">Votre réponse</p>
                   <p className="text-sm text-foreground/90 whitespace-pre-wrap">{submittedContent.body}</p>
                 </div>
               )}
               {submittedContent.remark && (
-                <div className="mt-3 p-4 bg-card rounded-xl border border-emerald-100">
+                <div className="mt-3 p-4 bg-card rounded-xl border border-emerald-500/25">
                   <p className="text-xs font-bold text-muted-foreground uppercase mb-2">Votre remarque</p>
                   <p className="text-sm text-foreground/90 whitespace-pre-wrap">{submittedContent.remark}</p>
                 </div>
@@ -620,9 +620,9 @@ export function AssignmentDetailsStudent({ assignment, onRetour, moodleUserId: m
                       <button
                         type="button"
                         onClick={() => openServerFilePreview(file)}
-                        className="w-full flex items-center gap-3 rounded-xl bg-card border border-emerald-100 px-4 py-2.5 text-left hover:bg-emerald-50"
+                        className="w-full flex items-center gap-3 rounded-xl bg-card border border-emerald-500/25 px-4 py-2.5 text-left hover:bg-emerald-500/10"
                       >
-                        <File className="w-4 h-4 text-emerald-600" />
+                        <File className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
                         <span className="text-sm truncate">{file.filename}</span>
                         <Eye className="w-4 h-4 text-muted-foreground ml-auto" />
                       </button>
@@ -631,15 +631,15 @@ export function AssignmentDetailsStudent({ assignment, onRetour, moodleUserId: m
                 </ul>
               )}
               {submissionLive?.grade != null && (
-                <div className="mt-4 p-4 bg-card rounded-xl border border-emerald-200 flex justify-between items-center">
+                <div className="mt-4 p-4 bg-card rounded-xl border border-emerald-500/25 flex justify-between items-center">
                   <span className="font-semibold text-muted-foreground">Note</span>
-                  <span className="text-2xl font-black text-emerald-600">
+                  <span className="text-2xl font-black text-emerald-600 dark:text-emerald-400">
                     {submissionLive.grade} / {maxGrade}
                   </span>
                 </div>
               )}
               {submissionLive?.feedback && (
-                <div className="mt-4 p-4 bg-card rounded-xl border border-emerald-100">
+                <div className="mt-4 p-4 bg-card rounded-xl border border-emerald-500/25">
                   <p className="text-xs font-bold text-muted-foreground uppercase mb-1">
                     Commentaire de l&apos;enseignant
                   </p>
@@ -685,9 +685,9 @@ export function AssignmentDetailsStudent({ assignment, onRetour, moodleUserId: m
           </div>
 
           {assignment.submission?.sync_status === "CONFLICT" && (
-            <div className="bg-amber-50 border border-amber-200 rounded-2xl p-4 flex gap-3">
-              <AlertCircle className="w-5 h-5 text-amber-600 shrink-0 mt-0.5" />
-              <p className="text-xs text-amber-900 leading-relaxed">
+            <div className="bg-amber-500/10 border border-amber-500/25 rounded-2xl p-4 flex gap-3">
+              <AlertCircle className="w-5 h-5 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" />
+              <p className="text-xs text-amber-800 dark:text-amber-200 leading-relaxed">
                 Une version plus récente existe sur le serveur. La version officielle a été
                 conservée.
               </p>

@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { toast } from "sonner";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
@@ -17,7 +18,7 @@ function FileItem({ file, onDownload, onOpen, isDownloaded }) {
   const { icon: IconComponent, color } = getFileIcon(filename);
   
   return (
-    <div className="flex items-center justify-between p-3 border border-border rounded-lg hover:bg-muted/40 transition-colors">
+    <div className="flex items-center justify-between gap-2 p-3 border border-border rounded-lg bg-card hover:bg-muted/40 transition-colors">
       <div className="flex items-center gap-3 flex-1 min-w-0">
         <div className={`w-5 h-5 flex-shrink-0 ${color}`}>
           <IconComponent className="w-full h-full" />
@@ -34,17 +35,19 @@ function FileItem({ file, onDownload, onOpen, isDownloaded }) {
         onClick={() => isDownloaded ? onOpen(file) : onDownload(file)}
         size="sm"
         variant={isDownloaded ? "outline" : "default"}
-        className="ml-2 flex-shrink-0"
+        className="flex-shrink-0"
+        aria-label={isDownloaded ? `Ouvrir ${filename}` : `Télécharger ${filename}`}
       >
+        {/* Sur petit écran, l'icône seule laisse la place au nom du fichier */}
         {isDownloaded ? (
           <>
-            <Eye className="w-3.5 h-3.5 mr-1" />
-            Ouvrir
+            <Eye className="w-3.5 h-3.5" />
+            <span className="hidden min-[420px]:inline">Ouvrir</span>
           </>
         ) : (
           <>
-            <Download className="w-3.5 h-3.5 mr-1" />
-            Télécharger
+            <Download className="w-3.5 h-3.5" />
+            <span className="hidden min-[420px]:inline">Télécharger</span>
           </>
         )}
       </Button>
@@ -54,7 +57,6 @@ function FileItem({ file, onDownload, onOpen, isDownloaded }) {
 
 // ─── Vue principale des dossiers ──────────────────────────────────────────
 export default function FolderView({ folder, onRetour, downloadedFiles = new Set() }) {
-  const [isLoading, setIsLoading] = useState(false);
   const [localDownloadedFiles, setLocalDownloadedFiles] = useState(() => {
     // Charger les fichiers téléchargés depuis localStorage
     const stored = localStorage.getItem('downloadedFiles');
@@ -70,29 +72,25 @@ export default function FolderView({ folder, onRetour, downloadedFiles = new Set
   }, [localDownloadedFiles]);
   
   const handleDownload = async (file) => {
-    setIsLoading(true);
     try {
       // Utiliser le fileId pour télécharger le fichier
       // Essayer plusieurs sources possibles pour l'ID
       const fileId = file.id || file.fileId || file.fileData?.id;
-      console.log("Tentative de téléchargement pour fichier:", file, "fileId:", fileId);
       
       if (!fileId) {
         console.error("ID du fichier manquant:", file);
-        alert("ID du fichier manquant");
+        toast.error("Fichier introuvable : resynchronisez le cours.");
         return;
       }
       
-      const result = await downloadFile(fileId);
-      console.log("Résultat du téléchargement:", result);
+      await downloadFile(fileId);
       
       // Marquer le fichier comme téléchargé
       setLocalDownloadedFiles(prev => new Set([...prev, fileId]));
+      toast.success("Fichier disponible hors ligne");
     } catch (error) {
       console.error("Erreur lors du téléchargement:", error);
-      alert(`Erreur lors du téléchargement: ${error.message || error}`);
-    } finally {
-      setIsLoading(false);
+      toast.error(`Erreur lors du téléchargement : ${error.message || error}`);
     }
   };
   
@@ -100,16 +98,14 @@ export default function FolderView({ folder, onRetour, downloadedFiles = new Set
     try {
       // Utiliser le fileId pour servir le fichier
       const fileId = file.id || file.fileId || file.fileData?.id;
-      console.log("Tentative d'ouverture pour fichier:", file, "fileId:", fileId);
       
       if (!fileId) {
         console.error("ID du fichier manquant:", file);
-        alert("ID du fichier manquant");
+        toast.error("Fichier introuvable : resynchronisez le cours.");
         return;
       }
       
       const blobUrl = await serveFile(fileId);
-      console.log("Blob URL du fichier:", blobUrl);
       
       // Ouvrir le fichier dans un nouvel onglet
       window.open(blobUrl, '_blank');
@@ -120,7 +116,7 @@ export default function FolderView({ folder, onRetour, downloadedFiles = new Set
       }, 1000);
     } catch (error) {
       console.error("Erreur lors de l'ouverture:", error);
-      alert(`Erreur lors de l'ouverture: ${error.message || error}`);
+      toast.error(`Erreur lors de l'ouverture : ${error.message || error}`);
     }
   };
   
@@ -129,16 +125,17 @@ export default function FolderView({ folder, onRetour, downloadedFiles = new Set
       {/* Header */}
       <div>
         <button
+          type="button"
           onClick={onRetour}
           className="flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground transition-colors mb-4"
         >
           <ArrowLeft className="w-4 h-4" />
-         Retour
+          Retour au cours
         </button>
         
-        <Card className="border border-border shadow-none rounded-xl">
-          <CardContent className="p-6">
-            <h1 className="text-2xl font-bold text-foreground mb-2">
+        <Card className="border border-border shadow-none rounded-xl py-0 gap-0">
+          <CardContent className="p-4 sm:p-6">
+            <h1 className="text-xl sm:text-2xl font-bold text-foreground mb-2 break-words">
               {folder.nom || "Dossier"}
             </h1>
             {folder.detail && (
@@ -177,7 +174,7 @@ export default function FolderView({ folder, onRetour, downloadedFiles = new Set
             })}
           </div>
         ) : (
-          <Card className="border border-border shadow-none rounded-xl">
+          <Card className="border border-border shadow-none rounded-xl py-0 gap-0">
             <CardContent className="p-6 text-center">
               <p className="text-sm text-muted-foreground">
                 Ce dossier ne contient aucun fichier.

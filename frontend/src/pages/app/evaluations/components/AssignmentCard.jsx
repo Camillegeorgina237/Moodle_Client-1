@@ -1,10 +1,12 @@
+import { useState } from "react";
 import { Calendar, ArrowLeft } from "lucide-react";
 import { stripHtml } from "@/services/assignments.service";
 import { isStaffRole } from "@/services/user.service";
 
 export function AssignmentCard({ assignment, onClick, role }) {
   const isTeacher = isStaffRole(role);
-  const now = Date.now() / 1000;
+  // Heure figée au montage : le rendu doit rester pur (pas de Date.now() à chaque rendu).
+  const [now] = useState(() => Date.now() / 1000);
   const isLate =
     assignment.dueDate &&
     now > assignment.dueDate &&
@@ -17,22 +19,23 @@ export function AssignmentCard({ assignment, onClick, role }) {
     "Aucune description fournie pour cette évaluation.";
 
   return (
-    <div
+    <button
+      type="button"
       onClick={onClick}
-      className="group relative flex flex-col bg-card rounded-3xl border border-border/60 shadow-sm hover:shadow-xl transition-all duration-300 cursor-pointer overflow-hidden p-6 md:p-8"
+      className="group relative flex flex-col text-left w-full bg-card rounded-3xl border border-border/60 shadow-sm hover:shadow-xl focus-visible:ring-2 focus-visible:ring-ring outline-none transition-all duration-300 cursor-pointer overflow-hidden p-5 sm:p-6 md:p-8"
     >
       <div className="flex justify-between items-start mb-4 gap-4">
-        <span className="text-xs font-bold text-blue-600 bg-blue-50 px-2.5 py-1 rounded-md uppercase tracking-widest shrink-0">
+        <span className="text-xs font-bold text-primary bg-primary/10 px-2.5 py-1 rounded-md uppercase tracking-widest shrink-0">
           {assignment.course?.shortName || "Cours"}
         </span>
         {isTeacher && (
-          <span className="inline-flex items-center px-3 py-1 rounded-full text-[11px] font-extrabold bg-primary/10 text-primary uppercase tracking-widest ring-1 ring-inset ring-indigo-600/20">
+          <span className="inline-flex items-center px-3 py-1 rounded-full text-[11px] font-extrabold bg-primary/10 text-primary uppercase tracking-widest ring-1 ring-inset ring-primary/20">
             {assignment.submittedCount || 0}/{assignment.totalCount || 0} Remis
           </span>
         )}
       </div>
 
-      <h3 className="text-xl font-extrabold text-foreground group-hover:text-blue-600 transition-colors mb-2 line-clamp-2">
+      <h3 className="text-lg sm:text-xl font-extrabold text-foreground group-hover:text-primary transition-colors mb-2 line-clamp-2">
         {assignment.name}
       </h3>
 
@@ -40,18 +43,18 @@ export function AssignmentCard({ assignment, onClick, role }) {
         {introPreview}
       </p>
 
-      <div className="mt-auto pt-5 border-t border-slate-100 flex items-center justify-between">
-        <div className="flex items-center gap-2">
-          <Calendar className={`w-4 h-4 ${!isTeacher && isLate ? "text-red-500" : "text-muted-foreground"}`} />
-          <span className={`text-xs font-bold uppercase tracking-wide ${!isTeacher && isLate ? "text-red-600" : "text-muted-foreground"}`}>
+      <div className="mt-auto pt-5 border-t border-border flex items-center justify-between gap-3">
+        <div className="flex items-center gap-2 min-w-0">
+          <Calendar className={`w-4 h-4 ${!isTeacher && isLate ? "text-red-600 dark:text-red-400" : "text-muted-foreground"}`} />
+          <span className={`text-xs font-bold uppercase tracking-wide ${!isTeacher && isLate ? "text-red-600 dark:text-red-400" : "text-muted-foreground"}`}>
             Échéance : {assignment.dueDate ? new Date(assignment.dueDate * 1000).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' }) : 'Aucune date'}
           </span>
         </div>
 
-        <div className="w-8 h-8 rounded-full bg-muted/40 flex items-center justify-center group-hover:bg-blue-600 group-hover:text-white text-muted-foreground transition-colors">
+        <div className="w-8 h-8 rounded-full bg-muted/40 flex items-center justify-center group-hover:bg-primary group-hover:text-primary-foreground text-muted-foreground transition-colors">
           <ArrowLeft className="w-4 h-4 rotate-180" />
         </div>
       </div>
-    </div>
+    </button>
   );
 }

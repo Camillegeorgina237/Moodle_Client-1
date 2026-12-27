@@ -77,7 +77,9 @@
       "pushing": "Sending changes ({{count}} items)",
       "pulling": "Fetching updates ({{count}} items)",
       "inProgress": "Synchronization in progress..."
-    }
+    },
+    "openMenu": "Open menu",
+    "closeMenu": "Close menu"
   },
   "dashboard": {
     "title": "Dashboard",
@@ -145,7 +147,10 @@
       "Sat",
       "Sun"
     ],
-    "today": "Today"
+    "today": "Today",
+    "title": "Calendar",
+    "noEventsDay": "No events on this day.",
+    "eventsOfDay": "Events of the day"
   },
   "timeline": {
     "title": "Activity timeline",
