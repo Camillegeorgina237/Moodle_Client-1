@@ -348,7 +348,9 @@
     "deleteDesc": "Once your account is deleted, all its data is lost for good. First download anything you want to keep.",
     "notAvailable": "Not available yet.",
     "deleteButton": "Delete account",
-    "currentPasswordWrong": "The current password is wrong."
+    "currentPasswordWrong": "The current password is wrong.",
+    "title": "My profile",
+    "identity": "Identity"
   },
   "coursesPage": {
     "title": "My courses",
@@ -420,7 +422,9 @@
     "emptyTitle": "No files yet",
     "emptyHint": "Files from your courses appear here after a sync.",
     "noMatchTitle": "No matching files",
-    "noMatchHint": "Change the search or filters to see more."
+    "noMatchHint": "Change the search or filters to see more.",
+    "availability": "Availability",
+    "fileType": "File type"
   },
   "commonExtra": {
     "saveSuccess": "Saved",
@@ -435,16 +439,48 @@
   },
   "home": {
     "title": "Your Moodle courses, even without a connection.",
-    "subtitle": "Read your courses, prepare assignments and open your files offline. Everything syncs with Moodle when you are back online.",
+    "subtitle": "Download your courses once, then work on them wherever you are. What you do offline goes to Moodle as soon as the network is back.",
     "ctaStart": "Sign in",
-    "cards": {
-      "c1Title": "Prepare assignments",
-      "c1Desc": "Read the instructions, save a draft and check your grades.",
-      "c2Title": "Keep your files",
-      "c2Desc": "Download course material and open it without a connection.",
-      "c3Title": "Sync with Moodle",
-      "c3Desc": "Your changes go to Moodle, new content comes to you."
-    }
+    "whyTitle": "Why Moodle Client?",
+    "whySubtitle": "Everything you need to follow your courses, even when the network doesn't.",
+    "why": {
+      "c1Title": "Your courses offline",
+      "c1Desc": "Courses, sections and files stay on your computer. No network needed to open them.",
+      "c2Title": "Nothing gets lost",
+      "c2Desc": "Your assignments are kept as drafts, even after a power cut.",
+      "c3Title": "Synced with Moodle",
+      "c3Desc": "One click: your work goes out, new content comes in."
+    },
+    "students": {
+      "badge": "Students",
+      "title": "Prepare your assignments wherever you are",
+      "desc": "Read the instructions, write a draft and submit your work when the network is back. Your grades and deadlines stay in sight.",
+      "f1": "Instructions and files available offline",
+      "f2": "Draft saved automatically",
+      "f3": "Deadlines in the calendar"
+    },
+    "teachers": {
+      "badge": "Teachers",
+      "title": "Manage your courses without waiting for the network",
+      "desc": "Create a course, add sections and files, then follow your students' submissions and the gradebook.",
+      "f1": "Course and section creation",
+      "f2": "Submissions tracked per assignment",
+      "f3": "Course gradebook"
+    },
+    "mock": {
+      "assignment": "Lab 1: Newton's method",
+      "course": "Numerical analysis",
+      "due": "Due Dec 30",
+      "draft": "Draft saved",
+      "progress": "Writing",
+      "gradebook": "Gradebook",
+      "student": "Student",
+      "grade": "Grade",
+      "submitted": "Submitted",
+      "waiting": "Waiting"
+    },
+    "ctaTitle": "Ready to start?",
+    "ctaDesc": "The first sign-in uses your Moodle credentials. After that, a local password protects your profile on this computer."
   },
   "createProfile": {
     "title": "Add a profile",

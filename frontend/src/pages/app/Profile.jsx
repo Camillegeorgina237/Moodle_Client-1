@@ -11,6 +11,8 @@ import apiClient from "@/client/apiClient";
 import { ENDPOINTS } from "@/config/endpoints";
 import { useAuth } from "@/hooks/useAuth";
 import { notifyError } from "@/utils/errors";
+import PageHeader from "@/components/layout/PageHeader";
+import { avatarColorFrom } from "@/utils/avatar";
 
 const ROLE_KEYS = { student: "nav.student", teacher: "nav.teacher", admin: "nav.admin" };
 
@@ -36,9 +38,9 @@ function PhotoProfil({ nom, photo, onPhotoChange, t }) {
 
       {/* Contenu */}
       <div className="flex items-center gap-5">
-        <Avatar className="w-16 h-16 border-2 border-primary/30">
-          {photo && <AvatarImage src={photo} alt={nom} />}
-          <AvatarFallback className="bg-primary/10 text-primary text-xl font-bold">
+        <Avatar className="w-16 h-16 rounded-2xl">
+          {photo && <AvatarImage src={photo} alt={nom} className="rounded-2xl object-cover" />}
+          <AvatarFallback className={`rounded-2xl bg-linear-to-br ${avatarColorFrom(nom)} text-white text-xl font-bold`}>
             {initiales}
           </AvatarFallback>
         </Avatar>
@@ -121,7 +123,7 @@ function InformationsPersonnelles({ nom, email, username, role, saving, onNomCha
           <Button
             onClick={onSave}
             disabled={saving}
-            className="w-full sm:w-auto text-xs font-bold uppercase tracking-wider rounded-lg"
+            className="w-full sm:w-auto"
           >
             {t("common.save")}
           </Button>
@@ -164,10 +166,7 @@ function SectionProfil({ user, onSaved }) {
   return (
     <Card className="border border-border shadow-none rounded-xl">
       <CardHeader className="pb-0 px-4 sm:px-6">
-        <h1 className="text-lg font-bold leading-none text-foreground">{t("nav.profile")}</h1>
-        <CardDescription className="text-sm text-muted-foreground leading-relaxed">
-          {t("profilePage.intro")}
-        </CardDescription>
+        <h2 className="text-lg font-semibold leading-none text-foreground">{t("profilePage.identity")}</h2>
       </CardHeader>
       <CardContent className="pt-4 px-4 sm:px-6">
         <Separator className="mb-6" />
@@ -230,7 +229,7 @@ function SectionMotDePasse() {
   return (
     <Card className="border border-border shadow-none rounded-xl">
       <CardHeader className="pb-0 px-4 sm:px-6">
-        <CardTitle className="text-lg font-bold text-foreground">
+        <CardTitle className="text-lg font-semibold text-foreground">
           {t("profilePage.updatePassword")}
         </CardTitle>
         <CardDescription className="text-sm text-muted-foreground">
@@ -280,7 +279,7 @@ function SectionMotDePasse() {
             <Button
               onClick={handleSave}
               disabled={saving}
-              className="w-full sm:w-auto text-xs font-bold uppercase tracking-wider rounded-lg"
+              className="w-full sm:w-auto"
             >
               {t("common.save")}
             </Button>
@@ -301,7 +300,7 @@ function SectionSuppression() {
   return (
     <Card className="border border-destructive/30 shadow-none rounded-xl">
       <CardHeader className="pb-0 px-4 sm:px-6">
-        <CardTitle className="text-lg font-bold text-foreground">
+        <CardTitle className="text-lg font-semibold text-foreground">
           {t("profilePage.deleteTitle")}
         </CardTitle>
       </CardHeader>
@@ -315,7 +314,7 @@ function SectionSuppression() {
           onClick={handleDelete}
           disabled
           variant="destructive"
-          className="w-full sm:w-auto text-xs font-bold uppercase tracking-wider rounded-lg"
+          className="w-full sm:w-auto"
         >
           {t("profilePage.deleteButton")}
         </Button>
@@ -334,8 +333,9 @@ export default function ProfilePage() {
   }
 
   return (
-    <div className="min-h-[calc(100vh-4rem)] bg-muted/40 py-6 sm:py-10 px-4 sm:px-6">
-      <div className="max-w-2xl mx-auto flex flex-col gap-6">
+    <div className="min-h-[calc(100vh-4rem)] bg-background">
+      <PageHeader variant="banner" width="max-w-3xl" title={t("profilePage.title")} subtitle={t("profilePage.intro")} />
+      <div className="relative z-10 max-w-3xl mx-auto flex flex-col gap-6 px-4 sm:px-6 lg:px-8 -mt-12 pb-8">
         {/* key : réinitialise le formulaire si l'utilisateur change */}
         <SectionProfil key={user.id} user={user} onSaved={refreshUser} />
         <SectionMotDePasse />

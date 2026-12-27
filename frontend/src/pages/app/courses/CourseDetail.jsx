@@ -50,6 +50,8 @@ import { ENDPOINTS } from "@/config/endpoints";
 import { loadDownloadedFiles, saveDownloadedFiles } from "@/utils/downloads";
 import ErrorState from "@/components/feedback/ErrorState";
 import { notifyError } from "@/utils/errors";
+import { Skeleton } from "@/components/ui/skeleton";
+import PageHeader from "@/components/layout/PageHeader";
 
 // ─── Icône colorée selon le type de ressource ─────────────────────────────────
 function ContentIcon({ type, isDownloaded }) {
@@ -516,10 +518,19 @@ export default function CourseDetail({ cours = defaultCours, onRetour }) {
   // ─── État de chargement ──────────────────────────────────────────────────────
   if (loading) {
     return (
-      <div className="min-h-[calc(100vh-4rem)] bg-background flex items-center justify-center px-4">
-        <div className="text-center">
-          <div className="animate-spin w-12 h-12 border-4 border-primary border-t-transparent rounded-full mx-auto mb-4"></div>
-          <p className="text-muted-foreground">Chargement du cours...</p>
+      <div className="min-h-[calc(100vh-4rem)] bg-muted" aria-busy="true">
+        <span className="sr-only">Chargement du cours…</span>
+        <div className="border-b border-border bg-card">
+          <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-3">
+            <Skeleton className="h-4 w-36" />
+            <Skeleton className="h-9 w-2/3 max-w-md" />
+          </div>
+        </div>
+        <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-4">
+          <Skeleton className="h-9 w-full rounded-lg" />
+          <Skeleton className="h-44 w-full rounded-xl" />
+          <Skeleton className="h-32 w-full rounded-xl" />
+          <Skeleton className="h-32 w-full rounded-xl" />
         </div>
       </div>
     );
@@ -556,32 +567,20 @@ export default function CourseDetail({ cours = defaultCours, onRetour }) {
 
   return (
     <div className="min-h-[calc(100vh-4rem)] bg-muted flex flex-col">
-      {/* En-tête : retour, titre, inscription (empilés sur mobile) */}
-      <div className="bg-card border-b border-border">
-        <div className={`max-w-5xl mx-auto w-full ${pagePadding} py-3 sm:py-4 flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-4`}>
-          <Button
-            variant="ghost"
-            onClick={onRetour}
-            className="self-start sm:self-auto -ml-2 sm:ml-0 text-muted-foreground hover:text-foreground"
-          >
-            <ArrowLeft className="w-4 h-4 mr-2" />
-            <span className="sm:hidden">Retour</span>
-            <span className="hidden sm:inline">Retour à l'espace cours</span>
+      <PageHeader
+        variant="banner"
+        overlap={false}
+        back={{ label: "Espace cours", onClick: onRetour }}
+        title={courseTitle}
+        subtitle={coursData.categoryName}
+        actions={coursData.serverId && (
+          // Inscription : uniquement pour les cours du catalogue (« Explorer »)
+          <Button onClick={handleEnrollClick} className="bg-card text-foreground shadow-md hover:bg-muted h-11 w-full sm:w-auto gap-2 rounded-full px-5 font-semibold">
+            <UserPlus className="w-4 h-4" />
+            S'inscrire
           </Button>
-          <h1 className="flex-1 min-w-0 text-lg sm:text-xl font-bold text-foreground sm:text-center sm:truncate">
-            {courseTitle}
-          </h1>
-          {/* Bouton d'inscription (uniquement pour les cours du catalogue/explorer) */}
-          {coursData.serverId ? (
-            <Button onClick={handleEnrollClick} className="w-full sm:w-auto">
-              <UserPlus className="w-4 h-4 mr-2" />
-              S'inscrire
-            </Button>
-          ) : (
-            <div className="hidden sm:block w-40" aria-hidden="true" />
-          )}
-        </div>
-      </div>
+        )}
+      />
 
       {/* Barre d'onglets */}
       <Tabs defaultValue="cours" className="w-full max-w-5xl mx-auto">
@@ -608,8 +607,8 @@ export default function CourseDetail({ cours = defaultCours, onRetour }) {
             {/* Sommaire : seulement sur grand écran, collé sous la navbar */}
             <aside className="hidden lg:block w-52 flex-shrink-0">
               <div className="sticky top-24">
-                <p className="text-xs font-bold uppercase tracking-widest text-muted-foreground mb-3 px-1">
-                  Navigation
+                <p className="text-sm font-semibold text-foreground mb-2 px-3">
+                  Sommaire
                 </p>
                 <nav className="flex flex-col gap-0.5">
                   <NavItem

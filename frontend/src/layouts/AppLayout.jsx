@@ -1,7 +1,14 @@
-import { Outlet } from 'react-router-dom';
+import { Suspense } from 'react';
+import { Outlet, useLocation } from 'react-router-dom';
 import { Navbar } from '@/components/content/Navbar';
+import RouteLoading from '@/components/feedback/RouteLoading';
 
 function AppLayout() {
+  const location = useLocation();
+  // Une clé par rubrique (/app/course, /app/assignment…) : fondu en changeant de rubrique,
+  // mais pas en ouvrant un cours ou un devoir (la page ne repart pas de zéro).
+  const section = location.pathname.split('/').slice(0, 3).join('/');
+
   return (
     <div className="w-full min-h-screen bg-background text-foreground">
       {/* Navbar collante : la barre de progression de synchro pousse le contenu
@@ -11,7 +18,12 @@ function AppLayout() {
       </header>
 
       <main>
-        <Outlet />
+        {/* Le code d'une page se charge à la demande : la navbar reste affichée */}
+        <Suspense fallback={<RouteLoading />}>
+          <div key={section} className="page-enter">
+            <Outlet />
+          </div>
+        </Suspense>
       </main>
     </div>
   );

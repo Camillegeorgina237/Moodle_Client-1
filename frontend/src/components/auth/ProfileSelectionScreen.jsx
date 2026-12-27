@@ -98,7 +98,7 @@ function AddProfileCard({ onClick, disabled, t, index = 0 }) {
       aria-disabled={disabled}
       onKeyDown={(e) => { if (!disabled && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); onClick(); } }}
       style={{ animationDelay: `${index * 70}ms` }}
-      className={`group w-full sm:w-[232px] shrink-0 gap-0 rounded-2xl border-2 border-dashed border-border bg-card/40 py-0 shadow-none outline-none backdrop-blur-[1px]
+      className={`group w-full sm:w-[232px] shrink-0 gap-0 rounded-2xl border-2 border-dashed border-border bg-card py-0 shadow-sm outline-none
         animate-in fade-in slide-in-from-bottom-3 duration-500 fill-mode-backwards motion-reduce:animate-none transition-[transform,border-color,background-color]
         focus-visible:border-primary focus-visible:ring-[3px] focus-visible:ring-ring/30 ${!disabled ? "cursor-pointer hover:-translate-y-1 hover:border-primary/60 hover:bg-card" : "opacity-60 cursor-not-allowed"}`}
       onClick={!disabled ? onClick : undefined}
@@ -138,33 +138,49 @@ export default function ProfileSelectionScreen() {
   };
 
   return (
-    <div className="relative min-h-screen overflow-hidden bg-background flex flex-col">
-      {/* Papier quadrillé, estompé vers les bords : la feuille de calcul de l'ingénieur */}
-      <div className="graph-paper pointer-events-none absolute inset-0" aria-hidden="true" />
+    <div className="min-h-screen bg-background flex flex-col">
+      <header className="orange-banner banner-glow w-full pb-16 pt-8 shadow-lg md:rounded-b-[3rem] rounded-b-[2rem]">
 
-      <header className="relative z-10 mx-auto flex w-full max-w-6xl items-center justify-between gap-4 px-5 py-5 sm:px-8">
-        <MainLogo size={26} />
-        <div className="flex items-center gap-2">
-          <ThemePicker />
-          <LanguagePicker />
-          <Button variant="ghost" className="hidden sm:inline-flex gap-2 text-muted-foreground hover:text-foreground" onClick={() => navigate("/")}>
-            <User className="h-4 w-4" />
-            {t("common.home")}
-          </Button>
+        <div className="relative mx-auto flex max-w-6xl flex-col gap-8 px-6">
+          <div className="flex flex-col items-center justify-between gap-6 sm:flex-row">
+            <div className="flex items-center gap-4 rounded-2xl bg-white/15 p-3 pr-6 shadow-inner ring-1 ring-white/25">
+              <div className="shrink-0 rounded-xl bg-card px-2 py-1.5 flex items-center justify-center">
+                <MainLogo size={28} />
+              </div>
+              <div>
+                <p className="whitespace-nowrap text-lg sm:text-xl font-bold tracking-tight">{t("profileSelection.who")}</p>
+              </div>
+            </div>
+
+            <div className="flex w-full flex-col items-stretch gap-3 sm:w-auto sm:flex-row sm:items-center">
+              <div className="flex items-center justify-center gap-2 rounded-full bg-white/15 px-2 py-1.5 ring-1 ring-white/25">
+                <ThemePicker />
+                <LanguagePicker />
+              </div>
+              <Button
+                variant="secondary"
+                className="group rounded-full bg-card font-semibold text-foreground hover:bg-muted hover:shadow-md"
+                onClick={() => navigate("/")}
+              >
+                <User className="mr-2 h-4 w-4" />
+                {t("common.home")}
+              </Button>
+            </div>
+          </div>
+
+          <div className="mt-4 text-center">
+            <h1 className="text-3xl font-extrabold tracking-tight sm:text-4xl">
+              {t("profileSelection.hello")}
+            </h1>
+            <p className="mx-auto mt-3 max-w-lg sm:text-base">
+              {t("profileSelection.subtitle")}
+            </p>
+          </div>
         </div>
       </header>
 
-      <main className="relative z-10 mx-auto flex w-full max-w-6xl flex-1 flex-col items-center px-5 pb-16 pt-8 sm:px-8 sm:pt-16">
-        <div className="max-w-2xl text-center animate-in fade-in duration-500 motion-reduce:animate-none">
-          <h1 className="text-4xl font-bold tracking-tight text-foreground text-balance sm:text-6xl">
-            {t("profileSelection.who")}
-          </h1>
-          <p className="mx-auto mt-4 max-w-lg text-base text-muted-foreground text-pretty sm:text-lg">
-            {t("profileSelection.subtitle")}
-          </p>
-        </div>
-
-        <div className="mt-10 flex w-full flex-wrap items-stretch justify-center gap-4 sm:mt-14 sm:gap-5">
+      <main className="relative z-10 mx-auto w-full max-w-6xl flex-1 px-5 pb-20 pt-8 sm:-mt-10 sm:px-6 sm:pt-0">
+        <div className="flex flex-wrap items-stretch justify-center gap-4 sm:gap-5">
           {sortedProfiles.map((profile, i) => (
             <ProfileCard key={profile.id} profile={profile} index={i} onSelect={() => onSelectProfile(profile)} t={t} locale={locale} />
           ))}
@@ -173,7 +189,7 @@ export default function ProfileSelectionScreen() {
         </div>
 
         {!isOnline && (
-          <div className="mt-10 max-w-xl rounded-xl border border-warning/30 bg-card p-4 text-center text-sm text-foreground shadow-sm">
+          <div className="mx-auto mt-12 max-w-2xl rounded-xl border border-warning/30 bg-card p-5 text-center text-sm text-foreground shadow-sm">
             {t("profileSelection.offlineDesc")}
           </div>
         )}

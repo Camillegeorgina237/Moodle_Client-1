@@ -23,12 +23,17 @@ import { TeacherGradePage } from "./components/TeacherGradePage";
 import { StudentCourseList } from "./components/StudentCourseList";
 import { StudentAssignmentListItem } from "./components/StudentAssignmentListItem";
 import ErrorState from "@/components/feedback/ErrorState";
+import { Skeleton } from "@/components/ui/skeleton";
 
 function SkeletonGrid() {
   return (
     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
       {Array.from({ length: 6 }).map((_, i) => (
-        <div key={i} className="rounded-2xl bg-card border border-border p-5 animate-pulse h-44" />
+        <div key={i} className="rounded-2xl bg-card border border-border p-5 h-44 space-y-4">
+          <div className="flex justify-between"><Skeleton className="h-11 w-11 rounded-xl" /><Skeleton className="h-6 w-20 rounded-full" /></div>
+          <Skeleton className="h-5 w-3/4" />
+          <Skeleton className="h-3 w-1/3" />
+        </div>
       ))}
     </div>
   );
@@ -196,20 +201,21 @@ export default function Assignment() {
   return (
     <div className="min-h-[calc(100vh-4rem)] bg-background">
       <PageHeader
+        variant="banner"
         width="max-w-7xl"
         title={t("assignmentsPage.title")}
         subtitle={isTeacher ? t("assignmentsPage.introTeacher") : t("assignmentsPage.introStudent")}
         actions={
-          <Button variant="outline" onClick={fetchData} disabled={loading} className="h-10 px-4 gap-2">
+          <Button variant="ghost" onClick={fetchData} disabled={loading} className="bg-white/25 text-inherit hover:bg-white/35 hover:text-inherit border-0 h-11 rounded-full px-5 gap-2">
             <RefreshCw className={`w-4 h-4 ${loading ? "animate-spin" : ""}`} />
             {t("common.refresh")}
           </Button>
         }
       />
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-10">
-        {/* Onglets + recherche */}
-        <div className="mb-6 sm:mb-8 flex flex-col md:flex-row md:items-center justify-between gap-3">
+      <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 -mt-12 pb-10">
+        {/* Onglets + recherche (chevauchent le bandeau) */}
+        <div className="mb-6 sm:mb-8 flex flex-col md:flex-row md:items-center justify-between gap-3 rounded-2xl border border-border bg-card p-2 sm:p-3 shadow-lg">
           <div className="flex gap-1 w-full md:w-auto rounded-xl bg-muted p-1" role="tablist">
             <button
               type="button"
