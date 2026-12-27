@@ -448,7 +448,22 @@
       "c2Desc": "Download course material and open it without a connection.",
       "c3Title": "Sync with Moodle",
       "c3Desc": "Your changes go to Moodle, new content comes to you."
-    }
+    },
+    "ctaHow": "How it works",
+    "previewOffline": "Offline",
+    "previewPending": "2 changes waiting",
+    "previewDraft": "Draft saved",
+    "previewCourses": "My courses",
+    "stepsTitle": "Three steps, connected only once",
+    "steps": {
+      "s1Title": "Connect your Moodle account",
+      "s1Desc": "Once, with your usual credentials. A local profile is created on this computer.",
+      "s2Title": "Download your courses",
+      "s2Desc": "Courses, assignments and files are copied to your computer.",
+      "s3Title": "Work, even without a network",
+      "s3Desc": "Your drafts wait for the connection, then go to Moodle."
+    },
+    "footer": "Moodle Client, an ENSPY project. Your data stays on your computer."
   },
   "createProfile": {
     "title": "Add a profile",

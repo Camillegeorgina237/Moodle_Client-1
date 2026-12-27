@@ -448,7 +448,22 @@
       "c2Desc": "Téléchargez les supports de cours pour les ouvrir sans connexion.",
       "c3Title": "Synchroniser avec Moodle",
       "c3Desc": "Vos modifications partent vers Moodle, les nouveautés arrivent chez vous."
-    }
+    },
+    "ctaHow": "Comment ça marche",
+    "previewOffline": "Hors ligne",
+    "previewPending": "2 modifications en attente",
+    "previewDraft": "Brouillon enregistré",
+    "previewCourses": "Mes cours",
+    "stepsTitle": "Trois étapes, une seule fois connecté",
+    "steps": {
+      "s1Title": "Connectez votre compte Moodle",
+      "s1Desc": "Une seule fois, avec vos identifiants habituels. Un profil local est créé sur cet ordinateur.",
+      "s2Title": "Téléchargez vos cours",
+      "s2Desc": "Les cours, devoirs et fichiers sont copiés sur votre ordinateur.",
+      "s3Title": "Travaillez, même sans réseau",
+      "s3Desc": "Vos brouillons attendent la connexion, puis partent vers Moodle."
+    },
+    "footer": "Moodle Client, projet ENSPY. Vos données restent sur votre ordinateur."
   },
   "createProfile": {
     "title": "Ajouter un profil",

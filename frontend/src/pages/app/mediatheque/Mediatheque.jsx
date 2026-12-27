@@ -238,16 +238,18 @@ export default function Mediatheque() {
   return (
     <div className="min-h-[calc(100vh-4rem)] bg-background">
     <PageHeader
+      variant="banner"
+      overlap={false}
       width="max-w-7xl"
       title={t("mediaPage.title")}
       subtitle={t("mediaPage.subtitle")}
       actions={<>
           <Button
             onClick={() => loadFiles()}
-            variant="outline"
+            variant="ghost"
             size="sm"
             disabled={loading}
-            className="h-10 px-3"
+            className="bg-white/25 text-inherit hover:bg-white/35 hover:text-inherit border-0 h-10 w-10 rounded-full px-0"
             title={t("mediaPage.refresh")}
             aria-label={t("mediaPage.refresh")}
           >
@@ -258,7 +260,7 @@ export default function Mediatheque() {
             onClick={handleDownloadAll}
             disabled={bulkDownloading || loading}
             size="sm"
-            className="h-10 px-4 font-semibold gap-2"
+            className="bg-card text-foreground shadow-md hover:bg-muted h-10 rounded-full px-4 font-semibold gap-2"
           >
             {bulkDownloading ? (
               <>

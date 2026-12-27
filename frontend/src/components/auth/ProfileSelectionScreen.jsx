@@ -139,9 +139,7 @@ export default function ProfileSelectionScreen() {
 
   return (
     <div className="min-h-screen bg-background flex flex-col">
-      <header className="orange-banner relative w-full overflow-hidden pb-16 pt-8 shadow-lg md:rounded-b-[3rem] rounded-b-[2rem]">
-        <div className="pointer-events-none absolute -left-10 -top-10 h-64 w-64 rounded-full bg-white/10 blur-3xl" aria-hidden="true"></div>
-        <div className="pointer-events-none absolute right-0 top-10 h-80 w-80 rounded-full bg-white/15 blur-3xl" aria-hidden="true"></div>
+      <header className="orange-banner banner-glow w-full pb-16 pt-8 shadow-lg md:rounded-b-[3rem] rounded-b-[2rem]">
 
         <div className="relative mx-auto flex max-w-6xl flex-col gap-8 px-6">
           <div className="flex flex-col items-center justify-between gap-6 sm:flex-row">

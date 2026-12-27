@@ -6,17 +6,17 @@ import { ArrowLeft } from "lucide-react";
  * Volontairement sobre (encre sur la surface de la page) : l'orange est réservé
  * aux actions et aux repères, pas aux décors.
  */
-export default function PageHeader({ title, subtitle, actions, back, children, width = "max-w-5xl", variant = "plain" }) {
+export default function PageHeader({ title, subtitle, actions, back, children, width = "max-w-5xl", variant = "plain", overlap = true }) {
   // Bandeau orange arrondi (Cours, Devoirs) : le contenu qui suit le chevauche (-mt-12)
   if (variant === "banner") {
     return (
-      <header className="orange-banner rounded-b-[2rem] sm:rounded-b-[3rem]">
-        <div className={`${width} mx-auto px-4 sm:px-6 lg:px-8 pt-6 sm:pt-8 pb-20 sm:pb-24`}>
+      <header className="orange-banner banner-glow rounded-b-[2rem] sm:rounded-b-[3rem]">
+        <div className={`${width} mx-auto px-4 sm:px-6 lg:px-8 pt-6 sm:pt-8 ${overlap ? "pb-20 sm:pb-24" : "pb-8 sm:pb-10"}`}>
           {back && (
             <button
               type="button"
               onClick={back.onClick}
-              className="mb-3 inline-flex h-9 items-center gap-1.5 rounded-full bg-white/25 px-4 text-sm font-medium transition-colors hover:bg-white/35 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-white/60"
+              className="bg-white/25 text-inherit hover:bg-white/35 hover:text-inherit border-0 mb-3 inline-flex h-9 items-center gap-1.5 rounded-full px-4 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-white/60"
             >
               <ArrowLeft className="h-4 w-4" aria-hidden="true" />
               {back.label}

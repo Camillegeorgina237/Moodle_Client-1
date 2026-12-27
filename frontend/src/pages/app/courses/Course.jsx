@@ -74,7 +74,7 @@ function CourseCard({ cours, onClick, isExplorer = false }) {
       onClick={onClick}
       onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onClick(); } }}
       className="border border-border shadow-none rounded-xl overflow-hidden cursor-pointer gap-0 py-0
-        hover:shadow-md hover:-translate-y-0.5 focus-visible:ring-2 focus-visible:ring-ring outline-none transition-all duration-200"
+        hover:shadow-md hover:-translate-y-0.5 hover:border-primary/40 focus-visible:ring-2 focus-visible:ring-ring outline-none transition-all duration-200"
     >
       {imageUrl ? (
         <CourseCover imagePath={imageUrl} />
@@ -218,7 +218,7 @@ function EspaceCours({ onOuvrirCours }) {
         title={t("coursesPage.space")}
         subtitle={t("coursesPage.subtitle")}
         actions={isStaffRole(role) && (
-          <Button onClick={() => setIsCreateModalOpen(true)} className="h-11 px-5 font-semibold gap-2 w-full sm:w-auto rounded-xl bg-card text-foreground shadow-md hover:bg-card/90">
+          <Button onClick={() => setIsCreateModalOpen(true)} className="bg-card text-foreground shadow-md hover:bg-muted h-11 px-5 font-semibold gap-2 w-full sm:w-auto rounded-full">
             <Plus className="w-4 h-4" />
             {t("coursesPage.create")}
           </Button>

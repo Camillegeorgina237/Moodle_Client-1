@@ -10,10 +10,10 @@ function Settings() {
 
   return (
     <div className="min-h-[calc(100vh-4rem)] bg-background">
-      <PageHeader title={t("settings.title")} subtitle={t("settings.subtitle")} />
+      <PageHeader variant="banner" title={t("settings.title")} subtitle={t("settings.subtitle")} />
 
-      <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 grid gap-4 sm:gap-6">
-        <Card className="border-border bg-card shadow-sm">
+      <div className="relative z-10 max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 -mt-12 pb-8 grid gap-4 sm:gap-6">
+        <Card className="border-border bg-card shadow-lg rounded-2xl">
           <CardHeader className="border-b border-border/70 bg-muted/30">
             <div className="flex items-center gap-3">
               <div className="h-10 w-10 rounded-lg bg-primary/10 text-primary flex items-center justify-center">
@@ -34,7 +34,7 @@ function Settings() {
           </CardContent>
         </Card>
 
-        <Card className="border-border bg-card shadow-sm">
+        <Card className="border-border bg-card shadow-lg rounded-2xl">
           <CardHeader className="border-b border-border/70 bg-muted/30">
             <div className="flex items-center gap-3">
               <div className="h-10 w-10 rounded-lg bg-info/10 text-info flex items-center justify-center">

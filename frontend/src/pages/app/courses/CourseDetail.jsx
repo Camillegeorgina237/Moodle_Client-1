@@ -568,12 +568,14 @@ export default function CourseDetail({ cours = defaultCours, onRetour }) {
   return (
     <div className="min-h-[calc(100vh-4rem)] bg-muted flex flex-col">
       <PageHeader
+        variant="banner"
+        overlap={false}
         back={{ label: "Espace cours", onClick: onRetour }}
         title={courseTitle}
         subtitle={coursData.categoryName}
         actions={coursData.serverId && (
           // Inscription : uniquement pour les cours du catalogue (« Explorer »)
-          <Button onClick={handleEnrollClick} className="h-10 w-full sm:w-auto gap-2">
+          <Button onClick={handleEnrollClick} className="bg-card text-foreground shadow-md hover:bg-muted h-11 w-full sm:w-auto gap-2 rounded-full px-5 font-semibold">
             <UserPlus className="w-4 h-4" />
             S'inscrire
           </Button>

@@ -58,7 +58,7 @@ export default function Dashboard() {
   if (loading) {
     return (
       <div className="min-h-[calc(100vh-4rem)] bg-background" aria-busy="true">
-        <PageHeader width="max-w-[1400px]" title={t("dashboard.title")} subtitle={t("dashboard.subtitle")} />
+        <PageHeader variant="banner" overlap={false} width="max-w-[1400px]" title={t("dashboard.title")} subtitle={t("dashboard.subtitle")} />
         <div className="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 flex flex-col xl:flex-row gap-6 xl:gap-8">
           <span className="sr-only">{t("dashboard.loading")}</span>
           <div className="w-full xl:w-[350px] shrink-0 space-y-3 rounded-xl border border-border bg-card p-5">
@@ -78,7 +78,7 @@ export default function Dashboard() {
 
   return (
     <div className="min-h-[calc(100vh-4rem)] bg-background">
-      <PageHeader width="max-w-[1400px]" title={t("dashboard.title")} subtitle={t("dashboard.subtitle")} />
+      <PageHeader variant="banner" overlap={false} width="max-w-[1400px]" title={t("dashboard.title")} subtitle={t("dashboard.subtitle")} />
       <div className="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
 
         {error && (

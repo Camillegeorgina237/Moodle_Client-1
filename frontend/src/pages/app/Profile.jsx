@@ -334,8 +334,8 @@ export default function ProfilePage() {
 
   return (
     <div className="min-h-[calc(100vh-4rem)] bg-background">
-      <PageHeader width="max-w-3xl" title={t("profilePage.title")} subtitle={t("profilePage.intro")} />
-      <div className="max-w-3xl mx-auto flex flex-col gap-6 px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+      <PageHeader variant="banner" width="max-w-3xl" title={t("profilePage.title")} subtitle={t("profilePage.intro")} />
+      <div className="relative z-10 max-w-3xl mx-auto flex flex-col gap-6 px-4 sm:px-6 lg:px-8 -mt-12 pb-8">
         {/* key : réinitialise le formulaire si l'utilisateur change */}
         <SectionProfil key={user.id} user={user} onSaved={refreshUser} />
         <SectionMotDePasse />

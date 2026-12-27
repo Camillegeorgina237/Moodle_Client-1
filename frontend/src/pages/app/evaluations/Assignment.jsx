@@ -206,7 +206,7 @@ export default function Assignment() {
         title={t("assignmentsPage.title")}
         subtitle={isTeacher ? t("assignmentsPage.introTeacher") : t("assignmentsPage.introStudent")}
         actions={
-          <Button variant="ghost" onClick={fetchData} disabled={loading} className="h-11 rounded-full px-5 gap-2 bg-white/25 hover:bg-white/35 text-inherit hover:text-inherit">
+          <Button variant="ghost" onClick={fetchData} disabled={loading} className="bg-white/25 text-inherit hover:bg-white/35 hover:text-inherit border-0 h-11 rounded-full px-5 gap-2">
             <RefreshCw className={`w-4 h-4 ${loading ? "animate-spin" : ""}`} />
             {t("common.refresh")}
           </Button>
