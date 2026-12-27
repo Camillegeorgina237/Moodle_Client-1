@@ -37,6 +37,12 @@ export default defineConfig([
     },
   },
   {
+    // Tests : les fichiers d'aide exportent aussi des fonctions.
+    files: ['tests/**/*.{js,jsx}'],
+    languageOptions: { globals: { ...globals.browser, ...globals.node } },
+    rules: { 'react-refresh/only-export-components': 'off' },
+  },
+  {
     // Fichiers de configuration exécutés par Node (vite, eslint).
     files: ['*.config.js'],
     languageOptions: { globals: globals.node },

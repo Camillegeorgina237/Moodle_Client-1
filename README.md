@@ -266,6 +266,7 @@ Si `core_course_get_user_administration_options` n'est pas dans le service web, 
 |---|---|
 | `npm run dev` | Serveur de développement, rechargé à chaque modification |
 | `npm run typecheck` | Vérifie les types TypeScript |
+| `npm test` | Lance les tests (voir `docs/TESTS.md`) |
 | `npm run build` | Compile vers `dist/` |
 | `npm start` | Lance la version compilée |
 | `npm run sync` | Lance une synchronisation en ligne de commande |
@@ -282,6 +283,7 @@ Si `core_course_get_user_administration_options` n'est pas dans le service web, 
 | `npm run reseau` | Version compilée, ouverte au réseau si `CLIENT_ADDRESS` le demande (voir [docs/RESEAU_LOCAL.md](docs/RESEAU_LOCAL.md)) |
 | `npm run build` | Build de production |
 | `npm run lint` | Lance ESLint |
+| `npm test` | Lance les tests (voir `docs/TESTS.md`) |
 
 ## Structure du projet
 
