@@ -1,6 +1,7 @@
 import { useEffect, useState, useCallback, useMemo } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
+import PageHeader from "@/components/layout/PageHeader";
 import { PATHS } from "@/router/paths";
 import { Search, CheckCircle, ListTodo, ClipboardCheck, RefreshCw, ArrowLeft, BookOpen } from "lucide-react";
 import { Input } from "@/components/ui/input";
@@ -190,41 +191,30 @@ export default function Assignment() {
   }
 
   const tabClass = (active) =>
-    `flex flex-1 md:flex-none items-center justify-center gap-2 px-3 sm:px-5 h-11 rounded-full text-sm font-bold whitespace-nowrap transition-all duration-200 ${
+    `flex flex-1 md:flex-none items-center justify-center gap-2 px-3 sm:px-4 h-9 rounded-lg text-sm font-semibold whitespace-nowrap transition-colors duration-150 ${
       active
-        ? "bg-primary text-primary-foreground shadow-sm"
-        : "text-muted-foreground hover:text-foreground hover:bg-muted"
+        ? "bg-card text-foreground shadow-sm"
+        : "text-muted-foreground hover:text-foreground"
     }`;
 
   return (
-    <div className="min-h-[calc(100vh-4rem)] bg-background font-sans">
-      {/* Bandeau orange */}
-      <div className="bg-gradient-to-br from-primary to-primary/70 rounded-b-[2rem] sm:rounded-b-[3rem] px-4 sm:px-6 lg:px-8 pt-6 sm:pt-8 md:pt-10 pb-20 sm:pb-24 text-primary-foreground">
-        <div className="max-w-7xl mx-auto flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4">
-          <div>
-            <h1 className="text-3xl md:text-4xl font-black tracking-tight">{t("assignmentsPage.title")}</h1>
-            <p className="text-sm md:text-base mt-1">
-              {isTeacher
-                ? t("assignmentsPage.introTeacher")
-                : t("assignmentsPage.introStudent")}
-            </p>
-          </div>
-          <Button
-            variant="secondary"
-            onClick={fetchData}
-            disabled={loading}
-            className="rounded-full h-11 px-5 shrink-0 self-start sm:self-auto bg-white/20 hover:bg-white/30 text-primary-foreground border-0"
-          >
-            <RefreshCw className={`w-4 h-4 mr-2 ${loading ? "animate-spin" : ""}`} />
+    <div className="min-h-[calc(100vh-4rem)] bg-background">
+      <PageHeader
+        width="max-w-7xl"
+        title={t("assignmentsPage.title")}
+        subtitle={isTeacher ? t("assignmentsPage.introTeacher") : t("assignmentsPage.introStudent")}
+        actions={
+          <Button variant="outline" onClick={fetchData} disabled={loading} className="h-10 px-4 gap-2">
+            <RefreshCw className={`w-4 h-4 ${loading ? "animate-spin" : ""}`} />
             {t("common.refresh")}
           </Button>
-        </div>
-      </div>
+        }
+      />
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 -mt-12 pb-10">
-        {/* Carte onglets + recherche (chevauche le bandeau) */}
-        <div className="mb-6 sm:mb-8 bg-card border border-border shadow-lg rounded-2xl p-2 sm:p-3 flex flex-col md:flex-row md:items-center justify-between gap-4">
-          <div className="flex gap-1 w-full md:w-auto" role="tablist">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-10">
+        {/* Onglets + recherche */}
+        <div className="mb-6 sm:mb-8 flex flex-col md:flex-row md:items-center justify-between gap-3">
+          <div className="flex gap-1 w-full md:w-auto rounded-xl bg-muted p-1" role="tablist">
             <button
               type="button"
               role="tab"

@@ -197,10 +197,11 @@ export function Navbar() {
   };
 
   const desktopLinkClass = ({ isActive }) =>
-    `px-3.5 py-2 text-sm font-medium rounded-lg transition-all ${
+    `relative inline-flex h-16 items-center px-3 text-sm font-medium transition-colors
+     after:absolute after:inset-x-3 after:bottom-0 after:h-0.5 after:rounded-full after:transition-colors ${
       isActive
-        ? "text-accent-foreground bg-accent shadow-sm ring-1 ring-primary/20"
-        : "text-muted-foreground hover:text-foreground hover:bg-muted"
+        ? "text-foreground after:bg-primary"
+        : "text-muted-foreground hover:text-foreground after:bg-transparent"
     }`;
 
   const mobileLinkClass = ({ isActive }) =>
@@ -237,7 +238,7 @@ export function Navbar() {
           </button>
 
           {/* Liens desktop */}
-          <div className="hidden lg:flex items-center gap-1.5">
+          <div className="hidden lg:flex items-stretch self-stretch gap-1">
             {NAV_ITEMS.map(({ to, labelKey, end }) => (
               <NavLink key={to} to={to} end={end} className={desktopLinkClass}>
                 {t(labelKey)}
