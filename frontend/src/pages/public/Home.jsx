@@ -17,7 +17,7 @@ const WHY = [
 function Feature({ section, visual, reverse = false }) {
   const { t } = useTranslation();
   return (
-    <section className="max-w-6xl mx-auto px-5 sm:px-8 py-16 sm:py-24">
+    <section className="max-w-6xl mx-auto px-5 sm:px-8 pt-16 sm:pt-20">
       <div className="grid items-center gap-10 md:grid-cols-2 md:gap-16">
         <div className={reverse ? "md:order-2" : ""}>{visual}</div>
         <div>
@@ -166,7 +166,7 @@ function Home() {
 
       <main>
         {/* Pourquoi : trois cartes centrées, comme sur la première version de l'accueil */}
-        <section className="max-w-6xl mx-auto px-5 sm:px-8 pt-16 sm:pt-24">
+        <section className="max-w-6xl mx-auto px-5 sm:px-8 pt-16 sm:pt-20">
           <div className="text-center max-w-2xl mx-auto">
             <h2 className="text-2xl sm:text-3xl font-black tracking-tight">{t("home.whyTitle")}</h2>
             <p className="mt-3 text-muted-foreground">{t("home.whySubtitle")}</p>
@@ -189,7 +189,7 @@ function Home() {
         <Feature section="teachers" visual={<GradebookMock t={t} />} reverse />
 
         {/* Dernier appel */}
-        <section className="max-w-6xl mx-auto px-5 sm:px-8 pb-16 sm:pb-24">
+        <section className="max-w-6xl mx-auto px-5 sm:px-8 py-16 sm:py-20">
           <div className="orange-banner rounded-[2rem] px-6 py-10 sm:px-12 sm:py-12 flex flex-col gap-6 md:flex-row md:items-center md:justify-between">
             <div className="max-w-xl">
               <h2 className="text-2xl sm:text-3xl font-black tracking-tight">{t("home.ctaTitle")}</h2>
