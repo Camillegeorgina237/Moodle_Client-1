@@ -439,31 +439,48 @@
   },
   "home": {
     "title": "Vos cours Moodle, même sans connexion.",
-    "subtitle": "Consultez vos cours, préparez vos devoirs et ouvrez vos fichiers hors ligne. Tout se synchronise avec Moodle au retour de la connexion.",
+    "subtitle": "Téléchargez vos cours une fois, puis travaillez dessus où que vous soyez. Ce que vous faites hors ligne part vers Moodle dès que le réseau revient.",
     "ctaStart": "Se connecter",
-    "cards": {
-      "c1Title": "Préparer vos devoirs",
-      "c1Desc": "Lisez les consignes, enregistrez un brouillon et suivez vos notes.",
-      "c2Title": "Garder vos fichiers",
-      "c2Desc": "Téléchargez les supports de cours pour les ouvrir sans connexion.",
-      "c3Title": "Synchroniser avec Moodle",
-      "c3Desc": "Vos modifications partent vers Moodle, les nouveautés arrivent chez vous."
+    "whyTitle": "Pourquoi Moodle Client ?",
+    "whySubtitle": "Tout ce qu'il faut pour suivre vos cours, même quand le réseau ne suit pas.",
+    "why": {
+      "c1Title": "Vos cours hors ligne",
+      "c1Desc": "Cours, sections et fichiers restent sur votre ordinateur. Pas besoin de réseau pour les ouvrir.",
+      "c2Title": "Rien ne se perd",
+      "c2Desc": "Vos devoirs sont gardés au brouillon, même après une coupure de courant.",
+      "c3Title": "Synchronisé avec Moodle",
+      "c3Desc": "Un clic suffit : vos travaux partent, les nouveautés arrivent."
     },
-    "ctaHow": "Comment ça marche",
-    "previewOffline": "Hors ligne",
-    "previewPending": "2 modifications en attente",
-    "previewDraft": "Brouillon enregistré",
-    "previewCourses": "Mes cours",
-    "stepsTitle": "Trois étapes, une seule fois connecté",
-    "steps": {
-      "s1Title": "Connectez votre compte Moodle",
-      "s1Desc": "Une seule fois, avec vos identifiants habituels. Un profil local est créé sur cet ordinateur.",
-      "s2Title": "Téléchargez vos cours",
-      "s2Desc": "Les cours, devoirs et fichiers sont copiés sur votre ordinateur.",
-      "s3Title": "Travaillez, même sans réseau",
-      "s3Desc": "Vos brouillons attendent la connexion, puis partent vers Moodle."
+    "students": {
+      "badge": "Étudiants",
+      "title": "Préparez vos devoirs où que vous soyez",
+      "desc": "Lisez les consignes, rédigez au brouillon et rendez votre travail quand le réseau revient. Vos notes et vos échéances restent sous les yeux.",
+      "f1": "Consignes et fichiers disponibles hors ligne",
+      "f2": "Brouillon enregistré automatiquement",
+      "f3": "Échéances dans le calendrier"
     },
-    "footer": "Moodle Client, projet ENSPY. Vos données restent sur votre ordinateur."
+    "teachers": {
+      "badge": "Enseignants",
+      "title": "Gérez vos cours sans attendre le réseau",
+      "desc": "Créez un cours, ajoutez des sections et des fichiers, puis suivez les remises et le carnet de notes de vos étudiants.",
+      "f1": "Création de cours et de sections",
+      "f2": "Suivi des remises par devoir",
+      "f3": "Carnet de notes du cours"
+    },
+    "mock": {
+      "assignment": "TP 1 : méthode de Newton",
+      "course": "Analyse numérique",
+      "due": "À rendre le 30 déc.",
+      "draft": "Brouillon enregistré",
+      "progress": "Rédaction",
+      "gradebook": "Carnet de notes",
+      "student": "Étudiant",
+      "grade": "Note",
+      "submitted": "Rendu",
+      "waiting": "En attente"
+    },
+    "ctaTitle": "Prêt à commencer ?",
+    "ctaDesc": "La première connexion se fait avec vos identifiants Moodle. Ensuite, un mot de passe local protège votre profil sur cet ordinateur."
   },
   "createProfile": {
     "title": "Ajouter un profil",
