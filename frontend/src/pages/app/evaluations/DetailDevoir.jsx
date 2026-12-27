@@ -49,7 +49,7 @@ export default function DetailDevoir({ devoir, onRetour, onVoirSoumission }) {
 
             {/* Description */}
             <div className="bg-muted/40 rounded-lg p-3 mb-5">
-              <p className="text-[10px] font-medium uppercase tracking-wide text-muted-foreground mb-1">
+              <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground mb-1">
                 Description
               </p>
               <p className="text-sm text-foreground/90 leading-relaxed">
@@ -65,7 +65,7 @@ export default function DetailDevoir({ devoir, onRetour, onVoirSoumission }) {
               <div className="flex items-center gap-3">
                 <BookOpen className="w-4 h-4 text-muted-foreground flex-shrink-0" />
                 <div>
-                  <p className="text-[10px] font-medium uppercase tracking-wide text-muted-foreground">
+                  <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
                     Cours
                   </p>
                   <p className="text-sm font-medium text-foreground">
@@ -78,7 +78,7 @@ export default function DetailDevoir({ devoir, onRetour, onVoirSoumission }) {
               <div className="flex items-center gap-3">
                 <FileText className="w-4 h-4 text-muted-foreground flex-shrink-0" />
                 <div>
-                  <p className="text-[10px] font-medium uppercase tracking-wide text-muted-foreground">
+                  <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
                     Fichier
                   </p>
                   <p className="text-sm font-medium text-foreground/90 underline underline-offset-2 cursor-pointer">
@@ -91,7 +91,7 @@ export default function DetailDevoir({ devoir, onRetour, onVoirSoumission }) {
               <div className="flex items-center gap-3">
                 <Calendar className="w-4 h-4 text-muted-foreground flex-shrink-0" />
                 <div>
-                  <p className="text-[10px] font-medium uppercase tracking-wide text-muted-foreground">
+                  <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
                     Échéance
                   </p>
                   <p className="text-sm font-medium text-foreground">

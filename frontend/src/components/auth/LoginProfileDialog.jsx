@@ -112,6 +112,7 @@ export default function LoginProfileDialog({ profile, open, onOpenChange, onSucc
                 variant="ghost"
                 size="sm"
                 className="absolute right-1 top-1/2 h-8 w-8 -translate-y-1/2 p-0"
+                aria-label={t(showPassword ? "common.hidePassword" : "common.showPassword")} 
                 onClick={() => setShowPassword((prev) => !prev)}
                 disabled={isLoading}
               >

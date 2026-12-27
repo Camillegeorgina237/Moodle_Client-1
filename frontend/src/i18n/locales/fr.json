@@ -20,7 +20,11 @@
     "unknownDate": "Date inconnue",
     "guest": "Invité",
     "continueAsGuest": "Continuer comme invité",
-    "open": "Ouvrir"
+    "open": "Ouvrir",
+    "retry": "Réessayer",
+    "refresh": "Actualiser",
+    "showPassword": "Afficher le mot de passe",
+    "hidePassword": "Masquer le mot de passe"
   },
   "theme": {
     "triggerLabel": "Changer le thème",
@@ -79,7 +83,10 @@
       "inProgress": "Synchronisation en cours..."
     },
     "openMenu": "Ouvrir le menu",
-    "closeMenu": "Fermer le menu"
+    "closeMenu": "Fermer le menu",
+    "lastSync": "Synchro {{when}}",
+    "neverSynced": "Jamais synchronisé",
+    "userMenu": "Menu du compte"
   },
   "dashboard": {
     "title": "Tableau de bord",
@@ -114,7 +121,7 @@
     "nextYear": "Année suivante",
     "prevMonth": "Mois précédent",
     "nextMonth": "Mois suivant",
-    "more": "+{{count}} autres",
+    "more": "+{{count}}",
     "months": [
       "Janvier",
       "Février",
@@ -149,6 +156,8 @@
     ],
     "today": "Aujourd'hui",
     "title": "Calendrier",
+    "year": "Année",
+    "month": "Mois",
     "noEventsDay": "Aucun événement ce jour-là.",
     "eventsOfDay": "Événements du jour"
   },
@@ -203,7 +212,8 @@
       "teacher": "Professeur",
       "admin": "Administrateur",
       "student": "Étudiant"
-    }
+    },
+    "openProfile": "Se connecter avec le profil {{name}}"
   },
   "authFooter": {
     "reserved": "Tous droits réservés",
@@ -235,13 +245,13 @@
       "password": "Mot de passe",
       "confirmPassword": "Confirmation",
       "holderPassword": "votre-motdepasse-sécurisé",
-      "username": "Username Moodle",
+      "username": "Identifiant Moodle",
       "serverPassword": "Mot de passe Moodle",
-      "holderUsername": "votre-username-moodle",
+      "holderUsername": "votre-identifiant-moodle",
       "holderMoodle": "votre-motdepasse-moodle"
     },
     "already": "Vous avez déjà un compte",
-    "signUp": "Connectez-vous",
+    "signUp": "Créer le compte",
     "login": "Se connecter",
     "error": "Email déjà utilisé sur la plateforme",
     "verifyTitle": "Vérification Email",
@@ -320,7 +330,22 @@
     "passwordUpdated": "Mot de passe mis à jour avec succès !",
     "passwordMismatch": "Les mots de passe ne correspondent pas",
     "passwordMin": "Le mot de passe doit contenir au moins 8 caractères",
-    "wrongCurrent": "Mot de passe actuel incorrect"
+    "wrongCurrent": "Mot de passe actuel incorrect",
+    "emailHint": "L'adresse e-mail identifie le profil local et ne peut pas être modifiée.",
+    "moodleId": "Identifiant Moodle",
+    "role": "Rôle",
+    "nameRequired": "Le nom ne peut pas être vide.",
+    "saved": "Profil enregistré. Il sera envoyé à Moodle à la prochaine synchronisation.",
+    "saveError": "Impossible d'enregistrer le profil.",
+    "photoPreview": "Aperçu uniquement : la photo n'est pas encore enregistrée.",
+    "intro": "Vos informations, issues de votre compte Moodle. Les modifications sont enregistrées localement puis synchronisées avec Moodle.",
+    "fillAll": "Veuillez remplir tous les champs.",
+    "passwordError": "Impossible de changer le mot de passe.",
+    "localPassword": "Mot de passe local de ce client. Celui de Moodle n'est pas modifié.",
+    "deleteTitle": "Suppression de compte",
+    "deleteDesc": "Une fois votre compte supprimé, toutes ses données seront définitivement perdues. Téléchargez d'abord ce que vous voulez conserver.",
+    "notAvailable": "Fonction pas encore disponible.",
+    "deleteButton": "Supprimer le compte"
   },
   "coursesPage": {
     "title": "Mes cours",
@@ -328,7 +353,18 @@
     "searchPlaceholder": "Rechercher un cours...",
     "noCourses": "Aucun cours trouvé",
     "create": "Créer un cours",
-    "emptyDesc": "Vous n'êtes inscrit à aucun cours pour le moment."
+    "emptyDesc": "Vous n'êtes inscrit à aucun cours pour le moment.",
+    "space": "Espace Cours",
+    "back": "Retour au tableau de bord",
+    "loading": "Chargement des cours...",
+    "loadError": "Impossible de charger les cours",
+    "noMatch": "Aucun cours ne correspond à votre recherche.",
+    "emptyHint": "Vos cours apparaîtront ici dès qu'ils seront disponibles. Essayez de synchroniser.",
+    "created": "Vos cours créés",
+    "explore": "Explorer d'autres cours",
+    "catalogueNotFound": "Cours introuvable dans le catalogue",
+    "catalogueNotFoundHint": "Le catalogue Moodle n'est disponible qu'en ligne. Vérifiez la connexion, puis réessayez depuis la liste des cours.",
+    "backToCourses": "Retour aux cours"
   },
   "assignmentsPage": {
     "title": "Devoirs",
@@ -336,7 +372,23 @@
     "empty": "Aucun devoir trouvé",
     "status": "Statut",
     "dueDate": "Date limite",
-    "course": "Cours"
+    "course": "Cours",
+    "introTeacher": "Suivez les remises et corrigez les copies de vos étudiants.",
+    "introStudent": "Parcourez vos cours, consultez les consignes et remettez vos travaux.",
+    "toGrade": "À évaluer",
+    "todo": "À faire",
+    "finished": "Terminés",
+    "submissions": "Mes soumissions",
+    "searchTeacher": "Rechercher par cours ou devoir...",
+    "searchInCourse": "Rechercher dans ce cours...",
+    "backToCourses": "Retour aux cours",
+    "backToList": "Retour aux devoirs",
+    "notFound": "Devoir introuvable",
+    "count_one": "{{count}} devoir",
+    "count_other": "{{count}} devoirs",
+    "emptyTodo": "Aucun devoir à remettre pour le moment.",
+    "emptyFinished": "Aucun devoir terminé (échéance passée et copies corrigées).",
+    "emptySubmissions": "Aucun devoir envoyé ou corrigé pour le moment."
   },
   "mediaPage": {
     "title": "Médiathèque",
@@ -347,7 +399,17 @@
     "docs": "Documents",
     "images": "Images",
     "videos": "Vidéos",
-    "archives": "Archives"
+    "archives": "Archives",
+    "refresh": "Actualiser la liste",
+    "downloadAll": "Tout télécharger",
+    "download": "Télécharger",
+    "downloading": "Téléchargement...",
+    "downloaded": "Fichier disponible hors ligne",
+    "allDownloaded": "Tous les fichiers sont disponibles hors ligne",
+    "partial": "{{done}} fichiers sur {{total}} téléchargés",
+    "availableOffline": "Disponibles hors ligne",
+    "onlineOnly": "En ligne seulement",
+    "all": "Tous"
   },
   "commonExtra": {
     "saveSuccess": "Enregistré",
@@ -361,57 +423,16 @@
     "loading": "Chargement..."
   },
   "home": {
-    "badge": "Plateforme d'apprentissage moderne",
-    "title1": "Apprenez.",
-    "title2": "Progressez.",
-    "title3": "Réussissez.",
-    "subtitle": "Accédez à des cours de qualité, suivez votre progression et développez vos compétences à votre rythme, où que vous soyez.",
-    "ctaStart": "Commencer",
-    "ctaCatalog": "Voir le catalogue",
-    "stats": {
-      "courses": "Cours disponibles",
-      "students": "Étudiants actifs",
-      "access": "Accès au contenu"
-    },
-    "activeModule": "Module actif",
-    "moduleName": "Introduction à la plateforme",
-    "nextSession": "Prochaine session",
-    "sessionName": "Atelier pratique",
-    "sessionWhen": "Aujourd'hui · 14:00",
-    "whyTitle": "Pourquoi choisir notre plateforme ?",
-    "whySubtitle": "Tout ce dont vous avez besoin pour apprendre efficacement.",
+    "title": "Vos cours Moodle, même sans connexion.",
+    "subtitle": "Consultez vos cours, préparez vos devoirs et ouvrez vos fichiers hors ligne. Tout se synchronise avec Moodle au retour de la connexion.",
+    "ctaStart": "Se connecter",
     "cards": {
-      "c1Title": "Cours structurés",
-      "c1Desc": "Des contenus clairs et progressifs pour avancer avec confiance.",
-      "c2Title": "Communauté active",
-      "c2Desc": "Apprenez avec d'autres étudiants et restez motivé.",
-      "c3Title": "Accès flexible",
-      "c3Desc": "Consultez vos ressources en ligne et hors ligne selon vos besoins."
-    },
-    "featuredLabel": "Aperçu du cours",
-    "featuredBadge": "Cours en vedette",
-    "featuredTitle": "Maîtrisez les bases et progressez rapidement",
-    "featuredDesc": "Un parcours pédagogique conçu pour vous aider à comprendre l'essentiel, pratiquer et réussir vos évaluations.",
-    "features": {
-      "f1": "Contenus accessibles et organisés",
-      "f2": "Suivi de progression clair",
-      "f3": "Ressources disponibles hors ligne"
-    },
-    "featuredCta": "Découvrir le cours",
-    "testimonialsTitle": "Ils nous font confiance",
-    "testimonialsSubtitle": "Des apprenants satisfaits, partout.",
-    "testimonials": {
-      "t1q": "L'interface est claire et le mode hors ligne est vraiment pratique.",
-      "t1n": "Amina K.",
-      "t1r": "Étudiante",
-      "t2q": "Je retrouve mes cours facilement et la synchronisation fonctionne bien.",
-      "t2n": "David M.",
-      "t2r": "Apprenant",
-      "t3q": "Le mode sombre est agréable et la lecture est confortable.",
-      "t3n": "Sarah L.",
-      "t3r": "Étudiante"
-    },
-    "ctaTitle": "Prêt à commencer ?",
-    "ctaDesc": "Connectez-vous et accédez à votre espace d'apprentissage."
+      "c1Title": "Préparer vos devoirs",
+      "c1Desc": "Lisez les consignes, enregistrez un brouillon et suivez vos notes.",
+      "c2Title": "Garder vos fichiers",
+      "c2Desc": "Téléchargez les supports de cours pour les ouvrir sans connexion.",
+      "c3Title": "Synchroniser avec Moodle",
+      "c3Desc": "Vos modifications partent vers Moodle, les nouveautés arrivent chez vous."
+    }
   }
 }

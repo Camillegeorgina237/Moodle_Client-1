@@ -54,9 +54,9 @@ function Register(){
     return (
         <>
             <form method='get' action='#' className='flex flex-col gap-1 pt-4' onSubmit={handleSubmit}>
-                <h2 className="font-bold text-3xl text-my-text-primary">
+                <h1 className="font-bold text-3xl text-my-text-primary">
                     {t("register.title")}
-                </h2>
+                </h1>
                 <p className="text-my-text mt-1">
                     {t("register.text")}
                 </p>
@@ -103,7 +103,7 @@ function Register(){
                         <button 
                         type="button" 
                         className="flex-center-center"
-                        onClick={() => {setShowPassword(prev => !prev)}}
+                        aria-label={t(showPassword ? "common.hidePassword" : "common.showPassword")} onClick={() => {setShowPassword(prev => !prev)}}
                         >
                             {showPassword ? (<Eye />) : (<EyeOff />)}
                         </button>
@@ -127,7 +127,7 @@ function Register(){
                         <button 
                         type="button" 
                         className="flex-center-center"
-                        onClick={() => {setShowConfirmPassword(prev => !prev)}}
+                        aria-label={t(showConfirmPassword ? "common.hidePassword" : "common.showPassword")} onClick={() => {setShowConfirmPassword(prev => !prev)}}
                         >
                             {showConfirmPassword ? (<Eye />) : (<EyeOff />)}
                         </button>
@@ -168,20 +168,20 @@ function Register(){
                         <button 
                         type="button" 
                         className="flex-center-center"
-                        onClick={() => {setShowServerPassword(prev => !prev)}}
+                        aria-label={t(showServerPassword ? "common.hidePassword" : "common.showPassword")} onClick={() => {setShowServerPassword(prev => !prev)}}
                         >
                             {showServerPassword ? (<Eye />) : (<EyeOff />)}
                         </button>
                     </div>
                 </div>
                 {/* <div className="text-right mt-3">
-                    <a href="/forgot-password" className='text-brand'>
+                    <a href="/forgot-password" className='text-primary'>
                         {t("login.forgotPassword")}&nbsp;?
                     </a>
                 </div> */}
                 <button 
                     type="submit" 
-                    className="mt-6 flex-center-center rounded-4xl h-11 text-white bg-brand font-bold text-lg disabled:bg-my-bg-dark"
+                    className="mt-6 flex-center-center rounded-4xl h-11 text-primary-foreground bg-brand font-bold text-lg disabled:bg-my-bg-dark"
                     disabled={loadingAuth}
                 >
                     {t("register.signUp")}
@@ -190,7 +190,7 @@ function Register(){
                     <span>
                         {t("register.already")}&nbsp;?&nbsp;
                     </span>
-                    <a href="/login" className='hover:text-brand'>
+                    <a href="/login" className='hover:text-primary'>
                         {t("register.login")}
                     </a>
                 </div>

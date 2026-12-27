@@ -33,7 +33,7 @@ const percentOf = (g) => {
 
 /** Couleur selon la réussite : ≥ 50 % vert, sinon orange */
 const scoreClass = (percent) =>
-  percent === null ? "text-muted-foreground" : percent >= 50 ? "text-emerald-600 dark:text-emerald-400" : "text-orange-600 dark:text-orange-400";
+  percent === null ? "text-muted-foreground" : percent >= 50 ? "text-success" : "text-warning";
 
 /** Items de notation distincts (hors total), dans l'ordre d'arrivée de Moodle */
 const getItems = (grades) => {

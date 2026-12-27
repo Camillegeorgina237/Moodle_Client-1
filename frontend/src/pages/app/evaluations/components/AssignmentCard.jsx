@@ -29,7 +29,7 @@ export function AssignmentCard({ assignment, onClick, role }) {
           {assignment.course?.shortName || "Cours"}
         </span>
         {isTeacher && (
-          <span className="inline-flex items-center px-3 py-1 rounded-full text-[11px] font-extrabold bg-primary/10 text-primary uppercase tracking-widest ring-1 ring-inset ring-primary/20">
+          <span className="inline-flex items-center px-3 py-1 rounded-full text-xs font-extrabold bg-primary/10 text-primary uppercase tracking-widest ring-1 ring-inset ring-primary/20">
             {assignment.submittedCount || 0}/{assignment.totalCount || 0} Remis
           </span>
         )}

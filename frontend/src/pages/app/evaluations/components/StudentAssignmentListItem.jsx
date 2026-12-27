@@ -53,7 +53,7 @@ export function StudentAssignmentListItem({ assignment, onClick, showGrade = fal
       {showGradeOnList && grade != null && (
         <div className="shrink-0 text-right">
           <p className="text-lg font-black text-emerald-600 dark:text-emerald-400">{grade}</p>
-          <p className="text-[10px] text-muted-foreground font-medium">/{maxGrade}</p>
+          <p className="text-xs text-muted-foreground font-medium">/{maxGrade}</p>
         </div>
       )}
 

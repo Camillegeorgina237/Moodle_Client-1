@@ -22,9 +22,9 @@ function ForgotPassword(){
     return (
         <>
             <form method='get' action='#' className='flex flex-col gap-1 pt-4' onSubmit={handleSubmit}>
-                <h2 className="font-bold text-3xl text-my-text-primary">
+                <h1 className="font-bold text-3xl text-my-text-primary">
                     {t("forgotPassword.title")}
-                </h2>
+                </h1>
                 <p className="text-my-text mt-1">
                     {t("forgotPassword.text")}
                 </p>
@@ -55,12 +55,12 @@ function ForgotPassword(){
                 </div>
                 <button 
                     type="submit" 
-                    className="mt-6 flex-center-center rounded-4xl h-11 text-white bg-brand font-bold text-lg"
+                    className="mt-6 flex-center-center rounded-4xl h-11 text-primary-foreground bg-brand font-bold text-lg"
                 >
                     {t("forgotPassword.validate")}
                 </button>
                 <div className="mt-3 flex-center-center">
-                    <a href="/login" className='hover:text-brand'>
+                    <a href="/login" className='hover:text-primary'>
                         {t("forgotPassword.login")}
                     </a>
                 </div>

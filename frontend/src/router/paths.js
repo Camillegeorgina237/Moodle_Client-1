@@ -23,6 +23,12 @@ export const PATHS = {
     settings:  "/app/settings",
     assignment: "/app/assignment",
     course:"/app/course",
-    mediatheque: "/app/mediatheque"
+    mediatheque: "/app/mediatheque",
+    // Une adresse par cours et par devoir : actualiser et « Précédent » fonctionnent.
+    courseDetail:     (id) => `/app/course/${id}`,
+    // Cours du catalogue Moodle (« Explorer ») : pas encore dans la base locale, donc
+    // pas d'id local ; on les retrouve par leur id Moodle (serverId).
+    catalogueCourse:  (serverId) => `/app/course/catalogue/${serverId}`,
+    assignmentDetail: (id) => `/app/assignment/${id}`,
   },
 };

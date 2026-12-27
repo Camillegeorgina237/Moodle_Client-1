@@ -66,7 +66,7 @@ export default function DetailSoumission({ soumission, devoir, onRetour, onSauve
               <div className="flex items-center gap-3">
                 <User className="w-4 h-4 text-muted-foreground flex-shrink-0" />
                 <div>
-                  <p className="text-[10px] font-medium uppercase tracking-wide text-muted-foreground">
+                  <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
                     Étudiant
                   </p>
                   <p className="text-sm font-medium text-foreground">
@@ -79,7 +79,7 @@ export default function DetailSoumission({ soumission, devoir, onRetour, onSauve
               <div className="flex items-center gap-3">
                 <BookOpen className="w-4 h-4 text-muted-foreground flex-shrink-0" />
                 <div>
-                  <p className="text-[10px] font-medium uppercase tracking-wide text-muted-foreground">
+                  <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
                     Devoir
                   </p>
                   <p className="text-sm font-medium text-foreground">
@@ -92,7 +92,7 @@ export default function DetailSoumission({ soumission, devoir, onRetour, onSauve
               <div className="flex items-center gap-3">
                 <FileText className="w-4 h-4 text-muted-foreground flex-shrink-0" />
                 <div>
-                  <p className="text-[10px] font-medium uppercase tracking-wide text-muted-foreground">
+                  <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
                     Fichier
                   </p>
                   <p className="text-sm font-medium text-foreground/90 underline underline-offset-2 cursor-pointer">

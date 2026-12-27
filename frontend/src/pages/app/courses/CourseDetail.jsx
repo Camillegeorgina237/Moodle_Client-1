@@ -1,5 +1,7 @@
 import { useEffect, useState, useRef } from "react";
 import { toast } from "sonner";
+import { useNavigate } from "react-router-dom";
+import { PATHS } from "@/router/paths";
 import { Card, CardContent } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -37,7 +39,7 @@ import {
 import apiClient from "@/client/apiClient";
 import { stripHtml } from "@/services/assignments.service";
 import { formatSectionsForUI, enrollCourseOnline, createSection, getParticipantsByCourse } from "@/services/courses.service.js";
-import { downloadFile, serveFile } from "@/services/files.service.js";
+import { downloadFile, getAllLocalFiles, serveFile } from "@/services/files.service.js";
 import FolderView from "./FolderView.jsx";
 import RessourcesActicityModal from "@/components/courses/RessourcesActicityModal.jsx";
 import CourseGradebook from "@/components/courses/CourseGradebook.jsx";
@@ -45,6 +47,7 @@ import VueVideos from "./VueVideos.jsx";
 import { useUserRole } from "@/hooks/useUserRole";
 import { userRole, isStaffRole } from "@/services/user.service";
 import { ENDPOINTS } from "@/config/endpoints";
+import { loadDownloadedFiles, saveDownloadedFiles } from "@/utils/downloads";
 
 // ─── Icône colorée selon le type de ressource ─────────────────────────────────
 function ContentIcon({ type, isDownloaded }) {
@@ -83,6 +86,7 @@ function ContentItem({ item, onFolderClick, onFileDownload, onFileOpen, download
   const [isDownloading, setIsDownloading] = useState(false);
   const { role } = useUserRole();
   const isTeacher = isStaffRole(role);
+  const navigate = useNavigate();
 
   const handleFileAction = async (e) => {
     e.stopPropagation();
@@ -137,12 +141,12 @@ function ContentItem({ item, onFolderClick, onFileDownload, onFileOpen, download
           <div className="flex flex-wrap items-center gap-2 mt-1">
             <p className="text-xs font-medium text-muted-foreground">{item.detail}</p>
             {item.type === 'assign' && (
-              <Badge variant="secondary" className="text-[10px] h-4 px-1.5 font-semibold bg-warning/15 text-warning border-none">
+              <Badge variant="secondary" className="text-xs h-5 px-1.5 font-semibold bg-warning/15 text-warning border-none">
                 À rendre
               </Badge>
             )}
             {item.type === 'file' && isFileDownloadedState && (
-              <Badge variant="secondary" className="text-[10px] h-4 px-1.5 font-semibold bg-success/15 text-success border-none">
+              <Badge variant="secondary" className="text-xs h-5 px-1.5 font-semibold bg-success/15 text-success border-none">
                 Disponible hors ligne
               </Badge>
             )}
@@ -176,7 +180,7 @@ function ContentItem({ item, onFolderClick, onFileDownload, onFileOpen, download
         )}
 
         {item.type === 'assign' && (
-          <Button onClick={(e) => { e.stopPropagation(); window.location.href = "/app/assignment"; }} size="sm" className="text-xs h-8 bg-foreground text-background hover:bg-foreground/90">
+          <Button onClick={(e) => { e.stopPropagation(); navigate(item.assignmentData?.id ? PATHS.app.assignmentDetail(item.assignmentData.id) : PATHS.app.assignment); }} size="sm" className="text-xs h-8 bg-foreground text-background hover:bg-foreground/90">
             {isTeacher ? "Soumissions" : "Ma remise"}
           </Button>
         )}
@@ -291,11 +295,7 @@ export default function CourseDetail({ cours = defaultCours, onRetour }) {
   const [sections, setSections] = useState([]);
   const [grades, setGrades] = useState([]);
   const [participants, setParticipants] = useState([]);
-  const [downloadedFiles, setDownloadedFiles] = useState(() => {
-    // Charger les fichiers téléchargés depuis localStorage
-    const stored = localStorage.getItem('downloadedFiles');
-    return stored ? new Set(JSON.parse(stored)) : new Set();
-  });
+  const [downloadedFiles, setDownloadedFiles] = useState(loadDownloadedFiles);
   const [selectedFolder, setSelectedFolder] = useState(null);
   const [isEnrollModalOpen, setIsEnrollModalOpen] = useState(false);
   const [isEnrolling, setIsEnrolling] = useState(false);
@@ -434,8 +434,18 @@ export default function CourseDetail({ cours = defaultCours, onRetour }) {
 
   // ─── Sauvegarder les fichiers téléchargés dans localStorage ────────────────
   useEffect(() => {
-    localStorage.setItem('downloadedFiles', JSON.stringify([...downloadedFiles]));
+    saveDownloadedFiles(downloadedFiles);
   }, [downloadedFiles]);
+
+  // Le backend sait quels fichiers de ce profil sont vraiment sur le disque.
+  useEffect(() => {
+    getAllLocalFiles()
+      .then((files) => {
+        const onDisk = files.filter((f) => f.isDownloaded).map((f) => f.id);
+        setDownloadedFiles((prev) => new Set([...prev, ...onDisk]));
+      })
+      .catch(() => {});
+  }, []);
 
   async function loadCourseData() {
     try {
@@ -601,7 +611,7 @@ export default function CourseDetail({ cours = defaultCours, onRetour }) {
             {/* Sommaire : seulement sur grand écran, collé sous la navbar */}
             <aside className="hidden lg:block w-52 flex-shrink-0">
               <div className="sticky top-24">
-                <p className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground mb-3 px-1">
+                <p className="text-xs font-bold uppercase tracking-widest text-muted-foreground mb-3 px-1">
                   Navigation
                 </p>
                 <nav className="flex flex-col gap-0.5">

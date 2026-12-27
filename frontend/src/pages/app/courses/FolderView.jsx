@@ -10,6 +10,7 @@ import {
 } from "lucide-react";
 import { getFileIcon, formatFileSize } from "@/utils/file.utils.js";
 import { downloadFile, serveFile } from "@/services/files.service.js";
+import { loadDownloadedFiles, saveDownloadedFiles } from "@/utils/downloads";
 
 // ─── Élément de fichier ───────────────────────────────────────────────────
 function FileItem({ file, onDownload, onOpen, isDownloaded }) {
@@ -58,17 +59,14 @@ function FileItem({ file, onDownload, onOpen, isDownloaded }) {
 // ─── Vue principale des dossiers ──────────────────────────────────────────
 export default function FolderView({ folder, onRetour, downloadedFiles = new Set() }) {
   const [localDownloadedFiles, setLocalDownloadedFiles] = useState(() => {
-    // Charger les fichiers téléchargés depuis localStorage
-    const stored = localStorage.getItem('downloadedFiles');
-    const storedSet = stored ? new Set(JSON.parse(stored)) : new Set();
-    return new Set([...downloadedFiles, ...storedSet]);
+    return new Set([...downloadedFiles, ...loadDownloadedFiles()]);
   });
   
   const files = folder.files || [];
   
   // Sauvegarder dans localStorage quand les fichiers téléchargés changent
   useEffect(() => {
-    localStorage.setItem('downloadedFiles', JSON.stringify([...localDownloadedFiles]));
+    saveDownloadedFiles(localDownloadedFiles);
   }, [localDownloadedFiles]);
   
   const handleDownload = async (file) => {

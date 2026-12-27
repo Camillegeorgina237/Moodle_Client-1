@@ -492,7 +492,7 @@ export function AssignmentDetailsStudent({ assignment, onRetour, moodleUserId: m
                   onChange={(e) => setStudentRemark(e.target.value)}
                   maxLength={2000}
                 />
-                <p className="text-[11px] text-muted-foreground mt-1">
+                <p className="text-xs text-muted-foreground mt-1">
                   Cette note sera transmise à l&apos;enseignant avec votre devoir.
                 </p>
               </div>
@@ -659,18 +659,18 @@ export function AssignmentDetailsStudent({ assignment, onRetour, moodleUserId: m
             </h2>
             <div className="space-y-4 text-sm">
               <div>
-                <p className="text-[10px] font-bold text-muted-foreground uppercase mb-1">Statut</p>
+                <p className="text-xs font-bold text-muted-foreground uppercase mb-1">Statut</p>
                 <StudentStatusBadge assignment={assignmentView} showGrade={isGraded} />
                 <p className="text-xs text-muted-foreground mt-2">{getStudentStatusHint(submissionStatus)}</p>
               </div>
               <Separator />
               <div>
-                <p className="text-[10px] font-bold text-muted-foreground uppercase mb-1">Échéance</p>
+                <p className="text-xs font-bold text-muted-foreground uppercase mb-1">Échéance</p>
                 <p className="font-semibold text-foreground">{formatDueDate()}</p>
               </div>
               <Separator />
               <div>
-                <p className="text-[10px] font-bold text-muted-foreground uppercase mb-1">Cours</p>
+                <p className="text-xs font-bold text-muted-foreground uppercase mb-1">Cours</p>
                 <div className="flex items-center gap-2">
                   <BookOpen className="w-3.5 h-3.5 text-muted-foreground" />
                   <p className="font-semibold text-foreground">{assignment.course?.title}</p>
@@ -678,7 +678,7 @@ export function AssignmentDetailsStudent({ assignment, onRetour, moodleUserId: m
               </div>
               <Separator />
               <div>
-                <p className="text-[10px] font-bold text-muted-foreground uppercase mb-1">Note max</p>
+                <p className="text-xs font-bold text-muted-foreground uppercase mb-1">Note max</p>
                 <p className="font-semibold text-foreground">{maxGrade} pts</p>
               </div>
             </div>

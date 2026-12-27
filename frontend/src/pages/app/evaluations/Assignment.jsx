@@ -1,4 +1,7 @@
 import { useEffect, useState, useCallback, useMemo } from "react";
+import { useNavigate, useParams } from "react-router-dom";
+import { useTranslation } from "react-i18next";
+import { PATHS } from "@/router/paths";
 import { Search, CheckCircle, ListTodo, ClipboardCheck, RefreshCw, ArrowLeft, BookOpen } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
@@ -30,16 +33,29 @@ function SkeletonGrid() {
 }
 
 export default function Assignment() {
+  const { t } = useTranslation();
   const { role, isTeacher, user } = useUserRole();
+  const { assignmentId } = useParams();
+  const navigate = useNavigate();
 
   const [activeTab, setActiveTab] = useState("a-faire");
   const [query, setQuery] = useState("");
   const [assignments, setAssignments] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
-  const [devoirActuel, setDevoirActuel] = useState(null);
   const [correctionCible, setCorrectionCible] = useState(null);
   const [selectedCourseGroup, setSelectedCourseGroup] = useState(null);
+
+  // Le devoir ouvert vient de l'adresse : /app/assignment/:assignmentId
+  const devoirActuel = useMemo(
+    () => (assignmentId ? assignments.find((a) => String(a.id) === assignmentId) ?? null : null),
+    [assignments, assignmentId]
+  );
+  const ouvrirDevoir = (a) => navigate(PATHS.app.assignmentDetail(a.id));
+  const fermerDevoir = () => {
+    navigate(PATHS.app.assignment);
+    fetchData();
+  };
 
   const fetchData = useCallback(async () => {
     try {
@@ -107,7 +123,6 @@ export default function Assignment() {
   const handleTabChange = (tab) => {
     setActiveTab(tab);
     setSelectedCourseGroup(null);
-    setDevoirActuel(null);
     setCorrectionCible(null);
   };
 
@@ -144,22 +159,32 @@ export default function Assignment() {
               assignment={devoirActuel}
               sessionUser={user}
               onOpenGrade={setCorrectionCible}
-              onRetour={() => {
-                setDevoirActuel(null);
-                fetchData();
-              }}
+              onRetour={fermerDevoir}
             />
           ) : (
             <AssignmentDetailsStudent
               assignment={devoirActuel}
               moodleUserId={user?.moodleUserId}
-              onRetour={() => {
-                setDevoirActuel(null);
-                fetchData();
-              }}
+              onRetour={fermerDevoir}
             />
           )}
         </div>
+      </div>
+    );
+  }
+
+  // Adresse d'un devoir ouverte directement : chargement, puis introuvable le cas échéant.
+  if (assignmentId) {
+    return (
+      <div className="min-h-[calc(100vh-4rem)] flex items-center justify-center px-4">
+        {loading ? (
+          <p className="text-muted-foreground">{t("common.loading")}</p>
+        ) : (
+          <div className="text-center bg-card border border-border rounded-2xl p-8 max-w-md">
+            <p className="font-bold text-foreground">{error || t("assignmentsPage.notFound")}</p>
+            <Button className="mt-4" onClick={fermerDevoir}>{t("assignmentsPage.backToList")}</Button>
+          </div>
+        )}
       </div>
     );
   }
@@ -177,11 +202,11 @@ export default function Assignment() {
       <div className="bg-gradient-to-br from-primary to-primary/70 rounded-b-[2rem] sm:rounded-b-[3rem] px-4 sm:px-6 lg:px-8 pt-6 sm:pt-8 md:pt-10 pb-20 sm:pb-24 text-primary-foreground">
         <div className="max-w-7xl mx-auto flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4">
           <div>
-            <h1 className="text-3xl md:text-4xl font-black tracking-tight">Évaluations</h1>
-            <p className="text-sm md:text-base mt-1 opacity-90">
+            <h1 className="text-3xl md:text-4xl font-black tracking-tight">{t("assignmentsPage.title")}</h1>
+            <p className="text-sm md:text-base mt-1">
               {isTeacher
-                ? "Suivez les remises et corrigez les copies de vos étudiants."
-                : "Parcourez vos cours, consultez les consignes et remettez vos travaux."}
+                ? t("assignmentsPage.introTeacher")
+                : t("assignmentsPage.introStudent")}
             </p>
           </div>
           <Button
@@ -191,7 +216,7 @@ export default function Assignment() {
             className="rounded-full h-11 px-5 shrink-0 self-start sm:self-auto bg-white/20 hover:bg-white/30 text-primary-foreground border-0"
           >
             <RefreshCw className={`w-4 h-4 mr-2 ${loading ? "animate-spin" : ""}`} />
-            Actualiser
+            {t("common.refresh")}
           </Button>
         </div>
       </div>
@@ -208,7 +233,7 @@ export default function Assignment() {
               className={tabClass(activeTab === "a-faire")}
             >
               <ListTodo className="w-4 h-4" />
-              {isTeacher ? "À évaluer" : "À faire"}
+              {isTeacher ? t("assignmentsPage.toGrade") : t("assignmentsPage.todo")}
             </button>
             <button
               type="button"
@@ -218,7 +243,7 @@ export default function Assignment() {
               className={tabClass(activeTab === "termines")}
             >
               <ClipboardCheck className="w-4 h-4" />
-              {isTeacher ? "Terminés" : "Mes soumissions"}
+              {isTeacher ? t("assignmentsPage.finished") : t("assignmentsPage.submissions")}
             </button>
           </div>
 
@@ -230,11 +255,12 @@ export default function Assignment() {
               onChange={(e) => setQuery(e.target.value)}
               placeholder={
                 isTeacher
-                  ? "Rechercher par cours ou devoir..."
+                  ? t("assignmentsPage.searchTeacher")
                   : selectedCourseGroup
-                    ? "Rechercher dans ce cours..."
-                    : "Rechercher un cours..."
+                    ? t("assignmentsPage.searchInCourse")
+                    : t("coursesPage.searchPlaceholder")
               }
+              aria-label={t("common.search")}
               className="pl-11 bg-background border-border h-11 text-sm rounded-xl"
             />
           </div>
@@ -246,7 +272,7 @@ export default function Assignment() {
           <div className="text-center py-14 sm:py-20 px-4 bg-card border border-destructive/30 rounded-2xl">
             <p className="text-destructive font-medium mb-4">{error}</p>
             <Button onClick={fetchData} variant="outline" className="rounded-xl">
-              Réessayer
+              {t("common.retry")}
             </Button>
           </div>
         ) : !isTeacher && selectedCourseGroup ? (
@@ -257,7 +283,7 @@ export default function Assignment() {
               className="flex items-center gap-2 text-sm font-semibold text-muted-foreground hover:text-primary mb-6 transition-colors"
             >
               <ArrowLeft className="w-4 h-4" />
-              Retour aux cours
+              {t("assignmentsPage.backToCourses")}
             </button>
 
             <div className="flex items-center gap-3 mb-6">
@@ -267,9 +293,8 @@ export default function Assignment() {
               <div>
                 <h2 className="text-lg sm:text-xl font-bold text-foreground break-words">{selectedCourseGroup.course.title}</h2>
                 <p className="text-sm text-muted-foreground">
-                  {selectedCourseGroup.assignments.length} devoir
-                  {selectedCourseGroup.assignments.length > 1 ? "s" : ""} —{" "}
-                  {activeTab === "a-faire" ? "À faire" : "Mes soumissions"}
+                  {t("assignmentsPage.count", { count: selectedCourseGroup.assignments.length })} ·{" "}
+                  {activeTab === "a-faire" ? t("assignmentsPage.todo") : t("assignmentsPage.submissions")}
                 </p>
               </div>
             </div>
@@ -286,7 +311,7 @@ export default function Assignment() {
                     key={assignment.id}
                     assignment={assignment}
                     showGrade={activeTab === "termines"}
-                    onClick={() => setDevoirActuel(assignment)}
+                    onClick={() => ouvrirDevoir(assignment)}
                   />
                 ))}
             </div>
@@ -300,7 +325,7 @@ export default function Assignment() {
                     key={assignment.id}
                     assignment={assignment}
                     role={role}
-                    onClick={() => setDevoirActuel(assignment)}
+                    onClick={() => ouvrirDevoir(assignment)}
                   />
                 ))}
               </div>
@@ -314,13 +339,13 @@ export default function Assignment() {
         ) : (
           <div className="flex flex-col items-center justify-center py-14 sm:py-20 px-4 bg-card border border-dashed border-border rounded-2xl">
             <CheckCircle className="w-10 h-10 text-success mb-4" />
-            <p className="text-foreground font-bold">Aucun résultat</p>
+            <p className="text-foreground font-bold">{t("common.noResults")}</p>
             <p className="text-muted-foreground text-sm mt-1 text-center max-w-md">
               {activeTab === "a-faire"
-                ? "Aucun devoir non envoyé ou en brouillon pour le moment."
+                ? t("assignmentsPage.emptyTodo")
                 : isTeacher
-                  ? "Aucun devoir terminé (échéance passée et copies corrigées)."
-                  : "Aucun devoir envoyé ou corrigé pour le moment."}
+                  ? t("assignmentsPage.emptyFinished")
+                  : t("assignmentsPage.emptySubmissions")}
             </p>
           </div>
         )}

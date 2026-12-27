@@ -311,7 +311,7 @@ export function AssignmentDetailsTeacher({
 
             <div className="overflow-x-auto">
               <table className="w-full text-left text-sm">
-                <thead className="text-[10px] uppercase font-bold text-muted-foreground bg-muted/40 border-b border-border">
+                <thead className="text-xs uppercase font-bold text-muted-foreground bg-muted/40 border-b border-border">
                   <tr>
                     <th className="px-4 py-3 rounded-tl-xl">Étudiant</th>
                     <th className="px-4 py-3">Statut</th>
@@ -394,14 +394,14 @@ export function AssignmentDetailsTeacher({
             </h2>
             <div className="space-y-5">
               <div>
-                <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest mb-1">
+                <p className="text-xs font-bold text-muted-foreground uppercase tracking-widest mb-1">
                   Étudiants inscrits
                 </p>
                 <p className="text-2xl font-black text-foreground">{enrolledCount}</p>
               </div>
               <Separator />
               <div>
-                <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest mb-1">
+                <p className="text-xs font-bold text-muted-foreground uppercase tracking-widest mb-1">
                   Remises définitives
                 </p>
                 <p className="text-2xl font-black text-foreground">{submittedCount}</p>
@@ -418,7 +418,7 @@ export function AssignmentDetailsTeacher({
               </div>
               <Separator />
               <div>
-                <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest mb-1">
+                <p className="text-xs font-bold text-muted-foreground uppercase tracking-widest mb-1">
                   À évaluer
                 </p>
                 <p className="text-xl font-bold text-primary">
@@ -427,7 +427,7 @@ export function AssignmentDetailsTeacher({
               </div>
               <Separator />
               <div>
-                <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest mb-1">
+                <p className="text-xs font-bold text-muted-foreground uppercase tracking-widest mb-1">
                   Évalués
                 </p>
                 <p className="text-xl font-bold text-emerald-600 dark:text-emerald-400">
@@ -438,7 +438,7 @@ export function AssignmentDetailsTeacher({
                 <>
                   <Separator />
                   <div>
-                    <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest mb-1">
+                    <p className="text-xs font-bold text-muted-foreground uppercase tracking-widest mb-1">
                       Brouillons
                     </p>
                     <p className="text-xl font-bold text-amber-600 dark:text-amber-400">{draftCount}</p>
@@ -449,7 +449,7 @@ export function AssignmentDetailsTeacher({
                 <>
                   <Separator />
                   <div>
-                    <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest mb-1">
+                    <p className="text-xs font-bold text-muted-foreground uppercase tracking-widest mb-1">
                       Non rendus
                     </p>
                     <p className="text-xl font-bold text-muted-foreground">{notSubmittedCount}</p>
@@ -458,14 +458,14 @@ export function AssignmentDetailsTeacher({
               )}
               <Separator />
               <div>
-                <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest mb-1">
+                <p className="text-xs font-bold text-muted-foreground uppercase tracking-widest mb-1">
                   Note maximale
                 </p>
                 <p className="text-sm font-bold text-foreground">{maxGrade} pts</p>
               </div>
               <Separator />
               <div>
-                <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest mb-1">
+                <p className="text-xs font-bold text-muted-foreground uppercase tracking-widest mb-1">
                   Échéance
                 </p>
                 <p className="text-sm font-bold text-foreground">{formatDueDate(assignment.dueDate)}</p>

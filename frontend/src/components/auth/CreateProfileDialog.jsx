@@ -128,7 +128,7 @@ export default function CreateProfileDialog({ open, onOpenChange, onSuccess }) {
 
               <div className="grid gap-3 sm:grid-cols-2">
                 <div className="space-y-2">
-                  <Label htmlFor="username">Username Moodle</Label>
+                  <Label htmlFor="username">{t("register.fields.username")}</Label>
                   <Input
                     id="username"
                     value={form.username}
@@ -168,7 +168,7 @@ export default function CreateProfileDialog({ open, onOpenChange, onSuccess }) {
                     variant="ghost"
                     size="sm"
                     className="absolute right-1 top-1/2 h-8 w-8 -translate-y-1/2 p-0"
-                    onClick={() => setShowServerPassword((prev) => !prev)}
+                    aria-label={t(showServerPassword ? "common.hidePassword" : "common.showPassword")} onClick={() => setShowServerPassword((prev) => !prev)}
                     disabled={isLoading}
                   >
                     {showServerPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
@@ -201,7 +201,7 @@ export default function CreateProfileDialog({ open, onOpenChange, onSuccess }) {
                       variant="ghost"
                       size="sm"
                       className="absolute right-1 top-1/2 h-8 w-8 -translate-y-1/2 p-0"
-                      onClick={() => setShowLocalPassword((prev) => !prev)}
+                      aria-label={t(showLocalPassword ? "common.hidePassword" : "common.showPassword")} onClick={() => setShowLocalPassword((prev) => !prev)}
                       disabled={isLoading}
                     >
                       {showLocalPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}

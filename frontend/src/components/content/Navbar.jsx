@@ -23,6 +23,8 @@ import { toast } from "sonner";
 import { useUserRole } from "@/hooks";
 import LanguagePicker from "@/components/simple/LanguagePicker";
 import ThemePicker from "@/components/simple/ThemePicker";
+import SyncStatusBadge from "@/components/simple/SyncStatusBadge";
+import { SYNC_DONE_EVENT } from "@/config/events";
 
 // Liens principaux, partagés entre la barre (desktop) et le menu mobile.
 // `end` : le tableau de bord (/app) n'est actif que sur sa propre page.
@@ -148,6 +150,7 @@ export function Navbar() {
         onComplete: (result) => {
           // Le rôle a pu être recalculé par la synchro (ex : promu enseignant)
           refreshUser?.().catch(() => {});
+          window.dispatchEvent(new Event(SYNC_DONE_EVENT));
           setSyncPhase("COMPLETE");
           setSyncProgress(100);
           const pushErrors = result?.errors ?? [];
@@ -210,12 +213,12 @@ export function Navbar() {
   return (
     <div className="flex flex-col relative z-50">
       <nav className="w-full h-16 bg-card/95 backdrop-blur border-b border-border px-4 sm:px-6 flex items-center justify-between gap-3 shadow-sm">
-        <div className="flex items-center gap-2 md:gap-8 min-w-0">
+        <div className="flex items-center gap-2 lg:gap-8 min-w-0">
           {/* Bouton du menu mobile */}
           <Button
             variant="ghost"
             size="icon"
-            className="md:hidden -ml-2"
+            className="lg:hidden -ml-2"
             onClick={() => setMobileOpen((open) => !open)}
             aria-expanded={mobileOpen}
             aria-controls="mobile-nav"
@@ -234,7 +237,7 @@ export function Navbar() {
           </button>
 
           {/* Liens desktop */}
-          <div className="hidden md:flex items-center gap-1.5">
+          <div className="hidden lg:flex items-center gap-1.5">
             {NAV_ITEMS.map(({ to, labelKey, end }) => (
               <NavLink key={to} to={to} end={end} className={desktopLinkClass}>
                 {t(labelKey)}
@@ -244,6 +247,8 @@ export function Navbar() {
         </div>
 
         <div className="flex items-center gap-2 sm:gap-3 shrink-0">
+          {/* En ligne / hors ligne : texte dès la tablette, détail complet dans le menu mobile */}
+          <SyncStatusBadge className="hidden sm:inline-flex" />
           <Button
             variant={isSyncing ? "secondary" : "default"}
             className={`flex items-center gap-2 text-sm font-medium transition-all shadow-sm min-w-fit whitespace-nowrap ${
@@ -256,6 +261,7 @@ export function Navbar() {
             onClick={handleSync}
             disabled={isSyncing}
             title={isSyncing ? t("nav.syncing") : t("nav.sync")}
+            aria-label={isSyncing ? t("nav.syncing") : t("nav.sync")}
           >
             <RefreshCw className={`h-4 w-4 flex-shrink-0 ${isSyncing ? "animate-spin" : ""}`} />
             <span className="hidden sm:inline-block">
@@ -263,17 +269,17 @@ export function Navbar() {
             </span>
           </Button>
 
-          <div className="h-6 w-px bg-border hidden md:block"></div>
+          <div className="h-6 w-px bg-border hidden lg:block"></div>
 
-          <div className="hidden md:flex items-center gap-1">
+          <div className="hidden lg:flex items-center gap-1">
             <ThemePicker />
             <LanguagePicker />
           </div>
 
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <Button variant="ghost" className="flex items-center gap-2 md:gap-2.5 text-sm text-foreground hover:bg-muted p-1 md:pl-3 md:pr-2 md:py-1.5 h-auto rounded-full ring-1 ring-border transition-all hover:ring-primary/30">
-                <span className="font-medium hidden md:block">{user.name || t("common.user")}</span>
+              <Button variant="ghost" aria-label={t("nav.userMenu")} className="flex items-center gap-2 md:gap-2.5 text-sm text-foreground hover:bg-muted p-1 md:pl-3 md:pr-2 md:py-1.5 h-auto rounded-full ring-1 ring-border transition-all hover:ring-primary/30">
+                <span className="font-medium hidden xl:block">{user.name || t("common.user")}</span>
                 <div className={`flex h-8 w-8 items-center justify-center overflow-hidden rounded-full bg-linear-to-br shadow-inner ${avatarColorFrom(user.name)}`}>
                   <span className="text-xs font-bold text-white">{initialsFrom(user.name)}</span>
                 </div>
@@ -308,10 +314,15 @@ export function Navbar() {
       </nav>
 
       {/* Menu mobile : liens principaux + thème et langue */}
+      {!isMoodleOnline && !mobileOpen && (
+        <div className="sm:hidden bg-warning/10 border-b border-warning/30 px-4 py-1.5 text-xs font-semibold text-warning">
+          {t("nav.offlineMode")}
+        </div>
+      )}
       {mobileOpen && (
         <div
           id="mobile-nav"
-          className="md:hidden border-b border-border bg-card shadow-lg animate-in slide-in-from-top-2 fade-in duration-200"
+          className="lg:hidden border-b border-border bg-card shadow-lg animate-in slide-in-from-top-2 fade-in duration-200"
         >
           <div className="flex flex-col gap-1 p-3">
             {NAV_ITEMS.map(({ to, labelKey, Icon, end }) => (
@@ -320,6 +331,9 @@ export function Navbar() {
                 {t(labelKey)}
               </NavLink>
             ))}
+          </div>
+          <div className="border-t border-border px-4 py-3">
+            <SyncStatusBadge full className="inline-flex" />
           </div>
           <div className="flex items-center gap-2 border-t border-border px-4 py-3">
             <ThemePicker />

@@ -7,9 +7,6 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import {
-  Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
-} from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
 import { Badge } from "@/components/ui/badge";
 import { X } from "lucide-react";
@@ -19,13 +16,37 @@ import { createLocalCourse } from "@/services/courses.service";
 const CATEGORIES = ["Catégorie 1", "Catégorie 2", "Catégorie 3", "Mathématiques", "Informatique"];
 const VISIBILITE = ["Afficher", "Masquer"];
 
+// Abréviations attendues par le service de création de cours.
+const MOIS = ["jan", "fév", "mar", "avr", "mai", "juin", "juil", "août", "sep", "oct", "nov", "déc"];
+const pad = (n) => String(n).padStart(2, "0");
+
+/** { jour, mois, annee, hh, mm } → "2026-12-26T08:00" */
+function toInputValue(d) {
+  return `${d.annee}-${pad(MOIS.indexOf(d.mois) + 1)}-${pad(d.jour)}T${pad(d.hh)}:${pad(d.mm)}`;
+}
+
+/** "2026-12-26T08:00" → { jour, mois, annee, hh, mm } */
+function fromInputValue(value) {
+  const [date, time] = value.split("T");
+  const [annee, mois, jour] = date.split("-");
+  const [hh, mm] = time.split(":");
+  return { jour, mois: MOIS[Number(mois) - 1], annee, hh, mm };
+}
+
+/** Aujourd'hui à minuit, décalé d'un nombre de mois. */
+function dateDans(nbMois) {
+  const now = new Date();
+  const d = new Date(now.getFullYear(), now.getMonth() + nbMois, now.getDate());
+  return { jour: pad(d.getDate()), mois: MOIS[d.getMonth()], annee: String(d.getFullYear()), hh: "00", mm: "00" };
+}
+
 const INITIAL_FORM = {
   nomComplet: "",
   nomAbrege: "",
   categories: ["Catégorie 1"],
   visibilite: "Afficher",
-  dateDebut: { jour: "28", mois: "mai", annee: "2026", hh: "00", mm: "00" },
-  dateFin: { actif: true, jour: "28", mois: "mai", annee: "2027", hh: "00", mm: "00" },
+  dateDebut: dateDans(0),
+  dateFin: { actif: true, ...dateDans(6) },
   numeroId: "",
   resume: "",
   image: null,
@@ -40,8 +61,6 @@ export default function CreateCourseModal({ open, onOpenChange, onCourseCreated 
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const set = (key, val) => setForm((f) => ({ ...f, [key]: val }));
-
-  const MOIS = ["jan","fév","mar","avr","mai","juin","juil","août","sep","oct","nov","déc"];
 
   const handleSubmit = async () => {
     if (!form.nomComplet.trim()) {
@@ -89,11 +108,12 @@ export default function CreateCourseModal({ open, onOpenChange, onCourseCreated 
             <div className="space-y-4">
 
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 items-start">
-                <Label className="sm:pt-2 text-sm font-medium">
-                  Nom complet du cours <span className="text-red-500">*</span>
+                <Label htmlFor="cours-nom" className="sm:pt-2 text-sm font-medium">
+                  Nom complet du cours <span className="text-destructive">*</span>
                 </Label>
                 <div className="sm:col-span-2">
                   <Input
+                    id="cours-nom"
                     value={form.nomComplet}
                     onChange={(e) => set("nomComplet", e.target.value)}
                     placeholder="Ex. : Introduction à l'algèbre"
@@ -103,9 +123,10 @@ export default function CreateCourseModal({ open, onOpenChange, onCourseCreated 
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 items-start">
-                <Label className="sm:pt-2 text-sm font-medium">Nom abrégé du cours</Label>
+                <Label htmlFor="cours-abrege" className="sm:pt-2 text-sm font-medium">Nom abrégé du cours</Label>
                 <div className="sm:col-span-2">
                   <Input
+                    id="cours-abrege"
                     value={form.nomAbrege}
                     onChange={(e) => set("nomAbrege", e.target.value)}
                     placeholder="Ex. : ALGO101"
@@ -114,11 +135,12 @@ export default function CreateCourseModal({ open, onOpenChange, onCourseCreated 
                 </div>
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 items-start">
-                <Label className="sm:pt-2 text-sm font-medium">Nombre de sections</Label>
+                <Label htmlFor="cours-sections" className="sm:pt-2 text-sm font-medium">Nombre de sections</Label>
                 <div className="sm:col-span-2">
                   <Input
                     type="number"
                     min="1"
+                    id="cours-sections"
                     value={form.nombreDeSection}
                     onChange={(e) => set("nombreDeSection", e.target.value)}
                     placeholder="Ex. : 5"
@@ -127,55 +149,38 @@ export default function CreateCourseModal({ open, onOpenChange, onCourseCreated 
                 </div>
               </div>
 
-              
-
-              
-              
-
-              {/* Date début */}
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 items-center">
-                <Label className="text-sm font-medium">Date de début du cours</Label>
-                <div className="sm:col-span-2 flex flex-wrap gap-1 items-center">
-                  {["jour","mois","annee","hh","mm"].map((k) => (
-                    k === "mois" ? (
-                      <Select key={k} value={form.dateDebut.mois}
-                        onValueChange={(v) => set("dateDebut", { ...form.dateDebut, mois: v })}>
-                        <SelectTrigger className="w-20 h-8 text-xs"><SelectValue /></SelectTrigger>
-                        <SelectContent>{MOIS.map((m) => <SelectItem key={m} value={m}>{m}</SelectItem>)}</SelectContent>
-                      </Select>
-                    ) : (
-                      <Input key={k} value={form.dateDebut[k]}
-                        onChange={(e) => set("dateDebut", { ...form.dateDebut, [k]: e.target.value })}
-                        className="w-14 h-8 text-xs text-center px-1" />
-                    )
-                  ))}
+                <Label htmlFor="cours-debut" className="text-sm font-medium">Date de début du cours</Label>
+                <div className="sm:col-span-2">
+                  <Input
+                    id="cours-debut"
+                    type="datetime-local"
+                    value={toInputValue(form.dateDebut)}
+                    onChange={(e) => e.target.value && set("dateDebut", fromInputValue(e.target.value))}
+                    className="w-full sm:w-60"
+                  />
                 </div>
               </div>
 
-              {/* Date fin */}
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 items-center">
-                <Label className="text-sm font-medium">Date de fin du cours</Label>
-                <div className="sm:col-span-2 flex flex-wrap gap-2 items-center">
+                <Label htmlFor="cours-fin" className="text-sm font-medium">Date de fin du cours</Label>
+                <div className="sm:col-span-2 flex flex-wrap gap-3 items-center">
+                  <Input
+                    id="cours-fin"
+                    type="datetime-local"
+                    value={toInputValue(form.dateFin)}
+                    disabled={!form.dateFin.actif}
+                    onChange={(e) => e.target.value && set("dateFin", { ...form.dateFin, ...fromInputValue(e.target.value) })}
+                    className="w-full sm:w-60"
+                  />
                   <div className="flex items-center gap-2">
                     <Switch
+                      id="cours-fin-active"
                       checked={form.dateFin.actif}
                       onCheckedChange={(v) => set("dateFin", { ...form.dateFin, actif: v })}
                     />
-                    <span className="text-xs text-muted-foreground">Activer</span>
+                    <Label htmlFor="cours-fin-active" className="text-sm text-muted-foreground">Date de fin</Label>
                   </div>
-                  {form.dateFin.actif && ["jour","mois","annee","hh","mm"].map((k) => (
-                    k === "mois" ? (
-                      <Select key={k} value={form.dateFin.mois}
-                        onValueChange={(v) => set("dateFin", { ...form.dateFin, mois: v })}>
-                        <SelectTrigger className="w-20 h-8 text-xs"><SelectValue /></SelectTrigger>
-                        <SelectContent>{MOIS.map((m) => <SelectItem key={m} value={m}>{m}</SelectItem>)}</SelectContent>
-                      </Select>
-                    ) : (
-                      <Input key={k} value={form.dateFin[k]}
-                        onChange={(e) => set("dateFin", { ...form.dateFin, [k]: e.target.value })}
-                        className="w-14 h-8 text-xs text-center px-1" />
-                    )
-                  ))}
                 </div>
               </div>
             </div>
@@ -188,9 +193,10 @@ export default function CreateCourseModal({ open, onOpenChange, onCourseCreated 
             </h3>
             <div className="space-y-4">
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 items-start">
-                <Label className="sm:pt-2 text-sm font-medium">Résumé du cours</Label>
+                <Label htmlFor="cours-resume" className="sm:pt-2 text-sm font-medium">Résumé du cours</Label>
                 <div className="sm:col-span-2">
                   <Textarea
+                    id="cours-resume"
                     value={form.resume}
                     onChange={(e) => set("resume", e.target.value)}
                     placeholder="Décrivez brièvement ce cours..."
