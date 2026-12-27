@@ -25,6 +25,7 @@ import LanguagePicker from "@/components/simple/LanguagePicker";
 import ThemePicker from "@/components/simple/ThemePicker";
 import SyncStatusBadge from "@/components/simple/SyncStatusBadge";
 import { SYNC_DONE_EVENT } from "@/config/events";
+import { avatarColorFrom, initialsFrom } from "@/utils/avatar";
 
 // Liens principaux, partagés entre la barre (desktop) et le menu mobile.
 // `end` : le tableau de bord (/app) n'est actif que sur sa propre page.
@@ -35,33 +36,7 @@ const NAV_ITEMS = [
   { to: PATHS.app.mediatheque, labelKey: "nav.mediatheque", Icon: FolderOpen },
 ];
 
-function initialsFrom(name) {
-  if (!name) return "?";
-  return name
-    .split(" ")
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((part) => part[0])
-    .join("")
-    .toUpperCase();
-}
 
-function avatarColorFrom(name) {
-  if (!name) return "from-primary/60 to-primary";
-  const colors = [
-    "from-sky-400 to-sky-600",
-    "from-emerald-400 to-emerald-600",
-    "from-violet-400 to-violet-600",
-    "from-orange-400 to-orange-600",
-    "from-rose-400 to-rose-600",
-    "from-cyan-400 to-cyan-600"
-  ];
-  let hash = 0;
-  for (let i = 0; i < name.length; i++) {
-    hash = name.charCodeAt(i) + ((hash << 5) - hash);
-  }
-  return colors[Math.abs(hash) % colors.length];
-}
 
 export function Navbar() {
   const { t } = useTranslation();

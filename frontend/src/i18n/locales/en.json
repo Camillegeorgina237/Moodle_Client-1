@@ -434,5 +434,24 @@
       "c3Title": "Sync with Moodle",
       "c3Desc": "Your changes go to Moodle, new content comes to you."
     }
+  },
+  "createProfile": {
+    "title": "Add a profile",
+    "description": "Sign in once with your Moodle account, then choose the password that will protect this profile on this computer.",
+    "moodleAccount": "Moodle account",
+    "usernamePlaceholder": "firstname.lastname",
+    "email": "Email address",
+    "emailPlaceholder": "firstname.lastname@example.com",
+    "moodlePassword": "Moodle password",
+    "localSecurity": "Password for this computer",
+    "localPassword": "Local password",
+    "minChars": "At least 8 characters",
+    "confirm": "Confirm",
+    "confirmPlaceholder": "Type the password again",
+    "mismatch": "The two passwords don't match.",
+    "creating": "Creating profile…",
+    "submit": "Create profile",
+    "success": "Profile created",
+    "successHint": "Pick it from the list to sign in."
   }
 }

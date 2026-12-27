@@ -434,5 +434,24 @@
       "c3Title": "Synchroniser avec Moodle",
       "c3Desc": "Vos modifications partent vers Moodle, les nouveautés arrivent chez vous."
     }
+  },
+  "createProfile": {
+    "title": "Ajouter un profil",
+    "description": "Connectez-vous une première fois avec votre compte Moodle, puis choisissez le mot de passe qui protégera ce profil sur cet ordinateur.",
+    "moodleAccount": "Compte Moodle",
+    "usernamePlaceholder": "prenom.nom",
+    "email": "Adresse e-mail",
+    "emailPlaceholder": "prenom.nom@exemple.cm",
+    "moodlePassword": "Mot de passe Moodle",
+    "localSecurity": "Mot de passe de cet ordinateur",
+    "localPassword": "Mot de passe local",
+    "minChars": "8 caractères minimum",
+    "confirm": "Confirmer",
+    "confirmPlaceholder": "Retapez le mot de passe",
+    "mismatch": "Les deux mots de passe ne sont pas identiques.",
+    "creating": "Création du profil…",
+    "submit": "Créer le profil",
+    "success": "Profil créé",
+    "successHint": "Choisissez-le dans la liste pour vous connecter."
   }
 }

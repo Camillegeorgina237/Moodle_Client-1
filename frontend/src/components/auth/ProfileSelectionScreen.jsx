@@ -11,6 +11,7 @@ import CreateProfileDialog from "@/components/auth/CreateProfileDialog";
 import MainLogo from "@/components/custom/MainLogo";
 import ThemePicker from "@/components/simple/ThemePicker";
 import LanguagePicker from "@/components/simple/LanguagePicker";
+import { avatarColorFrom, initialsFrom } from "@/utils/avatar";
 
 function formatLastLogin(value, t, locale) {
   if (!value) return t("profileSelection.neverConnected");
@@ -42,33 +43,7 @@ function roleMeta(role, t) {
   return { label: t("profileSelection.roles.student"), Icon: User };
 }
 
-function initialsFrom(name) {
-  if (!name) return "?";
-  return name
-    .split(" ")
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((part) => part[0])
-    .join("")
-    .toUpperCase();
-}
 
-function avatarColorFrom(name) {
-  if (!name) return "from-primary/60 to-primary";
-  const colors = [
-    "from-[#4FA3D1] to-[#1E78B5]",
-    "from-emerald-400 to-emerald-600",
-    "from-violet-400 to-violet-600",
-    "from-amber-400 to-amber-600",
-    "from-rose-400 to-rose-600",
-    "from-cyan-400 to-cyan-600"
-  ];
-  let hash = 0;
-  for (let i = 0; i < name.length; i++) {
-    hash = name.charCodeAt(i) + ((hash << 5) - hash);
-  }
-  return colors[Math.abs(hash) % colors.length];
-}
 
 function ProfileCard({ profile, onSelect, t, locale, index = 0 }) {
   const meta = roleMeta(profile.role, t);
