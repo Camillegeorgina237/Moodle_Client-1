@@ -277,7 +277,7 @@ function EspaceCours({ onOuvrirCours }) {
             <Separator className="mb-4" />
             <div className={GRID_CLASS}>
               {explorer.map((c, index) => (
-                <CourseCard key={`explorer-${c.id || index}`} cours={c} onClick={() => onOuvrirCours(c)} isExplorer={true} />
+                <CourseCard key={`explorer-${c.serverId ?? index}`} cours={c} onClick={() => onOuvrirCours(c)} isExplorer={true} />
               ))}
             </div>
           </div>
@@ -294,10 +294,60 @@ function EspaceCours({ onOuvrirCours }) {
   );
 }
 
+// ─── Cours du catalogue ouvert par son adresse ────────────────────────────────
+// /app/course/catalogue/:serverId. Le cours cliqué arrive par l'état de navigation ;
+// après un F5 (ou une adresse ouverte directement), on le retrouve dans le catalogue.
+function CatalogueCourse({ serverId, initial, onRetour }) {
+  const { t } = useTranslation();
+  const fromState = String(initial?.serverId) === serverId ? initial : null;
+  const [cours, setCours] = useState(fromState);
+  const [notFound, setNotFound] = useState(false);
+
+  useEffect(() => {
+    if (fromState) return;
+    let cancelled = false;
+    getCatalogueOnline()
+      .then(({ courses }) => {
+        if (cancelled) return;
+        const found = courses.find((c) => String(c.serverId) === serverId);
+        if (found) setCours(found);
+        else setNotFound(true);
+      })
+      .catch(() => {
+        if (!cancelled) setNotFound(true); // hors ligne : catalogue indisponible
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [serverId, fromState]);
+
+  if (cours) {
+    return <CourseDetail key={`catalogue-${serverId}`} cours={cours} onRetour={onRetour} />;
+  }
+
+  return (
+    <div className="min-h-[calc(100vh-4rem)] bg-background flex items-center justify-center px-4">
+      {notFound ? (
+        <div className="text-center bg-card border border-border p-6 sm:p-8 rounded-xl shadow-md max-w-md">
+          <p className="font-semibold text-foreground mb-2">{t("coursesPage.catalogueNotFound")}</p>
+          <p className="text-sm text-muted-foreground mb-4">{t("coursesPage.catalogueNotFoundHint")}</p>
+          <Button onClick={onRetour}>{t("coursesPage.backToCourses")}</Button>
+        </div>
+      ) : (
+        <div className="text-center">
+          <div className="animate-spin w-12 h-12 border-4 border-primary border-t-transparent rounded-full mx-auto mb-4"></div>
+          <p className="text-muted-foreground">{t("coursesPage.loading")}</p>
+        </div>
+      )}
+    </div>
+  );
+}
+
 // ─── App principale ───────────────────────────────────────────────────────────
-// /app/course → liste, /app/course/:courseId → détail.
+// /app/course → liste, /app/course/:courseId → détail d'un cours local,
+// /app/course/catalogue/:serverId → détail d'un cours du catalogue Moodle.
 export default function Course() {
-  const { courseId } = useParams();
+  const { courseId, serverId } = useParams();
   const location = useLocation();
   const navigate = useNavigate();
 
@@ -308,6 +358,16 @@ export default function Course() {
     const fromList = location.state?.cours;
     return String(fromList?.id) === courseId ? fromList : { id: Number(courseId) };
   }, [courseId, location.state]);
+
+  if (serverId) {
+    return (
+      <CatalogueCourse
+        serverId={serverId}
+        initial={location.state?.cours}
+        onRetour={() => navigate(PATHS.app.course)}
+      />
+    );
+  }
 
   if (coursActuel) {
     return (
@@ -320,7 +380,13 @@ export default function Course() {
   }
   return (
     <EspaceCours
-      onOuvrirCours={(c) => navigate(PATHS.app.courseDetail(c.id), { state: { cours: c } })}
+      onOuvrirCours={(c) =>
+        navigate(
+          // Les cours du catalogue n'ont pas d'id local : leur adresse utilise le serverId
+          c.id != null ? PATHS.app.courseDetail(c.id) : PATHS.app.catalogueCourse(c.serverId),
+          { state: { cours: c } }
+        )
+      }
     />
   );
 }

@@ -86,8 +86,6 @@
     "closeMenu": "Fermer le menu",
     "lastSync": "Synchro {{when}}",
     "neverSynced": "Jamais synchronisé",
-    "pending_one": "{{count}} envoi en attente",
-    "pending_other": "{{count}} envois en attente",
     "userMenu": "Menu du compte"
   },
   "dashboard": {
@@ -363,7 +361,10 @@
     "noMatch": "Aucun cours ne correspond à votre recherche.",
     "emptyHint": "Vos cours apparaîtront ici dès qu'ils seront disponibles. Essayez de synchroniser.",
     "created": "Vos cours créés",
-    "explore": "Explorer d'autres cours"
+    "explore": "Explorer d'autres cours",
+    "catalogueNotFound": "Cours introuvable dans le catalogue",
+    "catalogueNotFoundHint": "Le catalogue Moodle n'est disponible qu'en ligne. Vérifiez la connexion, puis réessayez depuis la liste des cours.",
+    "backToCourses": "Retour aux cours"
   },
   "assignmentsPage": {
     "title": "Devoirs",

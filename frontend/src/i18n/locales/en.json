@@ -86,8 +86,6 @@
     "closeMenu": "Close menu",
     "lastSync": "Synced {{when}}",
     "neverSynced": "Never synced",
-    "pending_one": "{{count}} change waiting",
-    "pending_other": "{{count}} changes waiting",
     "userMenu": "Account menu"
   },
   "dashboard": {
@@ -363,7 +361,10 @@
     "noMatch": "No course matches your search.",
     "emptyHint": "Your courses will appear here once available. Try syncing.",
     "created": "Courses you created",
-    "explore": "Explore other courses"
+    "explore": "Explore other courses",
+    "catalogueNotFound": "Course not found in the catalogue",
+    "catalogueNotFoundHint": "The Moodle catalogue is only available online. Check the connection, then try again from the course list.",
+    "backToCourses": "Back to courses"
   },
   "assignmentsPage": {
     "title": "Assignments",

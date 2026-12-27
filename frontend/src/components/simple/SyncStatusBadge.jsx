@@ -3,7 +3,7 @@ import { useTranslation } from "react-i18next";
 import { Cloud, CloudOff } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
 import { getSyncLogs } from "@/services/sync.service";
-import { SYNC_DONE_EVENT, SYNC_STATUS_EVENT } from "@/config/events";
+import { SYNC_DONE_EVENT } from "@/config/events";
 
 /** « il y a 5 min », « hier », dans la langue de l'interface. */
 function relativeTime(date, now, locale) {
@@ -23,7 +23,6 @@ export default function SyncStatusBadge({ className = "", full = false }) {
   const { t, i18n } = useTranslation();
   const { isMoodleOnline } = useAuth();
   const [lastSync, setLastSync] = useState(null);
-  const [pending, setPending] = useState(0);
   const [now, setNow] = useState(() => Date.now());
 
   useEffect(() => {
@@ -37,22 +36,17 @@ export default function SyncStatusBadge({ className = "", full = false }) {
     };
     refresh();
     const timer = setInterval(() => setNow(Date.now()), 60000);
-    const onStatus = (e) => setPending(e.detail?.pending ?? 0);
     window.addEventListener(SYNC_DONE_EVENT, refresh);
-    window.addEventListener(SYNC_STATUS_EVENT, onStatus);
     return () => {
       cancelled = true;
       clearInterval(timer);
       window.removeEventListener(SYNC_DONE_EVENT, refresh);
-      window.removeEventListener(SYNC_STATUS_EVENT, onStatus);
     };
   }, []);
 
   const locale = i18n.language?.startsWith("fr") ? "fr-FR" : "en-US";
   const state = isMoodleOnline ? t("common.online") : t("common.offline");
-  const syncText = pending > 0
-    ? t("nav.pending", { count: pending })
-    : lastSync
+  const syncText = lastSync
     ? t("nav.lastSync", { when: relativeTime(lastSync, now, locale) })
     : t("nav.neverSynced");
   const Icon = isMoodleOnline ? Cloud : CloudOff;
