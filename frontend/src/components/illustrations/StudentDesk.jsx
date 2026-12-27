@@ -76,6 +76,7 @@ export default function StudentDesk({ className = "" }) {
       <rect x="348" y="268" width="26" height="5" rx="2.5" fill="#6B46A8" />
       <rect x="234" y="290" width="104" height="5" rx="2.5" fill="#D9DDE3" />
       <rect x="234" y="301" width="70" height="5" rx="2.5" fill="#E7EAEE" />
+      <rect className="anim-caret" x="308" y="298" width="2.5" height="11" rx="1" fill="#F57C1F" />
       <path d="M194 328 L430 328 L442 340 L182 340 Z" fill="#CFC9C2" />
       <rect x="290" y="328" width="44" height="4" rx="2" fill="#B5AEA6" />
 
@@ -89,14 +90,16 @@ export default function StudentDesk({ className = "" }) {
       <rect x="440" y="288" width="42" height="12" rx="3" fill="#E9604F" />
       <rect x="452" y="266" width="20" height="22" rx="4" fill="#FFFFFF" />
       <path d="M472 271 a6 6 0 0 1 0 12" stroke="#FFFFFF" strokeWidth="3.5" fill="none" />
-      <path d="M458 258 q-4 -6 0 -12 q4 -6 0 -12" stroke="#FFFFFF" strokeOpacity="0.7" strokeWidth="2.5" fill="none" strokeLinecap="round" />
-      <path d="M466 256 q-4 -6 0 -12" stroke="#FFFFFF" strokeOpacity="0.5" strokeWidth="2.5" fill="none" strokeLinecap="round" />
+      <path className="anim-steam" d="M458 258 q-4 -6 0 -12 q4 -6 0 -12" stroke="#FFFFFF" strokeOpacity="0.8" strokeWidth="2.5" fill="none" strokeLinecap="round" />
+      <path className="anim-steam anim-steam-late" d="M466 256 q-4 -6 0 -12" stroke="#FFFFFF" strokeOpacity="0.6" strokeWidth="2.5" fill="none" strokeLinecap="round" />
 
       {/* le devoir en avion de papier, qui attend le réseau */}
       <path d="M404 200 Q444 176 420 150 Q404 132 380 140" stroke="#FFFFFF" strokeOpacity="0.85" strokeWidth="2.5" strokeDasharray="3 7" fill="none" strokeLinecap="round" />
       <g transform="translate(352 128) rotate(-14)">
-        <path d="M0 14 L34 0 L24 30 L16 20 Z" fill="#FFFFFF" />
-        <path d="M16 20 L34 0 L12 17 Z" fill="#E4DED7" />
+        <g className="anim-plane">
+          <path d="M0 14 L34 0 L24 30 L16 20 Z" fill="#FFFFFF" />
+          <path d="M16 20 L34 0 L12 17 Z" fill="#E4DED7" />
+        </g>
       </g>
     </svg>
   );

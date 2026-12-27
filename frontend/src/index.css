@@ -495,3 +495,63 @@
         background: rgb(255 214 170 / 0.22);
     }
 }
+
+/* ─── Accueil : petits effets (CSS seul, coupés si le système demande moins d'animations) ─── */
+@layer components {
+    /* apparition au défilement */
+    .reveal {
+        opacity: 0;
+        transform: translateY(18px);
+        transition: opacity 600ms ease, transform 600ms cubic-bezier(0.2, 0.7, 0.2, 1);
+        transition-delay: var(--d, 0ms);
+    }
+    .reveal.is-visible { opacity: 1; transform: none; }
+    /* éléments qui arrivent un par un dans un bloc déjà visible */
+    .stagger {
+        opacity: 0;
+        transform: translateY(8px);
+        transition: opacity 450ms ease, transform 450ms ease;
+        transition-delay: var(--d, 0ms);
+    }
+    .is-visible .stagger { opacity: 1; transform: none; }
+    /* barre de progression qui se remplit */
+    .fill-bar { width: 0; transition: width 1200ms cubic-bezier(0.2, 0.7, 0.2, 1) 400ms; }
+    .is-visible .fill-bar { width: var(--fill, 60%); }
+
+    /* entrée du haut de page */
+    .hero-in { animation: hero-in 700ms cubic-bezier(0.2, 0.7, 0.2, 1) both; animation-delay: var(--d, 0ms); }
+
+    /* illustration */
+    .anim-plane { animation: float-plane 4.5s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+    .anim-steam { animation: steam 3.2s ease-out infinite; transform-box: fill-box; }
+    .anim-steam-late { animation-delay: 1.6s; }
+    .anim-caret { animation: caret 1.1s steps(1) infinite; }
+
+    /* fond pointillé derrière les visuels */
+    .dot-grid {
+        background-image: radial-gradient(color-mix(in srgb, var(--primary) 30%, transparent) 1.2px, transparent 1.2px);
+        background-size: 18px 18px;
+    }
+}
+
+@keyframes hero-in {
+    from { opacity: 0; transform: translateY(14px); }
+    to { opacity: 1; transform: none; }
+}
+@keyframes float-plane {
+    0%, 100% { transform: translate(0, 0) rotate(0deg); }
+    50% { transform: translate(-5px, -9px) rotate(-5deg); }
+}
+@keyframes steam {
+    0% { opacity: 0; transform: translateY(5px); }
+    35% { opacity: 0.85; }
+    100% { opacity: 0; transform: translateY(-12px); }
+}
+@keyframes caret {
+    50% { opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .reveal, .stagger { opacity: 1 !important; transform: none !important; }
+    .fill-bar { width: var(--fill, 60%) !important; }
+}

@@ -307,6 +307,7 @@ export default function CourseDetail({ cours = defaultCours, onRetour }) {
   const [isSectionModalOpen, setIsSectionModalOpen] = useState(false);
   const [newSectionName, setNewSectionName] = useState("");
   const [isCreatingSection, setIsCreatingSection] = useState(false);
+  const { role: currentRole } = useUserRole();
   const [selectedVideo, setSelectedVideo] = useState(null);
 
   // Refs pour le scroll vers chaque section
@@ -382,9 +383,7 @@ export default function CourseDetail({ cours = defaultCours, onRetour }) {
   };
 
   // ─── Gestion de la création de section ─────────────────────────────────────
-  // Le bouton « Ajouter une section » qui l'appelle est commenté plus bas :
-  // à réactiver lors de la finition des fonctionnalités.
-  // eslint-disable-next-line no-unused-vars
+  // Enseignants et administrateurs, sur un cours de la base locale (pas le catalogue).
   const handleAddSectionClick = () => {
     setIsSectionModalOpen(true);
     setNewSectionName("");
@@ -398,7 +397,8 @@ export default function CourseDetail({ cours = defaultCours, onRetour }) {
 
     try {
       setIsCreatingSection(true);
-      const courseId = coursData.id || coursData.serverId;
+      // POST /courses/:id/sections attend l'id LOCAL du cours (jamais l'id Moodle)
+      const courseId = coursData.id;
 
       if (!courseId) {
         toast.error("Cours introuvable : rechargez la page.");
@@ -560,6 +560,8 @@ export default function CourseDetail({ cours = defaultCours, onRetour }) {
   const displaySections = sections;
 
   const courseTitle = coursData.title || cours.title;
+  // Ajouter une section : enseignant/admin, et cours présent dans la base locale
+  const canAddSection = isStaffRole(currentRole) && Boolean(coursData.id);
   const summary = stripHtml(coursData.summary || "");
   const formatDate = (ts) =>
     ts ? new Date(ts * 1000).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' }) : "Non définie";
@@ -710,15 +712,17 @@ export default function CourseDetail({ cours = defaultCours, onRetour }) {
                 </Card>
               )}
 
-              {/* ── Bouton Ajouter une section ── */}
-              {/*<Button
-                onClick={handleAddSectionClick}
-                className="w-full py-6 border-2 border-dashed rounded-xl flex items-center justify-center gap-2"
-              >
-                <Plus className="w-5 h-5" />
-                Ajouter une section
-              </Button>
-              */}
+              {/* ── Bouton Ajouter une section (enseignant, cours local) ── */}
+              {canAddSection && (
+                <button
+                  type="button"
+                  onClick={handleAddSectionClick}
+                  className="group w-full rounded-xl border-2 border-dashed border-border py-5 flex items-center justify-center gap-2 text-sm font-semibold text-muted-foreground transition-colors hover:border-primary/50 hover:bg-accent/40 hover:text-accent-foreground focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/40"
+                >
+                  <Plus className="w-5 h-5 transition-transform group-hover:scale-110" aria-hidden="true" />
+                  Ajouter une section
+                </button>
+              )}
 
             </div>
           </div>

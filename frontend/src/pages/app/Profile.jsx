@@ -1,4 +1,5 @@
 import { useState, useRef } from "react";
+import { AlertTriangle, Loader2 } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -13,11 +14,21 @@ import { useAuth } from "@/hooks/useAuth";
 import { notifyError } from "@/utils/errors";
 import PageHeader from "@/components/layout/PageHeader";
 import { avatarColorFrom } from "@/utils/avatar";
+import { resizeImageToDataUrl } from "@/utils/image";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 
 const ROLE_KEYS = { student: "nav.student", teacher: "nav.teacher", admin: "nav.admin" };
 
 // ─── Composant : Photo de profil ─────────────────────────────────────
-function PhotoProfil({ nom, photo, onPhotoChange, t }) {
+// Réduite à 256 px dans le navigateur, puis gardée dans la base chiffrée du profil.
+function PhotoProfil({ nom, photo, busy, onPick, onRemove, t }) {
   const fileRef = useRef(null);
 
   const initiales = nom
@@ -38,32 +49,40 @@ function PhotoProfil({ nom, photo, onPhotoChange, t }) {
 
       {/* Contenu */}
       <div className="flex items-center gap-5">
-        <Avatar className="w-16 h-16 rounded-2xl">
-          {photo && <AvatarImage src={photo} alt={nom} className="rounded-2xl object-cover" />}
-          <AvatarFallback className={`rounded-2xl bg-linear-to-br ${avatarColorFrom(nom)} text-white text-xl font-bold`}>
-            {initiales}
-          </AvatarFallback>
-        </Avatar>
-        <div className="flex flex-col gap-1">
+        <div className="relative">
+          <Avatar className="w-16 h-16 rounded-2xl">
+            {photo && <AvatarImage src={photo} alt={nom} className="rounded-2xl object-cover" />}
+            <AvatarFallback className={`rounded-2xl bg-linear-to-br ${avatarColorFrom(nom)} text-white text-xl font-bold`}>
+              {initiales}
+            </AvatarFallback>
+          </Avatar>
+          {busy && (
+            <span className="absolute inset-0 flex items-center justify-center rounded-2xl bg-black/40">
+              <Loader2 className="h-5 w-5 animate-spin text-white" aria-label={t("profilePage.photoUploading")} />
+            </span>
+          )}
+        </div>
+        <div className="flex flex-col items-start gap-1.5">
           <span className="text-xs text-muted-foreground">{t("profilePage.currentPhoto")}</span>
-          <button
-            type="button"
-            onClick={() => fileRef.current?.click()}
-            className="text-primary text-sm font-medium hover:underline text-left"
-          >
-            {t("profilePage.changePhoto")}
-          </button>
+          <div className="flex items-center gap-2">
+            <Button type="button" variant="outline" size="sm" disabled={busy} onClick={() => fileRef.current?.click()}>
+              {t("profilePage.changePhoto")}
+            </Button>
+            {photo && (
+              <Button type="button" variant="ghost" size="sm" disabled={busy} onClick={onRemove} className="text-muted-foreground">
+                {t("profilePage.removePhoto")}
+              </Button>
+            )}
+          </div>
           <input
             ref={fileRef}
             type="file"
-            accept="image/*"
+            accept="image/jpeg,image/png,image/webp"
             className="hidden"
             onChange={(e) => {
               const file = e.target.files?.[0];
-              if (!file) return;
-              const reader = new FileReader();
-              reader.onload = (ev) => onPhotoChange(ev.target.result);
-              reader.readAsDataURL(file);
+              e.target.value = ""; // permet de rechoisir le même fichier
+              if (file) onPick(file);
             }}
           />
         </div>
@@ -136,10 +155,10 @@ function InformationsPersonnelles({ nom, email, username, role, saving, onNomCha
 // ─── Composant : Section Profil (photo + infos) ───────────────────────────────
 function SectionProfil({ user, onSaved }) {
   const { t } = useTranslation();
+  const { setCurrentUser } = useAuth();
   const [nom, setNom] = useState(user.name ?? "");
   const [saving, setSaving] = useState(false);
-  // Photo : aperçu local uniquement (pas encore d'endpoint backend pour l'enregistrer)
-  const [photo, setPhoto] = useState(null);
+  const [photoBusy, setPhotoBusy] = useState(false);
 
   async function handleSave() {
     if (!nom.trim()) {
@@ -158,9 +177,37 @@ function SectionProfil({ user, onSaved }) {
     }
   }
 
-  function handlePhotoChange(src) {
-    setPhoto(src);
-    toast.info(t("profilePage.photoPreview"));
+  async function handlePhotoPick(file) {
+    let image;
+    try {
+      image = await resizeImageToDataUrl(file);
+    } catch {
+      toast.error(t("profilePage.photoInvalid"));
+      return;
+    }
+    setPhotoBusy(true);
+    try {
+      const data = await apiClient.put(ENDPOINTS.auth.avatar, { body: { image } });
+      setCurrentUser(data.user);
+      toast.success(t("profilePage.photoSaved"));
+    } catch (error) {
+      notifyError(error, t("profilePage.photoError"));
+    } finally {
+      setPhotoBusy(false);
+    }
+  }
+
+  async function handlePhotoRemove() {
+    setPhotoBusy(true);
+    try {
+      const data = await apiClient.delete(ENDPOINTS.auth.avatar);
+      setCurrentUser(data.user);
+      toast.success(t("profilePage.photoRemoved"));
+    } catch (error) {
+      notifyError(error, t("profilePage.photoError"));
+    } finally {
+      setPhotoBusy(false);
+    }
   }
 
   return (
@@ -170,7 +217,14 @@ function SectionProfil({ user, onSaved }) {
       </CardHeader>
       <CardContent className="pt-4 px-4 sm:px-6">
         <Separator className="mb-6" />
-        <PhotoProfil nom={nom || user.username || "?"} photo={photo} onPhotoChange={handlePhotoChange} t={t} />
+        <PhotoProfil
+          nom={nom || user.username || "?"}
+          photo={user.avatar}
+          busy={photoBusy}
+          onPick={handlePhotoPick}
+          onRemove={handlePhotoRemove}
+          t={t}
+        />
         <Separator className="my-6" />
         <InformationsPersonnelles
           nom={nom}
@@ -291,11 +345,39 @@ function SectionMotDePasse() {
 }
 
 // ─── Composant : Suppression de compte ───────────────────────────────────────
+// DELETE /auth/me : efface le profil local (base chiffrée, médias, registre). Moodle n'est pas touché.
 function SectionSuppression() {
   const { t } = useTranslation();
-  // Pas encore d'endpoint backend (DELETE /auth/me est commenté) : bouton désactivé
-  // plutôt qu'un faux message de succès.
-  function handleDelete() {}
+  const { deleteAccount } = useAuth();
+  const [open, setOpen] = useState(false);
+  const [password, setPassword] = useState("");
+  const [error, setError] = useState("");
+  const [deleting, setDeleting] = useState(false);
+
+  function openDialog() {
+    setPassword("");
+    setError("");
+    setOpen(true);
+  }
+
+  async function handleDelete(e) {
+    e.preventDefault();
+    if (!password) {
+      setError(t("profilePage.fillAll"));
+      return;
+    }
+    setDeleting(true);
+    setError("");
+    try {
+      await deleteAccount(password);
+      toast.success(t("profilePage.deleted"));
+    } catch (err) {
+      if (err?.status === 400) setError(t("profilePage.deleteWrongPassword"));
+      else if (err?.status === 409) setError(t("profilePage.deleteSyncRunning"));
+      else notifyError(err, t("profilePage.deleteError"));
+      setDeleting(false);
+    }
+  }
 
   return (
     <Card className="border border-destructive/30 shadow-none rounded-xl">
@@ -309,16 +391,47 @@ function SectionSuppression() {
         <p className="text-sm text-foreground/90 leading-relaxed mb-5">
           {t("profilePage.deleteDesc")}
         </p>
-        <p className="text-xs text-muted-foreground mb-3">{t("profilePage.notAvailable")}</p>
-        <Button
-          onClick={handleDelete}
-          disabled
-          variant="destructive"
-          className="w-full sm:w-auto"
-        >
+        <Button onClick={openDialog} variant="destructive" className="w-full sm:w-auto">
           {t("profilePage.deleteButton")}
         </Button>
       </CardContent>
+
+      <Dialog open={open} onOpenChange={(v) => !deleting && setOpen(v)}>
+        <DialogContent className="sm:max-w-md">
+          <form onSubmit={handleDelete} className="flex flex-col gap-4">
+            <DialogHeader>
+              <DialogTitle>{t("profilePage.deleteConfirmTitle")}</DialogTitle>
+              <DialogDescription>{t("profilePage.deleteConfirmDesc")}</DialogDescription>
+            </DialogHeader>
+            <p className="flex gap-2.5 rounded-lg border border-amber-500/30 bg-amber-500/10 p-3 text-sm text-amber-900 dark:text-amber-200">
+              <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+              {t("profilePage.deleteWarning")}
+            </p>
+            <div className="flex flex-col gap-1.5">
+              <Label htmlFor="delete-password">{t("profilePage.currentPassword")}</Label>
+              <Input
+                id="delete-password"
+                type="password"
+                autoComplete="current-password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                aria-invalid={Boolean(error)}
+                autoFocus
+              />
+              {error && <p className="text-sm text-destructive" role="alert">{error}</p>}
+            </div>
+            <DialogFooter>
+              <Button type="button" variant="outline" disabled={deleting} onClick={() => setOpen(false)}>
+                {t("common.cancel")}
+              </Button>
+              <Button type="submit" variant="destructive" disabled={deleting}>
+                {deleting && <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />}
+                {deleting ? t("profilePage.deleting") : t("profilePage.deleteConfirm")}
+              </Button>
+            </DialogFooter>
+          </form>
+        </DialogContent>
+      </Dialog>
     </Card>
   );
 }

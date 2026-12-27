@@ -4,12 +4,14 @@ import { api, apiAs, createAssignment, createCourse } from "../helpers/api.js";
 import { createTestProfile, dbOf } from "../helpers/db.js";
 
 describe("Droits par rôle", () => {
-  it("seules la connexion, la création et la liste des profils sont publiques", () => {
+  it("seules la connexion, la création, la liste des profils et le mot de passe oublié sont publiques", () => {
     const publiques = listRoutes().filter((r) => r.auth === "public").map((r) => `${r.method} ${r.path}`);
+    // reset-password : protégée par les identifiants Moodle et les limites d'essais du login
     expect(publiques.sort()).toEqual([
       "GET /api/v1/auth/profiles",
       "POST /api/v1/auth/login",
       "POST /api/v1/auth/profiles",
+      "POST /api/v1/auth/profiles/reset-password",
     ]);
   });
 

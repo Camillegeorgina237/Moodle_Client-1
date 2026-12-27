@@ -236,7 +236,23 @@
     "selectProfile": "Sélectionner un profil",
     "connect": "Se connecter",
     "empty": "Entrez votre mot de passe local.",
-    "wrongPassword": "Mot de passe incorrect. C'est celui choisi à la création du profil, pas celui de Moodle."
+    "wrongPassword": "Mot de passe incorrect. C'est celui choisi à la création du profil, pas celui de Moodle.",
+    "forgotLink": "Mot de passe oublié ?",
+    "placeholder": "Mot de passe local",
+    "reset": {
+      "title": "Nouveau mot de passe local",
+      "text": "Prouvez votre identité avec votre mot de passe Moodle, puis choisissez un nouveau mot de passe pour ce profil. Vos cours et brouillons sont conservés. Connexion internet requise.",
+      "moodlePassword": "Mot de passe Moodle",
+      "newPassword": "Nouveau mot de passe local",
+      "confirm": "Confirmer le nouveau mot de passe",
+      "submit": "Changer et se connecter",
+      "back": "Retour à la connexion",
+      "mismatch": "Les deux mots de passe ne correspondent pas.",
+      "min": "Le nouveau mot de passe doit contenir au moins 8 caractères.",
+      "fillAll": "Remplissez les trois champs.",
+      "success": "Mot de passe local changé. Vous êtes connecté.",
+      "wrongAccount": "Ce compte Moodle ne correspond pas à ce profil."
+    }
   },
   "register": {
     "title": "Créer un compte",
@@ -260,17 +276,6 @@
     "verifyText": "Un code a été envoyé à <1>{{email}}</1>.<2/>Veuillez entrer ici le code envoyé pour vérifier votre adresse mail.",
     "verifyError": "Code incorrect",
     "verifyReturn": "Retourner au formulaire de création"
-  },
-  "forgotPassword": {
-    "title": "Mot de passe oublié ?",
-    "text": "Entrez l'adresse email de votre compte",
-    "fields": {
-      "email": "Email",
-      "holderEmail": "utilisateur@email.com"
-    },
-    "validate": "Valider",
-    "login": "Revenir à la page de connexion",
-    "error": "Adresse email invalide"
   },
   "error404": {
     "notFound": "Page introuvable",
@@ -314,7 +319,7 @@
   },
   "profilePage": {
     "photoTitle": "Photo de profil",
-    "photoDesc": "Une photo aide les autres à vous reconnaître.",
+    "photoDesc": "Visible seulement sur cet ordinateur, elle n'est pas envoyée à Moodle.",
     "currentPhoto": "Photo de profil actuelle",
     "changePhoto": "Changer la photo",
     "personalInfo": "Informations personnelles",
@@ -339,18 +344,31 @@
     "nameRequired": "Le nom ne peut pas être vide.",
     "saved": "Profil enregistré. Il sera envoyé à Moodle à la prochaine synchronisation.",
     "saveError": "Impossible d'enregistrer le profil.",
-    "photoPreview": "Aperçu uniquement : la photo n'est pas encore enregistrée.",
     "intro": "Vos informations, issues de votre compte Moodle. Les modifications sont enregistrées localement puis synchronisées avec Moodle.",
     "fillAll": "Veuillez remplir tous les champs.",
     "passwordError": "Impossible de changer le mot de passe.",
     "localPassword": "Mot de passe local de ce client. Celui de Moodle n'est pas modifié.",
     "deleteTitle": "Suppression de compte",
-    "deleteDesc": "Une fois votre compte supprimé, toutes ses données seront définitivement perdues. Téléchargez d'abord ce que vous voulez conserver.",
-    "notAvailable": "Fonction pas encore disponible.",
+    "deleteDesc": "Le profil local est effacé de cet ordinateur : cours téléchargés, fichiers, brouillons et réglages. Votre compte Moodle n'est pas touché, et vous pourrez recréer le profil plus tard.",
     "deleteButton": "Supprimer le compte",
     "currentPasswordWrong": "Le mot de passe actuel est incorrect.",
     "title": "Mon profil",
-    "identity": "Identité"
+    "identity": "Identité",
+    "removePhoto": "Retirer",
+    "photoSaved": "Photo enregistrée.",
+    "photoRemoved": "Photo retirée.",
+    "photoError": "La photo n'a pas pu être enregistrée.",
+    "photoInvalid": "Choisissez une image (JPG, PNG ou WebP).",
+    "photoUploading": "Enregistrement…",
+    "deleteWarning": "Les brouillons et devoirs pas encore synchronisés seront perdus. Synchronisez d'abord si besoin.",
+    "deleteConfirmTitle": "Supprimer ce profil ?",
+    "deleteConfirmDesc": "Saisissez votre mot de passe local pour confirmer. Cette action est définitive.",
+    "deleteConfirm": "Supprimer définitivement",
+    "deleting": "Suppression…",
+    "deleted": "Profil supprimé de cet ordinateur.",
+    "deleteError": "Le profil n'a pas pu être supprimé.",
+    "deleteWrongPassword": "Mot de passe incorrect.",
+    "deleteSyncRunning": "Une synchronisation est en cours. Réessayez quand elle est terminée."
   },
   "coursesPage": {
     "title": "Mes cours",

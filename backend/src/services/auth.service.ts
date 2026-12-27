@@ -310,6 +310,70 @@ export const changeClientPassword = async (
   return { message: "Password updated", token: issueToken(updated) };
 };
 
+// ─── Photo de profil ─────────────────────────────────────────
+// Stockée dans la base chiffrée du profil, jamais envoyée à Moodle. null = retirée.
+
+export const setAvatar = async (prisma: UserDb, image: string | null): Promise<SafeUser> => {
+  const user = await prisma.localUser.findFirst();
+  if (!user) throw new HttpError(404, "Local user not found");
+  const updated = await prisma.localUser.update({ where: { id: user.id }, data: { avatar: image } });
+  return _safeUser(updated);
+};
+
+// ─── resetClientPassword ─────────────────────────────────────
+// Mot de passe local oublié : il ne peut pas être retrouvé (seul son hash est gardé),
+// mais l'utilisateur prouve son identité avec ses identifiants Moodle (internet requis),
+// puis choisit un nouveau mot de passe local. Les données du profil sont conservées :
+// la base est chiffrée avec la clé du serveur, pas avec le mot de passe.
+
+export const resetClientPassword = async ({
+  username,
+  serverPassword,
+  newPassword,
+}: {
+  username: string;
+  serverPassword: string;
+  newPassword: string;
+}): Promise<AuthResult> => {
+  const typed = username.trim();
+  const profile = await masterDb.profile.findFirst({
+    where: { OR: [{ username: typed }, { email: typed.toLowerCase() }] },
+  });
+  if (!profile) throw new HttpError(404, "No local profile found for this username.");
+
+  if (getProfileBlockReason(profile.email)) {
+    throw new HttpError(503, PROFILE_UNAVAILABLE_MESSAGE);
+  }
+
+  // Moodle refuse les mauvais identifiants (502 invalidlogin, comme à la création)
+  const moodleToken = await getMoodleToken(profile.username, serverPassword);
+
+  const userPrisma = getDb(profile.email, profile.dbPath);
+  const localUser = await userPrisma.localUser.findFirst();
+  if (!localUser) throw new HttpError(500, "Local profile corrupted. Please recreate your profile.");
+
+  // Le compte Moodle doit être celui du profil (un identifiant peut être réattribué)
+  if (localUser.moodleUserId) {
+    const { data: siteInfo } = await moodleFetch<MoodleSiteInfo>("core_webservice_get_site_info", {}, moodleToken);
+    if (siteInfo.userid !== localUser.moodleUserId) {
+      throw new HttpError(403, "This Moodle account does not match the local profile.");
+    }
+  }
+
+  // Nouveau mot de passe, token Moodle frais, anciennes sessions fermées
+  const updated = await userPrisma.localUser.update({
+    where: { id: localUser.id },
+    data: {
+      clientPasswordHash: await hashPassword(newPassword, localUser.email),
+      moodleToken:        encryptSecret(moodleToken),
+      tokenVersion:       { increment: 1 },
+    },
+  });
+  await masterDb.profile.update({ where: { email: profile.email }, data: { lastLoginAt: new Date() } });
+
+  return { token: issueToken(updated), user: _safeUser(updated) };
+};
+
 // ─── logout ──────────────────────────────────────────────────
 // Ferme TOUTES les sessions du profil : tous les JWT déjà émis sont refusés.
 
@@ -421,6 +485,7 @@ const _safeUser = (user: LocalUser) => ({
   name:         user.name,
   role:         user.role,
   moodleUserId: user.moodleUserId,
+  avatar:       user.avatar ?? null,
   syncStatus:   user.sync_status,
   createdAt:    user.createdAt,
 });
