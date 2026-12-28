@@ -777,5 +777,27 @@
     "open": "Open my note on {{name}}",
     "addShort": "Add a note",
     "openShort": "Open my note"
+  },
+  "calendarExport": {
+    "button": "Add to my calendar",
+    "title": "Add my deadlines to my calendar",
+    "description": "An .ics file to open with Google Calendar, Outlook or your phone's calendar.",
+    "includeSubmitted": "Assignments already submitted",
+    "includeEvents": "Calendar events",
+    "includeEventsHint": "Exams, sessions and events added on Moodle or in the app.",
+    "alarms": "Reminders",
+    "alarmsHint": "The day before and 2 hours before each deadline.",
+    "nothing": "No upcoming deadlines.",
+    "summaryAssignments_one": "{{count}} upcoming assignment",
+    "summaryAssignments_other": "{{count}} upcoming assignments",
+    "summaryEvents_one": "{{count}} event",
+    "summaryEvents_other": "{{count}} events",
+    "howTo": "Google Calendar: Settings › Import & export. Phone: open the file you received. Deadlines keep the same identifier: if you import the file again after a sync, most calendars update them instead of adding duplicates.",
+    "download": "Download the .ics file",
+    "downloaded_one": "{{count}} deadline exported",
+    "downloaded_other": "{{count}} deadlines exported",
+    "calendarName": "Moodle deadlines",
+    "settingsTitle": "In my calendar",
+    "settingsHint": "These reminders only show while the app is open. Add your deadlines to your calendar to be notified everywhere."
   }
 }
