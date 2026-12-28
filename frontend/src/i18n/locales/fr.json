@@ -705,7 +705,8 @@
       "submission": "Devoir",
       "grade": "Correction",
       "course": "Cours",
-      "module": "Ressource"
+      "module": "Ressource",
+      "completion": "Progression"
     },
     "submissionState": {
       "DRAFT": "brouillon",
@@ -740,6 +741,10 @@
       "token": "Votre session Moodle a expiré. Déconnectez-vous puis reconnectez-vous pour la renouveler.",
       "profile": "Le profil local est incomplet. Reconnectez-vous.",
       "generic": "Une erreur est survenue pendant la synchronisation. Réessayez ; si elle revient, transmettez les détails à l'équipe."
+    },
+    "completionState": {
+      "done": "marquée terminée",
+      "undone": "marquée à faire"
     }
   },
   "notes": {

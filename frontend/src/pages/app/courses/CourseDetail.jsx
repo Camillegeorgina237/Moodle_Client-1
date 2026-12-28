@@ -44,6 +44,11 @@ import FolderView from "./FolderView.jsx";
 import RessourcesActicityModal from "@/components/courses/RessourcesActicityModal.jsx";
 import CourseGradebook from "@/components/courses/CourseGradebook.jsx";
 import ParticipantsList from "@/components/courses/ParticipantsList.jsx";
+import { CompletionToggle } from "@/components/courses/CompletionToggle.jsx";
+import CourseProgressCard from "@/components/courses/CourseProgressCard.jsx";
+import { CourseCompletionContext } from "@/components/courses/courseCompletion";
+import { setModuleCompletion } from "@/services/completion.service";
+import { completionMode, completionsFromSections, computeProgress } from "@/utils/progress";
 import { useAuth } from "@/hooks/useAuth";
 import VueVideos from "./VueVideos.jsx";
 import { useUserRole } from "@/hooks/useUserRole";
@@ -166,6 +171,7 @@ function ContentItem({ item, onFolderClick, onFileDownload, onFileOpen, download
       </div>
 
       <div className="flex-shrink-0 flex items-center justify-end gap-1.5">
+        <CompletionToggle item={item} />
         <NoteButton item={item} />
         {item.type === 'file' && (
           <Button
@@ -323,6 +329,9 @@ export default function CourseDetail({ cours = defaultCours, onRetour }) {
   const [notes, setNotes] = useState([]);
   const [noteTarget, setNoteTarget] = useState(null);
 
+  // Cases « Terminé » cochées depuis l'ouverture du cours (par-dessus ce qu'a renvoyé le backend)
+  const [completionOverrides, setCompletionOverrides] = useState(() => new Map());
+
   // Refs pour le scroll vers chaque section
   const detailsRef = useRef(null);
   const sectionRefs = useRef({});
@@ -428,6 +437,7 @@ export default function CourseDetail({ cours = defaultCours, onRetour }) {
       const backendSections = sectionsResponse.sections || [];
       const transformedSections = formatSectionsForUI(backendSections);
       setSections(transformedSections);
+      setCompletionOverrides(new Map());
       toast.success("Section créée");
     } catch (error) {
       console.error("Erreur lors de la création de la section:", error);
@@ -475,6 +485,39 @@ export default function CourseDetail({ cours = defaultCours, onRetour }) {
   }, [noteTarget]);
   const notesContext = useMemo(() => ({ byModule: notesByModule, openNote }), [notesByModule, openNote]);
 
+  // ─── Progression (étudiant) ────────────────────────────────────────────────
+  const isStudent = String(currentRole || "").toLowerCase() === "student";
+  const completions = useMemo(() => {
+    const map = completionsFromSections(sections);
+    for (const [moduleId, value] of completionOverrides) map.set(moduleId, value);
+    return map;
+  }, [sections, completionOverrides]);
+  const progress = useMemo(() => computeProgress(completions), [completions]);
+
+  const toggleCompletion = useCallback(async (moduleId) => {
+    const current = completions.get(moduleId);
+    const mode = completionMode(current, progress.tracked);
+    if (mode !== "manual" && mode !== "local") return;
+    const optimistic = { ...current, moduleId, completed: !current?.completed, pending: mode === "manual" };
+    setCompletionOverrides((prev) => new Map(prev).set(moduleId, optimistic));
+    try {
+      const saved = await setModuleCompletion(moduleId, optimistic.completed);
+      setCompletionOverrides((prev) => new Map(prev).set(moduleId, saved));
+    } catch (error) {
+      setCompletionOverrides((prev) => {
+        const next = new Map(prev);
+        if (current) next.set(moduleId, current); else next.delete(moduleId);
+        return next;
+      });
+      notifyError(error, "La progression n'a pas pu être enregistrée");
+    }
+  }, [completions, progress.tracked]);
+
+  const completionContext = useMemo(
+    () => ({ enabled: isStudent, tracked: progress.tracked, completions, toggle: toggleCompletion }),
+    [isStudent, progress.tracked, completions, toggleCompletion],
+  );
+
   // ─── Sauvegarder les fichiers téléchargés dans localStorage ────────────────
   useEffect(() => {
     saveDownloadedFiles(downloadedFiles);
@@ -511,6 +554,7 @@ export default function CourseDetail({ cours = defaultCours, onRetour }) {
         // Transformer les sections en structure pour l'interface
         const transformedSections = formatSectionsForUI(backendSections);
         setSections(transformedSections);
+        setCompletionOverrides(new Map());
       } catch (sectionsError) {
         console.error("Erreur lors du chargement des sections:", sectionsError);
         setSections([]);
@@ -670,6 +714,8 @@ export default function CourseDetail({ cours = defaultCours, onRetour }) {
 
             {/* Contenu principal */}
             <div className="flex-1 min-w-0 flex flex-col gap-4">
+              <CourseCompletionContext.Provider value={completionContext}>
+              {isStudent && <CourseProgressCard progress={progress} />}
 
               {/* ── Carte Détails du cours ── */}
               <Card
@@ -750,6 +796,7 @@ export default function CourseDetail({ cours = defaultCours, onRetour }) {
                 </Card>
               )}
               </CourseNotesContext.Provider>
+              </CourseCompletionContext.Provider>
               <NoteEditor target={noteTarget} onOpenChange={(open) => { if (!open) setNoteTarget(null); }} onChange={onNoteChange} />
 
               {/* ── Bouton Ajouter une section (enseignant, cours local) ── */}
