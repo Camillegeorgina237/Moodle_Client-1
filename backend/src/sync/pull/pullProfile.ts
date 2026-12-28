@@ -5,7 +5,7 @@ import { resolveConflict } from "../resolve.js";
 import type { PullStep } from "../types.js";
 import type { MoodleSiteInfo } from "../../types/moodle.js";
 import { resolveMoodleRole } from "../../services/moodleRole.service.js";
-import { applyRole } from "../../services/auth.service.js";
+import { applyRole, mirrorToMaster } from "../../services/auth.service.js";
 
 export const pullProfile: PullStep = async (ctx) => {
   const { prisma, token, userId, cursor, emitter } = ctx;
@@ -45,23 +45,33 @@ export const pullProfile: PullStep = async (ctx) => {
   let pulled = 0;
 
   if (action === SyncCase.PULL) {
-    // Éviter la réécriture si les informations fondamentales restent inchangées
-    const profileChanged = 
-      local.name !== siteInfo.fullname || 
+    // Le nom ne vient de Moodle que s'il y a changé depuis la dernière synchro.
+    // Ancien profil sans serverName : on compare au nom local (comportement d'avant).
+    const lastServerName = local.serverName ?? local.name;
+    const nameChangedOnMoodle = siteInfo.fullname !== lastServerName;
+    const name = nameChangedOnMoodle ? siteInfo.fullname : local.name;
+
+    const profileChanged =
+      name !== local.name ||
+      local.serverName !== siteInfo.fullname ||
       local.moodleUserId !== siteInfo.userid;
 
     if (profileChanged) {
-      await prisma.localUser.update({
+      const updated = await prisma.localUser.update({
         where: { id: userId },
         data: {
-          name:                siteInfo.fullname,
+          name,
+          serverName:          siteInfo.fullname,
           moodleUserId:        siteInfo.userid,
           server_timemodified: servertime,
           sync_status:         "SYNCED",
           last_synced_at:      servertime,
         },
       });
-      pulled = 1;
+      if (name !== local.name) {
+        await mirrorToMaster(updated);
+        pulled = 1;
+      }
     }
   }
 

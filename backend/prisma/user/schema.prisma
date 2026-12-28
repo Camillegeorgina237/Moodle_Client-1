@@ -50,6 +50,9 @@ model LocalUser {
   moodleUserId       Int?
   // Photo de profil locale (data URL d'une image de 256 px, 64 Ko max), jamais envoyée à Moodle
   avatar             String?
+  // Dernier nom complet vu sur Moodle : la synchro ne remplace le nom local que si
+  // le nom a changé SUR MOODLE depuis (sinon une modification locale serait écrasée).
+  serverName         String?
 
   // Révocation des JWT : augmente au logout et au changement de mot de passe.
   // authenticate refuse tout JWT dont la version ("tv") est différente.

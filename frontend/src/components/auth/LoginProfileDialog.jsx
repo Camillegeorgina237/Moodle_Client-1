@@ -165,8 +165,10 @@ export default function LoginProfileDialog({ profile, open, onOpenChange, onSucc
         <>
         <DialogHeader className="text-center sm:text-center">
           <div className="mx-auto mb-2">
-            <div className={`mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-linear-to-br ${avatarColorFrom(profile?.name)} shadow-sm`}>
-              <span className="text-xl font-bold text-white">{initialsFrom(profile?.name)}</span>
+            <div className={`mx-auto flex h-16 w-16 items-center justify-center overflow-hidden rounded-2xl bg-linear-to-br ${avatarColorFrom(profile?.name)} shadow-sm`}>
+              {profile?.avatar
+                ? <img src={profile.avatar} alt="" className="h-full w-full object-cover" />
+                : <span className="text-xl font-bold text-white">{initialsFrom(profile?.name)}</span>}
             </div>
           </div>
           <DialogTitle className="text-xl pr-0">{profile?.name || t("nav.profile")}</DialogTitle>
