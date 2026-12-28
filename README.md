@@ -18,12 +18,20 @@ Navigateur (React)  ──►  Backend local (Express, :5000)  ──►  Serveu
 | Pour l'étudiant | Pour l'enseignant |
 |---|---|
 | Consulter ses cours, ressources, dossiers et liens hors ligne | Créer un cours et ses sections hors ligne (il en devient enseignant sur Moodle) |
-| Préparer un devoir en brouillon (texte et fichiers), puis le remettre | Ajouter des activités : devoir, ressource, dossier, lien |
+| Préparer un devoir en brouillon (texte et fichiers, vidéos comprises), puis le remettre | Ajouter des activités : devoir, ressource, dossier, lien, vidéos comprises |
 | Voir ses notes et les commentaires de correction | Noter les copies et laisser un commentaire |
-| Gérer ses événements personnels dans le calendrier | Voir le carnet de notes du cours (élèves × devoirs) |
-| Modifier son nom et son mot de passe local | Modifier son nom et son mot de passe local |
+| Cocher les activités terminées et suivre sa progression dans chaque cours | Voir le carnet de notes du cours (élèves × devoirs) |
+| Recevoir des rappels la veille et 2 h avant une échéance | Voir les participants du cours, emails compris |
+| Ajouter ses échéances à son calendrier (fichier .ics) | |
+| Voir les participants du cours (noms et photos) | |
+| Gérer ses événements personnels dans le calendrier | Gérer ses événements personnels dans le calendrier |
 
 Pour tout le monde :
+- **notes personnelles** sur chaque ressource, gardées sur l'ordinateur et jamais envoyées à Moodle ;
+- **recherche globale** (Ctrl+K) dans les cours, devoirs, fichiers, notes et pages ;
+- **page Synchronisation** : ce qui attend d'être envoyé, historique, réessayer après un échec ;
+- **stockage hors ligne** : place prise par cours, et libération des fichiers téléchargés ;
+- **profil** : nom, photo, mot de passe local, et mot de passe local oublié (réinitialisé avec les identifiants Moodle) ;
 - interface en **français ou en anglais**, ou dans la langue du système ;
 - thème **clair, sombre** ou celui du système ;
 - choix de la langue et du thème dans la barre du haut et dans la page **Paramètres** ;
@@ -98,6 +106,8 @@ Au premier lancement, il crée les `.env` (avec un `JWT_SECRET` et une clé `ENC
 `node launcher/adresse.mjs` change l'adresse de Moodle et celle de l'application sans toucher au code. Pour un ordinateur enseignant et des ordinateurs étudiants sur le même réseau, suis [docs/RESEAU_LOCAL.md](docs/RESEAU_LOCAL.md).
 
 ### Mettre à jour une installation existante
+
+Avec le lanceur, après un `git pull` : arrête l'application puis relance-la. Le lanceur relance `npm install` et `npm run db:generate` si c'est nécessaire, et le backend applique les migrations à son démarrage. Sans le lanceur, lance ces deux commandes dans `backend/` (et `npm install` dans `frontend/`) avant de redémarrer.
 
 Après un `git pull`, si le backend refuse de démarrer ou si le navigateur affiche une erreur CORS, c'est que ton `backend/.env` date d'avant la sécurisation du backend. Dans `backend/` :
 
@@ -204,13 +214,16 @@ La progression s'affiche en continu (vérification jusqu'à 20 %, envoi jusqu'à
 
 | Envoyé vers Moodle | Récupéré depuis Moodle |
 |---|---|
-| Nom du profil | Profil |
-| Événements personnels (création, modification, suppression) | Cours suivis, participants |
+| Nom du profil | Profil (le nom local n'est remplacé que s'il a changé sur Moodle) |
+| Événements personnels (création, modification, suppression) | Cours suivis, participants et leur rôle (emails gardés seulement chez un enseignant) |
 | Cours créés, avec leurs sections | Sections et activités des cours |
 | Activités créées : devoir (avec pièces jointes), ressource, dossier, lien | Ressources, dossiers, liens, devoirs |
 | Brouillons et remises de devoir (texte et fichiers) | Remises et corrections |
 | Notes et commentaires de correction | Carnet de notes (une ligne par élève et par élément noté) |
+| Cases « Terminé » (achèvement manuel) | Achèvement des activités (étudiants) |
 | | Événements du calendrier |
+
+Ne sont **jamais** envoyés à Moodle : les notes personnelles, la photo de profil et les cases « Terminé » d'un cours où Moodle ne suit pas l'achèvement.
 
 Les devoirs créés depuis l'application acceptent la remise texte et/ou fichier selon ce qui est demandé, ont le commentaire de correction activé, et demandent à l'étudiant de cliquer sur **Remettre** : un brouillon reste modifiable jusque-là.
 
@@ -226,7 +239,9 @@ Un événement, une activité, une section ou une note supprimés sur Moodle son
 
 ### Échecs d'envoi
 
-Si un élément ne peut pas être envoyé, la synchronisation se termine quand même, mais l'application affiche **« X modification(s) non envoyée(s) à Moodle »** au lieu du message de succès. Le détail est enregistré dans l'historique des synchronisations (`GET /api/v1/sync/logs`), et l'élément est renvoyé à la synchronisation suivante.
+Si un élément ne peut pas être envoyé, la synchronisation se termine quand même, mais l'application affiche **« X modification(s) non envoyée(s) à Moodle »** au lieu du message de succès. L'élément est renvoyé à la synchronisation suivante.
+
+La page **Synchronisation** (clic sur le badge de synchro, ou `/app/sync`) montre ce qui attend d'être envoyé, l'historique des synchros avec la cause des échecs expliquée en clair, et un bouton « Réessayer ». Côté API : `GET /api/v1/sync/pending` et `GET /api/v1/sync/logs`.
 
 ## API et routes
 
@@ -328,6 +343,7 @@ docs/                   récapitulatif et rapport de travail
 
 ## Documentation
 
+- `docs/FONCTIONNALITES.md` : les fonctionnalités ajoutées depuis la refonte de l'interface (photo de profil, recherche Ctrl+K, rappels, export .ics, stockage, page Synchronisation, notes personnelles, vidéos, participants, progression des cours, lanceur), avec routes, fichiers, migrations et tests
 - `docs/RECAPITULATIF_Migration_Synchro.md` : ce qui a été fait sur la migration TypeScript et la synchronisation, expliqué simplement (problèmes, causes, méthode, solutions)
 - `docs/RAPPORT_DanielKiki.md` : le même travail en détail technique (fichiers, commits, tests, défauts connus)
 - `backend/docs/SYNC_CORE_dev.md` : fonctionnement du moteur de synchronisation
@@ -360,4 +376,10 @@ docs/                   récapitulatif et rapport de travail
 | `Access control exception` | La fonction concernée n'est pas dans le service `moodle`, ou le plugin `offline_sync` n'est pas à jour. Voir [Configuration du serveur Moodle](#configuration-du-serveur-moodle). |
 | Moodle affiche une erreur de « downgrade » du plugin `offline_sync` | Le plugin installé est plus récent que celui de ta branche (cas d'un plugin monté depuis le dépôt). Repasse sur une branche à jour. |
 | Le carnet de notes est vide après une mise à jour | Normal une fois : la migration des notes par élève vide la table. Lance une synchronisation. |
+| `Cannot read properties of undefined (reading 'findMany')` ou `Unknown field ... for select statement` | Le backend tourne avec un client Prisma plus ancien que le schéma (après un `git pull`). Arrête l'application (`launcher/stop-moodle-client.sh`) et relance-la. Sans le lanceur : `npm run db:generate` dans `backend/`, puis redémarre le backend. |
+| La synchro ne prend pas les changements après un `git pull`, ou deux backends tournent | Un ancien backend tourne encore. Arrête l'application, vérifie avec `ss -ltnp \| grep 5000` que plus rien n'écoute, puis relance. |
+| « Type de fichier non autorisé » à l'envoi d'un fichier | Le type n'est pas dans la liste acceptée (documents, images, audio, vidéos MP4, WebM, MOV, MKV, AVI…), voir `backend/src/middlewares/upload.ts`. Limite : 500 Mo par fichier. |
+| Les cases « Terminé » ne remontent pas dans Moodle | Ajoute `core_completion_get_activities_completion_status` et `core_completion_update_activity_completion_status_manually` au service `moodle`, et active l'achèvement sur le site et dans le cours. Sinon, les cases restent sur l'ordinateur. |
+| L'onglet Participants est vide pour un étudiant | La liste n'a pas encore été synchronisée, ou Moodle ne la montre pas aux étudiants pour ce cours (droit `moodle/course:viewparticipants`). |
+| L'écran « Qui se connecte ? » affiche un ancien nom ou pas de photo | Connecte-toi une fois avec ce profil : le nom et la photo y sont recopiés à chaque connexion. |
 | Un cours supprimé sur Moodle reste dans l'application | Limite connue : les cours ne sont pas encore supprimés automatiquement, pour ne pas effacer de travail local. |
