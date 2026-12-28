@@ -65,8 +65,10 @@ function ProfileCard({ profile, onSelect, t, locale, index = 0 }) {
     >
       <CardContent className="flex flex-row items-center gap-4 p-4 text-left sm:min-h-[236px] sm:flex-col sm:px-5 sm:pb-5 sm:pt-7 sm:text-center">
         <div className="relative shrink-0">
-          <div className={`flex h-12 w-12 sm:h-16 sm:w-16 items-center justify-center rounded-xl sm:rounded-2xl bg-linear-to-br ${colorClasses} shadow-sm`}>
-            <span className="text-base sm:text-xl font-bold text-white">{initialsFrom(profile.name)}</span>
+          <div className={`flex h-12 w-12 sm:h-16 sm:w-16 items-center justify-center overflow-hidden rounded-xl sm:rounded-2xl bg-linear-to-br ${colorClasses} shadow-sm`}>
+            {profile.avatar
+              ? <img src={profile.avatar} alt="" className="h-full w-full object-cover" />
+              : <span className="text-base sm:text-xl font-bold text-white">{initialsFrom(profile.name)}</span>}
           </div>
           {meta && (
             <Badge variant="secondary" className="absolute -bottom-2 left-1/2 -translate-x-1/2 gap-1 whitespace-nowrap text-xs font-semibold bg-card shadow-sm ring-1 ring-border">

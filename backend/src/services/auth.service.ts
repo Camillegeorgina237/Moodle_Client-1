@@ -131,6 +131,7 @@ export const createProfile = async ({
       email,
       username,
       name:               siteInfo.fullname,
+      serverName:         siteInfo.fullname,
       role:               detectedRole,
       clientPasswordHash,
       moodleToken:        encryptSecret(moodleToken),
@@ -206,7 +207,9 @@ export const login = async ({ username, clientPassword }: LoginInput): Promise<A
 
   await masterDb.profile.update({
     where: { email: profile.email },
-    data:  { lastLoginAt: new Date(), role: user.role },
+    // Nom et photo recopiés à chaque connexion : répare aussi les profils créés
+    // avant que master.db ne garde ces informations.
+    data:  { lastLoginAt: new Date(), role: user.role, name: user.name, avatar: user.avatar ?? null },
   });
 
   return {
@@ -248,6 +251,16 @@ export const refreshRoleIfOnline = async (
   }
 };
 
+/**
+ * Recopie le nom et la photo dans master.db, lus par l'écran « Qui se connecte ? ».
+ * Ne lève jamais : la base du profil reste la source de vérité.
+ */
+export const mirrorToMaster = async (user: Pick<LocalUser, "email" | "name" | "avatar">): Promise<void> => {
+  await masterDb.profile
+    .update({ where: { email: user.email }, data: { name: user.name, avatar: user.avatar ?? null } })
+    .catch(() => undefined);
+};
+
 /** Persiste un nouveau rôle dans la base user et dans master.db */
 export const applyRole = async (prisma: UserDb, user: LocalUser, role: Role): Promise<LocalUser> => {
   console.info(`[AUTH] Rôle mis à jour pour ${user.username} : ${user.role} → ${role}`);
@@ -274,13 +287,15 @@ export const updateMe = async (prisma: UserDb, { name }: { name?: string }): Pro
     throw new HttpError(404, "Local user not found");
   }
 
+  const newName = name?.trim();
+  // Nom inchangé : rien à envoyer à Moodle
+  if (!newName || newName === user.name) return _safeUser(user);
+
   const updated = await prisma.localUser.update({
     where: { id: user.id },
-    data: {
-      ...(name && { name: name.trim() }),
-      sync_status: "PENDING_PUSH",
-    },
+    data: { name: newName, sync_status: "PENDING_PUSH" },
   });
+  await mirrorToMaster(updated);
 
   return _safeUser(updated);
 };
@@ -317,6 +332,7 @@ export const setAvatar = async (prisma: UserDb, image: string | null): Promise<S
   const user = await prisma.localUser.findFirst();
   if (!user) throw new HttpError(404, "Local user not found");
   const updated = await prisma.localUser.update({ where: { id: user.id }, data: { avatar: image } });
+  await mirrorToMaster(updated);
   return _safeUser(updated);
 };
 
@@ -459,11 +475,13 @@ export const refreshMoodleToken = async (
 export const listProfiles = async () => {
   return masterDb.profile.findMany({
     orderBy: { lastLoginAt: "desc" },
-    // Route PUBLIQUE : ni email ni rôle (visibles par tout le réseau si HOST=true)
+    // Route PUBLIQUE : ni email ni rôle (visibles par tout le réseau si HOST=true).
+    // La photo (≤ 64 Ko) est affichée sur l'écran de choix du profil.
     select: {
       id:          true,
       username:    true,
       name:        true,
+      avatar:      true,
       createdAt:   true,
       lastLoginAt: true,
     },

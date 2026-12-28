@@ -51,7 +51,10 @@ export function AuthProvider({ children }) {
       .then((data) => {
         const profile = data?.user ?? data ?? null;
         setUser(profile);
-        if (profile) userRole(profile);
+        if (profile) {
+          setLocalUser(profile);
+          userRole(profile);
+        }
       })
       .catch(() => {
         // clearToken();
@@ -226,9 +229,11 @@ export function AuthProvider({ children }) {
       setUser(null);
       setLocalUser(null);
       localStorage.removeItem("user_role");
+      // Liste rechargée : l'écran des profils montre le nom et la photo à jour
+      refreshProfiles();
       navigate(PATHS.auth.login, { replace: true });
     // }
-  }, [navigate]);
+  }, [navigate, refreshProfiles]);
 
   return (
     <AuthContext.Provider

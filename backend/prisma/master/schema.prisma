@@ -30,6 +30,9 @@ model Profile {
   // Copie du rôle pour l'écran des profils. Source de vérité : LocalUser.role dans la
   // base du profil (recalculé au login et à la synchro, puis recopié ici).
   role        ProfileRole @default(STUDENT)
+  // Copie de LocalUser.name / LocalUser.avatar pour l'écran « Qui se connecte ? »
+  // (lu avant toute connexion, donc sans accès à la base chiffrée du profil).
+  avatar      String?
   // Chemin RELATIF de la base SQLite du profil (ex. "data/alice_x_fr_1a2b3c4d.db"),
   // résolu depuis le dossier de lancement du serveur. Jamais un chemin absolu.
   dbPath      String

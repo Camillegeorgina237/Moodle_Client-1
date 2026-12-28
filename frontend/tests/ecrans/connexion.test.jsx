@@ -202,3 +202,32 @@ describe("Mot de passe local oublié", () => {
     expect(getToken()).toBeNull();
   });
 });
+
+describe("Nom et photo sur l'écran des profils", () => {
+  const PHOTO = "data:image/png;base64,iVBORw0KGgo=";
+
+  it("montre la photo du profil à la place des initiales", async () => {
+    mockApi({ ...base, "GET /auth/profiles": { profiles: [{ ...alice, avatar: PHOTO }, bob] } });
+    const { container } = ouvrir();
+    await screen.findByText("Alice Martin");
+    expect(container.querySelector(`img[src="${PHOTO}"]`)).not.toBeNull();
+    // Bob n'a pas de photo : ses initiales restent
+    expect(screen.getByText("BD")).toBeInTheDocument();
+  });
+
+  it("recharge la liste à la déconnexion (nom modifié pendant la session)", async () => {
+    setToken("jeton");
+    let nom = "Alice Martin";
+    mockApi({
+      ...base,
+      "GET /auth/me": { user: { ...alice, role: "STUDENT" } },
+      "GET /auth/profiles": () => ({ profiles: [{ ...alice, name: nom }] }),
+    });
+    ouvrir();
+    const bouton = await screen.findByRole("button", { name: "Déconnecter Alice Martin" });
+    nom = "Alice M.";
+    await userEvent.setup().click(bouton);
+    expect(await screen.findByText("Alice M.")).toBeInTheDocument();
+    expect(getLocalUser()).toBeNull();
+  });
+});

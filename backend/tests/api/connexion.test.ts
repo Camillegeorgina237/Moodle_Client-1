@@ -110,7 +110,8 @@ describe("GET /auth/profiles : liste publique", () => {
     const res = await api("get", "/auth/profiles");
     expect(res.status).toBe(200);
     const vu = res.body.profiles.find((x: { username: string }) => x.username === p.username);
-    expect(Object.keys(vu).sort()).toEqual(["createdAt", "id", "lastLoginAt", "name", "username"]);
+    // La photo est publique (écran « Qui se connecte ? »), pas l'email ni le rôle
+    expect(Object.keys(vu).sort()).toEqual(["avatar", "createdAt", "id", "lastLoginAt", "name", "username"]);
   });
 });
 

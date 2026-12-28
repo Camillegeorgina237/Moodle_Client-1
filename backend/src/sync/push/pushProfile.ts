@@ -35,7 +35,7 @@ export const pushProfile: PushStep = async ({ prisma, token, emitter }) => {
     }, token);
 
     // Récupérer le servertime après le push pour mettre à jour les colonnes sync
-    const { servertime: newServertime } = await moodleFetch<MoodleSiteInfo>(
+    const { data: after, servertime: newServertime } = await moodleFetch<MoodleSiteInfo>(
       "core_webservice_get_site_info",
       {},
       token
@@ -45,6 +45,9 @@ export const pushProfile: PushStep = async ({ prisma, token, emitter }) => {
       where: { id: user.id },
       data: {
         sync_status:         "SYNCED",
+        // Nom tel que Moodle l'a enregistré : la prochaine synchro ne le prendra pas
+        // pour un changement fait sur Moodle (et ne remplacera pas le nom local).
+        serverName:          after?.fullname ?? user.name,
         server_timemodified: newServertime,
         last_synced_at:      newServertime,
       },
