@@ -43,6 +43,8 @@ import { downloadFile, getAllLocalFiles, serveFile } from "@/services/files.serv
 import FolderView from "./FolderView.jsx";
 import RessourcesActicityModal from "@/components/courses/RessourcesActicityModal.jsx";
 import CourseGradebook from "@/components/courses/CourseGradebook.jsx";
+import ParticipantsList from "@/components/courses/ParticipantsList.jsx";
+import { useAuth } from "@/hooks/useAuth";
 import VueVideos from "./VueVideos.jsx";
 import { useUserRole } from "@/hooks/useUserRole";
 import { userRole, isStaffRole } from "@/services/user.service";
@@ -314,6 +316,7 @@ export default function CourseDetail({ cours = defaultCours, onRetour }) {
   const [newSectionName, setNewSectionName] = useState("");
   const [isCreatingSection, setIsCreatingSection] = useState(false);
   const { role: currentRole } = useUserRole();
+  const { user } = useAuth();
   const [selectedVideo, setSelectedVideo] = useState(null);
 
   // Notes personnelles du cours (une par ressource), gardées sur cet ordinateur
@@ -525,12 +528,10 @@ export default function CourseDetail({ cours = defaultCours, onRetour }) {
         setGrades([]);
       }
 
-      // 🟤 Appel 7: Participants du cours (pour TEACHER)
+      // 🟤 Appel 7: Participants du cours (tout le monde ; emails réservés aux enseignants)
       try {
-        if (isStaffRole(userRole())) {
-          const participantsData = await getParticipantsByCourse(cours.id);
-          setParticipants(participantsData || []);
-        }
+        const participantsData = await getParticipantsByCourse(cours.id);
+        setParticipants(participantsData || []);
       } catch (participantsError) {
         console.error("Erreur lors du chargement des participants:", participantsError);
         setParticipants([]);
@@ -778,17 +779,11 @@ export default function CourseDetail({ cours = defaultCours, onRetour }) {
                     <Badge variant="secondary">{participants.length}</Badge>
                   )}
                 </div>
-                {participants.length > 0 ? (
-                  <ul className="divide-y divide-border">
-                    {participants.map((participant) => (
-                      <li key={participant.id} className="py-3 text-sm text-foreground/90 font-medium font-sans break-words">
-                        {participant.fullname}
-                      </li>
-                    ))}
-                  </ul>
-                ) : (
-                  <p className="text-sm text-muted-foreground font-sans">Aucun participant trouvé pour ce cours.</p>
-                )}
+                <ParticipantsList
+                  participants={participants}
+                  currentMoodleUserId={user?.moodleUserId}
+                  isTeacher={isStaffRole(userRole())}
+                />
               </CardContent>
             </Card>
           </div>

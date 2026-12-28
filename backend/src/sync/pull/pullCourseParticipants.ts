@@ -2,8 +2,18 @@
 import { moodleFetch } from "../../config/moodleApi.js";
 import type { PullStep } from "../types.js";
 import type { MoodleEnrolledUser } from "../../types/moodle.js";
+import { STAFF_ROLES } from "../../types/auth.js";
+import { TEACHER_SHORTNAMES } from "../../services/moodleRole.service.js";
 
-export const pullCourseParticipants: PullStep = async ({ prisma, token, emitter }) => {
+/** Rôle du participant dans le cours ; null si Moodle n'a pas donné ses rôles */
+const courseRoleOf = (user: MoodleEnrolledUser): string | null => {
+  if (!user.roles?.length) return null;
+  return user.roles.some((r) => TEACHER_SHORTNAMES.has(r.shortname)) ? "TEACHER" : "STUDENT";
+};
+
+export const pullCourseParticipants: PullStep = async ({ prisma, token, emitter, role }) => {
+  // Un étudiant voit les noms et photos (comme sur Moodle), pas les adresses email
+  const keepEmails = (STAFF_ROLES as readonly string[]).includes(role);
   emitter.emit("progress", { step: "PULL", entity: "participants", status: "start" });
 
   const enrollments = await prisma.courseEnrollment.findMany({ where: { syncEnabled: true } });
@@ -35,15 +45,17 @@ export const pullCourseParticipants: PullStep = async ({ prisma, token, emitter 
           },
           update: {
             fullname: user.fullname,
-            email: user.email ?? null,
+            email: keepEmails ? user.email ?? null : null,
             profileImageUrl: user.profileimageurl ?? null,
+            role: courseRoleOf(user),
           },
           create: {
             courseId: localCourse.id,
             moodleUserId: user.id,
             fullname: user.fullname,
-            email: user.email ?? null,
+            email: keepEmails ? user.email ?? null : null,
             profileImageUrl: user.profileimageurl ?? null,
+            role: courseRoleOf(user),
           }
         });
         pulled++;

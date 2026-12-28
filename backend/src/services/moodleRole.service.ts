@@ -21,7 +21,7 @@ import type { Role } from "../types/auth.js";
 import type { MoodleEnrolledUser, MoodleSiteInfo, MoodleUserCourse } from "../types/moodle.js";
 
 /** Shortnames Moodle standard (et usuels) donnant des droits enseignant */
-const TEACHER_SHORTNAMES = new Set(["editingteacher", "teacher", "manager", "coursecreator"]);
+export const TEACHER_SHORTNAMES = new Set(["editingteacher", "teacher", "manager", "coursecreator"]);
 
 /** Options d'administration de cours qui ne sont accordées qu'au personnel enseignant */
 const TEACHER_ADMIN_OPTIONS = new Set(["update", "gradebook"]);

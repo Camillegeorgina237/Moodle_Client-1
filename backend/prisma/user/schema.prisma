@@ -439,8 +439,12 @@ model CourseParticipant {
   courseId        Int
   moodleUserId    Int
   fullname        String
+  // Gardé seulement dans la base d'un enseignant : un étudiant n'a pas à stocker
+  // l'adresse des autres inscrits (ordinateur partagé, base copiée…).
   email           String?
   profileImageUrl String?
+  // Rôle dans CE cours, d'après Moodle : "TEACHER" | "STUDENT" (null : inconnu)
+  role            String?
 
   course          Course   @relation(fields: [courseId], references: [id], onDelete: Cascade)
   
