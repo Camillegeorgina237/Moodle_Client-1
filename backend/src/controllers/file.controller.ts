@@ -8,6 +8,13 @@ import { getUserMediaDir } from "../utils/storage.js";
 import fs from "fs";
 import { createMediaReadStream, readMediaFile } from "../utils/mediaCrypto.js";
 
+// Types que le navigateur exécute comme une page (HTML, SVG, XML). Ouverts dans un onglet de
+// l'application, ils pourraient lire la session. Même règle : frontend/src/utils/file.utils.js
+const ACTIVE_CONTENT = /html|xml|xsl|svg/i;
+const OFFICE_DOCUMENT = /^application\/vnd\.openxmlformats-/i; // docx, xlsx, pptx : sans danger
+const isActiveContent = (mimeType: string): boolean =>
+  ACTIVE_CONTENT.test(mimeType) && !OFFICE_DOCUMENT.test(mimeType);
+
 const VERIFY_BEFORE_SEND_BYTES = 64 * 1024 * 1024;
 import { pipeline } from "stream/promises";
 
@@ -42,9 +49,12 @@ export const serveFile: RequestHandler = async (req, res) => {
   const baseDir = getUserMediaDir(email);
   const fullPath = path.join(baseDir, status.localPath);
 
-  res.setHeader("Content-Type", file.mimeType || "application/octet-stream");
+  const mimeType = file.mimeType || "application/octet-stream";
+  const isActive = isActiveContent(mimeType);
+  res.setHeader("Content-Type", isActive ? "application/octet-stream" : mimeType);
+  res.setHeader("X-Content-Type-Options", "nosniff"); // le navigateur ne devine pas un autre type
   // "inline" essaie d'afficher dans le navigateur (ex: PDF), "attachment" force le téléchargement
-  res.setHeader("Content-Disposition", `inline; filename="${encodeURIComponent(file.filename)}"`);
+  res.setHeader("Content-Disposition", `${isActive ? "attachment" : "inline"}; filename="${encodeURIComponent(file.filename)}"`);
   
   // Déchiffrement : jusqu'à 64 Mo, le fichier est vérifié (tag GCM) AVANT l'envoi ;
   // au-delà, il est déchiffré à la volée et le flux est coupé s'il a été altéré.

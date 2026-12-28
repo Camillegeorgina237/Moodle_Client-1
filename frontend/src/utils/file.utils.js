@@ -149,5 +149,23 @@ export function formatStorage(bytes, lang = "fr") {
   return `${new Intl.NumberFormat(lang, { maximumFractionDigits: digits }).format(value)} ${units[i]}`;
 }
 
+// Types que le navigateur exécute comme une page (HTML, SVG, XML).
+// Même règle : backend/src/controllers/file.controller.ts
+const ACTIVE_CONTENT = /html|xml|xsl|svg/i;
+const OFFICE_DOCUMENT = /^application\/vnd\.openxmlformats-/i; // docx, xlsx, pptx : sans danger
+
+/** Le navigateur exécuterait-il ce fichier s'il était ouvert dans un onglet ? */
+export function isActiveContent(mimeType = "") {
+  return ACTIVE_CONTENT.test(mimeType) && !OFFICE_DOCUMENT.test(mimeType);
+}
+
+/**
+ * Une adresse blob: appartient à l'application : une page HTML ouverte ainsi pourrait lire
+ * la session. Ces fichiers perdent leur type, le navigateur les télécharge.
+ */
+export function toSafeBlob(blob) {
+  return isActiveContent(blob.type) ? new Blob([blob], { type: "application/octet-stream" }) : blob;
+}
+
 /** Taille maximale d'un fichier envoyé au backend local (backend/src/middlewares/upload.ts) */
 export const MAX_UPLOAD_BYTES = 500 * 1024 * 1024;

@@ -18,6 +18,7 @@ import { parseSubmissionText } from "@/services/assignments.service";
 import { downloadFile, serveFile } from "@/services/files.service";
 import { toast } from "sonner";
 import { notifyError } from "@/utils/errors";
+import { isActiveContent } from "@/utils/file.utils";
 import {
   formValues, gradingProgress, isDirty, nextToGrade, parseGrade, reusableComments,
 } from "@/utils/gradingQueue";
@@ -101,7 +102,9 @@ export function TeacherGradePage({ assignment, submission: startSubmission, grad
       try { await downloadFile(file.id); } catch { /* déjà sur l'ordinateur */ }
       const url = await serveFile(file.id);
       const isPdf = file.mimeType?.includes("pdf") || file.filename?.toLowerCase().endsWith(".pdf");
-      const isImage = file.mimeType?.startsWith("image/") || /\.(png|jpe?g|gif|webp)$/i.test(file.filename || "");
+      // SVG, HTML : envoyés en téléchargement (jamais exécutés), donc pas d'aperçu
+      const isImage = !isActiveContent(file.mimeType) &&
+        (file.mimeType?.startsWith("image/") || /\.(png|jpe?g|gif|webp)$/i.test(file.filename || ""));
       setPreview({ url, filename: file.filename, isPdf, isImage, submissionId: currentId });
     } catch (err) {
       notifyError(err, "Le fichier n'a pas pu être ouvert");
