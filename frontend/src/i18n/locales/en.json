@@ -598,5 +598,28 @@
       "reason": "Wrong Moodle username or password",
       "hint": "Use the same credentials as on the school's Moodle site."
     }
+  },
+  "search": {
+    "title": "Search",
+    "description": "Find a course, an assignment, a file or a page.",
+    "open": "Search",
+    "short": "Search…",
+    "placeholder": "Course, assignment, file…",
+    "esc": "Esc",
+    "loading": "Loading…",
+    "empty": "No results for “{{query}}”",
+    "emptyHint": "Only courses synced to this computer are searched.",
+    "due": "due {{date}}",
+    "offline": "available offline",
+    "onMoodle": "on Moodle",
+    "hintMove": "move",
+    "hintOpen": "open",
+    "hintOffline": "Works offline too",
+    "groups": {
+      "pages": "Go to",
+      "courses": "Courses",
+      "assignments": "Assignments",
+      "files": "Files"
+    }
   }
 }

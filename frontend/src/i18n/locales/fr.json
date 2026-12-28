@@ -598,5 +598,28 @@
       "reason": "Identifiant ou mot de passe Moodle incorrect",
       "hint": "Utilisez les mêmes identifiants que sur le site Moodle de l'école."
     }
+  },
+  "search": {
+    "title": "Recherche",
+    "description": "Cherchez un cours, un devoir, un fichier ou une page.",
+    "open": "Rechercher",
+    "short": "Rechercher…",
+    "placeholder": "Cours, devoir, fichier…",
+    "esc": "Échap",
+    "loading": "Chargement…",
+    "empty": "Aucun résultat pour « {{query}} »",
+    "emptyHint": "Seuls les cours synchronisés sur cet ordinateur sont cherchés.",
+    "due": "à rendre le {{date}}",
+    "offline": "disponible hors ligne",
+    "onMoodle": "sur Moodle",
+    "hintMove": "naviguer",
+    "hintOpen": "ouvrir",
+    "hintOffline": "Marche aussi hors ligne",
+    "groups": {
+      "pages": "Aller à",
+      "courses": "Cours",
+      "assignments": "Devoirs",
+      "files": "Fichiers"
+    }
   }
 }
