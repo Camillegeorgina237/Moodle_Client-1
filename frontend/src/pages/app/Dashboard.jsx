@@ -10,6 +10,7 @@ import { AlertTriangle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { errorText } from "@/utils/errors";
 import { Skeleton } from "@/components/ui/skeleton";
+import ResumeStrip from "@/components/reader/ResumeStrip";
 
 export default function Dashboard() {
   const { t } = useTranslation();
@@ -91,6 +92,8 @@ export default function Dashboard() {
             <Button size="sm" variant="outline" onClick={loadDashboardData}>{t("common.retry")}</Button>
           </div>
         )}
+
+        <ResumeStrip />
 
         <div className="flex flex-col xl:flex-row gap-6 xl:gap-8 items-start">
           <div className="w-full xl:w-[350px] shrink-0 xl:sticky xl:top-24">

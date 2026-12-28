@@ -132,22 +132,13 @@ export default function Assignment() {
   if (isTeacher && correctionCible && devoirActuel) {
     return (
       <TeacherGradePage
+        key={correctionCible.submission?.id}
         assignment={devoirActuel}
         submission={correctionCible.submission}
-        studentName={correctionCible.studentName}
         gradableQueue={correctionCible.gradableQueue || []}
-        onRetour={() => setCorrectionCible(null)}
-        onNavigate={(target) =>
-          setCorrectionCible((prev) => ({
-            ...prev,
-            submission: target.submission,
-            studentName: target.studentName,
-            participant: target.participant,
-          }))
-        }
-        onSaved={() => {
+        onRetour={(changed) => {
           setCorrectionCible(null);
-          fetchData();
+          if (changed) fetchData();
         }}
       />
     );

@@ -1,6 +1,7 @@
 {
-  "watch": ["src"],
+  "watch": ["src", "prisma/master/generated/index.d.ts", "prisma/user/generated/index.d.ts"],
   "ext": "ts,json",
-  "ignore": ["data/", "prisma/*/generated/", "src/**/*.test.ts", "src/**/*.test.js"],
+  "ignore": ["data/", "src/**/*.test.ts", "src/**/*.test.js"],
+  "delay": 2000,
   "exec": "tsx src/server.ts"
 }

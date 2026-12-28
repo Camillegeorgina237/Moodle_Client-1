@@ -9,7 +9,8 @@ import {
   Eye,
 } from "lucide-react";
 import { getFileIcon, formatFileSize } from "@/utils/file.utils.js";
-import { downloadFile, serveFile } from "@/services/files.service.js";
+import { downloadFile } from "@/services/files.service.js";
+import { useOpenFile } from "@/hooks/useOpenFile";
 import { loadDownloadedFiles, saveDownloadedFiles } from "@/utils/downloads";
 import { notifyError } from "@/utils/errors";
 
@@ -59,6 +60,7 @@ function FileItem({ file, onDownload, onOpen, isDownloaded }) {
 
 // ─── Vue principale des dossiers ──────────────────────────────────────────
 export default function FolderView({ folder, onRetour, downloadedFiles = new Set() }) {
+  const openFile = useOpenFile();
   const [localDownloadedFiles, setLocalDownloadedFiles] = useState(() => {
     return new Set([...downloadedFiles, ...loadDownloadedFiles()]);
   });
@@ -104,15 +106,7 @@ export default function FolderView({ folder, onRetour, downloadedFiles = new Set
         return;
       }
       
-      const blobUrl = await serveFile(fileId);
-      
-      // Ouvrir le fichier dans un nouvel onglet
-      window.open(blobUrl, '_blank');
-      
-      // Nettoyer l'URL blob après un court délai
-      setTimeout(() => {
-        window.URL.revokeObjectURL(blobUrl);
-      }, 1000);
+      await openFile({ id: fileId, filename: file.filename ?? file.name, mimeType: file.mimeType ?? file.mimetype });
     } catch (error) {
       console.error("Erreur lors de l'ouverture:", error);
       notifyError(error, "Le fichier n'a pas pu être ouvert");
