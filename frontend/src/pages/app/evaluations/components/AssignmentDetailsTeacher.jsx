@@ -209,7 +209,7 @@ export function AssignmentDetailsTeacher({
   };
 
   const openGrade = (row) => {
-    if (!row.submission || row.state === "DRAFT" || row.state === "NONE") return;
+    if (!row?.submission || row.state === "DRAFT" || row.state === "NONE") return;
     onOpenGrade?.({
       submission: row.submission,
       studentName: row.studentName,
@@ -236,6 +236,16 @@ export function AssignmentDetailsTeacher({
             {assignment.course?.title || assignment.course?.shortName}
           </p>
         </div>
+        <div className="flex flex-wrap gap-2 shrink-0">
+        {pendingCount > 0 && (
+          <Button
+            className="rounded-xl"
+            onClick={() => openGrade(gradableQueue.find((r) => r.state === "SUBMITTED"))}
+          >
+            <PenLine className="w-4 h-4 mr-2" />
+            Corriger les copies ({pendingCount} à évaluer)
+          </Button>
+        )}
         <Button
           variant="outline"
           className="rounded-xl border-border shrink-0"
@@ -249,6 +259,7 @@ export function AssignmentDetailsTeacher({
           )}
           Tout télécharger
         </Button>
+        </div>
       </div>
 
       {loading && (

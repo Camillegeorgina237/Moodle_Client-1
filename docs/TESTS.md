@@ -27,7 +27,7 @@ Les bases sont de vraies bases chiffrées, créées dans un dossier temporaire. 
 
 | Dossier | Ce qui est vérifié |
 |---|---|
-| `ecrans/` | Choix du profil (photo, liste rechargée), connexion, mot de passe oublié, création de profil, session expirée, hors ligne, recherche Ctrl+K, rappels, stockage, page Synchronisation, notes personnelles, participants, progression d'un cours, export du calendrier, lecteur PDF et vidéo (reprise, « Revenir au début », téléchargement) et bloc « Reprendre » |
+| `ecrans/` | Choix du profil (photo, liste rechargée), connexion, mot de passe oublié, création de profil, session expirée, hors ligne, recherche Ctrl+K, rappels, stockage, page Synchronisation, notes personnelles, participants, progression d'un cours, export du calendrier, lecteur PDF et vidéo (reprise, « Revenir au début », téléchargement) et bloc « Reprendre », correction en série (copie suivante, brouillons gardés, confirmation avant de quitter, note hors barème) |
 | `router/` | Pages protégées et droits par rôle |
 | `services/` | Devoirs, notes, cours, calendrier, progression de la synchro |
 | `utils/` | Client d'API, fichiers, langue, thème, traductions FR/EN complètes, fichier .ics (format, repli des lignes, échéances choisies) |

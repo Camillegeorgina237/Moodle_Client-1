@@ -19,7 +19,7 @@ Navigateur (React)  ──►  Backend local (Express, :5000)  ──►  Serveu
 |---|---|
 | Consulter ses cours, ressources, dossiers et liens hors ligne | Créer un cours et ses sections hors ligne (il en devient enseignant sur Moodle) |
 | Préparer un devoir en brouillon (texte et fichiers, vidéos comprises), puis le remettre | Ajouter des activités : devoir, ressource, dossier, lien, vidéos comprises |
-| Voir ses notes et les commentaires de correction | Noter les copies et laisser un commentaire |
+| Voir ses notes et les commentaires de correction | Corriger les copies en série (suivante à évaluer, commentaires réutilisables, raccourcis clavier) |
 | Cocher les activités terminées et suivre sa progression dans chaque cours | Voir le carnet de notes du cours (élèves × devoirs) |
 | Recevoir des rappels la veille et 2 h avant une échéance | Voir les participants du cours, emails compris |
 | Ajouter ses échéances à son calendrier (fichier .ics) | |
@@ -344,7 +344,7 @@ docs/                   récapitulatif et rapport de travail
 
 ## Documentation
 
-- `docs/FONCTIONNALITES.md` : les fonctionnalités ajoutées depuis la refonte de l'interface (photo de profil, recherche Ctrl+K, rappels, export .ics, stockage, page Synchronisation, notes personnelles, vidéos, participants, progression des cours, lanceur, reprise de lecture), avec routes, fichiers, migrations et tests
+- `docs/FONCTIONNALITES.md` : les fonctionnalités ajoutées depuis la refonte de l'interface (photo de profil, recherche Ctrl+K, rappels, export .ics, stockage, page Synchronisation, notes personnelles, vidéos, participants, progression des cours, lanceur, reprise de lecture, correction en série), avec routes, fichiers, migrations et tests
 - `docs/RECAPITULATIF_Migration_Synchro.md` : ce qui a été fait sur la migration TypeScript et la synchronisation, expliqué simplement (problèmes, causes, méthode, solutions)
 - `docs/RAPPORT_DanielKiki.md` : le même travail en détail technique (fichiers, commits, tests, défauts connus)
 - `backend/docs/SYNC_CORE_dev.md` : fonctionnement du moteur de synchronisation
