@@ -68,6 +68,12 @@ export const ENDPOINTS = {
     removeLocal:  (fileId) => `/files/${id(fileId)}/local`, // DELETE : retire la copie hors ligne
   },
 
+  notes: {
+    root:   "/notes",                                        // GET ?courseId= : notes personnelles
+    module: (moduleId) => `/notes/modules/${id(moduleId)}`,  // PUT { content } ; texte vide = suppression
+    byId:   (noteId) => `/notes/${id(noteId)}`,              // DELETE
+  },
+
   sync: {
     start:    "/sync/start",
     status:   "/sync/status",

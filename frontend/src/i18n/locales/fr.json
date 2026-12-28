@@ -619,7 +619,8 @@
       "pages": "Aller à",
       "courses": "Cours",
       "assignments": "Devoirs",
-      "files": "Fichiers"
+      "files": "Fichiers",
+      "notes": "Notes personnelles"
     }
   },
   "reminders": {
@@ -740,5 +741,36 @@
       "profile": "Le profil local est incomplet. Reconnectez-vous.",
       "generic": "Une erreur est survenue pendant la synchronisation. Réessayez ; si elle revient, transmettez les détails à l'équipe."
     }
+  },
+  "notes": {
+    "pageTitle": "Notes personnelles",
+    "pageSubtitle": "Vos notes sur les ressources des cours. Elles restent sur cet ordinateur et ne sont jamais envoyées à Moodle.",
+    "searchPlaceholder": "Chercher dans mes notes…",
+    "loadError": "Impossible de charger vos notes",
+    "emptyTitle": "Aucune note pour l'instant",
+    "emptyHint": "Dans un cours, cliquez sur l'icône carnet à côté d'une ressource pour y écrire ce que vous voulez retenir.",
+    "goToCourses": "Aller à mes cours",
+    "noMatch": "Aucune note ne contient « {{query}} ».",
+    "noCourse": "Sans cours",
+    "openCourse": "Ouvrir le cours",
+    "updated": "Modifiée le {{date}}",
+    "orphanBadge": "Ressource retirée de Moodle",
+    "orphanHint": "Cette ressource n'existe plus sur Moodle. Votre note est gardée en lecture ; vous pouvez la supprimer.",
+    "private": "visible seulement par vous",
+    "placeholder": "Ce que vous voulez retenir, les questions à poser, les pages à revoir…",
+    "fieldLabel": "Note sur {{name}}",
+    "saving": "Enregistrement…",
+    "saved": "Enregistrée sur cet ordinateur",
+    "typing": "Modification…",
+    "autosave": "Enregistrement automatique",
+    "saveError": "La note n'a pas pu être enregistrée",
+    "delete": "Supprimer la note",
+    "deleted": "Note supprimée",
+    "deleteError": "La note n'a pas pu être supprimée",
+    "done": "Terminé",
+    "add": "Ajouter une note sur {{name}}",
+    "open": "Voir ma note sur {{name}}",
+    "addShort": "Ajouter une note",
+    "openShort": "Voir ma note"
   }
 }

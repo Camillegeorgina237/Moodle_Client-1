@@ -1,4 +1,4 @@
-import { useEffect, useState, useRef } from "react";
+import { useCallback, useEffect, useMemo, useState, useRef } from "react";
 import { toast } from "sonner";
 import { useNavigate } from "react-router-dom";
 import { PATHS } from "@/router/paths";
@@ -52,6 +52,10 @@ import ErrorState from "@/components/feedback/ErrorState";
 import { notifyError } from "@/utils/errors";
 import { Skeleton } from "@/components/ui/skeleton";
 import PageHeader from "@/components/layout/PageHeader";
+import NoteEditor from "@/components/notes/NoteEditor";
+import { NoteButton, NotePreview } from "@/components/notes/NoteButton";
+import { CourseNotesContext } from "@/components/notes/courseNotes";
+import { listNotes } from "@/services/notes.service";
 
 // ─── Icône colorée selon le type de ressource ─────────────────────────────────
 function ContentIcon({ type, isDownloaded }) {
@@ -155,10 +159,12 @@ function ContentItem({ item, onFolderClick, onFileDownload, onFileOpen, download
               </Badge>
             )}
           </div>
+          <NotePreview item={item} />
         </div>
       </div>
 
-      <div className="flex-shrink-0 flex items-center justify-end">
+      <div className="flex-shrink-0 flex items-center justify-end gap-1.5">
+        <NoteButton item={item} />
         {item.type === 'file' && (
           <Button
             onClick={handleFileAction}
@@ -310,6 +316,10 @@ export default function CourseDetail({ cours = defaultCours, onRetour }) {
   const { role: currentRole } = useUserRole();
   const [selectedVideo, setSelectedVideo] = useState(null);
 
+  // Notes personnelles du cours (une par ressource), gardées sur cet ordinateur
+  const [notes, setNotes] = useState([]);
+  const [noteTarget, setNoteTarget] = useState(null);
+
   // Refs pour le scroll vers chaque section
   const detailsRef = useRef(null);
   const sectionRefs = useRef({});
@@ -435,6 +445,32 @@ export default function CourseDetail({ cours = defaultCours, onRetour }) {
   useEffect(() => {
     loadCourseData();
   }, [cours?.id]);
+
+  useEffect(() => {
+    if (!coursData?.id) return;
+    let cancelled = false;
+    listNotes(coursData.id)
+      .then((list) => { if (!cancelled) setNotes(list); })
+      .catch(() => {}); // sans notes, le cours reste utilisable
+    return () => { cancelled = true; };
+  }, [coursData?.id]);
+
+  const notesByModule = useMemo(() => new Map(notes.map((n) => [n.moduleId, n])), [notes]);
+  const openNote = useCallback((item) => {
+    setNoteTarget({
+      moduleId: item.moduleId,
+      title: item.nom,
+      subtitle: coursData?.title || coursData?.titre,
+      note: notesByModule.get(item.moduleId) ?? null,
+    });
+  }, [coursData, notesByModule]);
+  const onNoteChange = useCallback((note) => {
+    setNotes((prev) => {
+      const others = prev.filter((n) => n.moduleId !== noteTarget?.moduleId);
+      return note ? [note, ...others] : others;
+    });
+  }, [noteTarget]);
+  const notesContext = useMemo(() => ({ byModule: notesByModule, openNote }), [notesByModule, openNote]);
 
   // ─── Sauvegarder les fichiers téléchargés dans localStorage ────────────────
   useEffect(() => {
@@ -678,6 +714,7 @@ export default function CourseDetail({ cours = defaultCours, onRetour }) {
               </Card>
 
               {/* ── Sections dépliables ── */}
+              <CourseNotesContext.Provider value={notesContext}>
               {displaySections.length > 0 ? (
                 displaySections.map((section) => {
                   const ref = (el) => {
@@ -711,6 +748,8 @@ export default function CourseDetail({ cours = defaultCours, onRetour }) {
                   </CardContent>
                 </Card>
               )}
+              </CourseNotesContext.Provider>
+              <NoteEditor target={noteTarget} onOpenChange={(open) => { if (!open) setNoteTarget(null); }} onChange={onNoteChange} />
 
               {/* ── Bouton Ajouter une section (enseignant, cours local) ── */}
               {canAddSection && (
