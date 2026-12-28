@@ -8,6 +8,7 @@ const router = Router();
 router.post("/start",          sync.startSync); // Lancer une sync
 router.get("/status",            sync.getSyncStatus); // Synchros en cours pour ce user
 router.get("/logs",            sync.getSyncLogs); // Historique
+router.get("/pending",         sync.getPendingItems); // Modifications pas encore envoyées
 router.get("/:id/progress",   sync.getSyncProgress); // Stream SSE
 
 export default router;

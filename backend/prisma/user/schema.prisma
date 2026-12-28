@@ -50,6 +50,9 @@ model LocalUser {
   moodleUserId       Int?
   // Photo de profil locale (data URL d'une image de 256 px, 64 Ko max), jamais envoyée à Moodle
   avatar             String?
+  // Dernier nom complet vu sur Moodle : la synchro ne remplace le nom local que si
+  // le nom a changé SUR MOODLE depuis (sinon une modification locale serait écrasée).
+  serverName         String?
 
   // Révocation des JWT : augmente au logout et au changement de mot de passe.
   // authenticate refuse tout JWT dont la version ("tv") est différente.
@@ -250,10 +253,50 @@ model Module {
   folderResources FolderResource[]
   externalUrls    ExternalUrl[]
   assignments     Assignment[]
+  personalNote    PersonalNote?
+  completion      ModuleCompletion?
 
   @@index([courseId])
   @@index([sectionId])
   @@index([sync_status])
+}
+
+// Achèvement d'une activité par l'étudiant (case « Terminé »).
+// tracking : 0 = pas de suivi sur Moodle (case gardée sur cet ordinateur, jamais envoyée),
+//            1 = manuel (l'étudiant coche, envoyé à Moodle à la synchro),
+//            2 = automatique (Moodle décide : lecture seule).
+model ModuleCompletion {
+  id          Int        @id @default(autoincrement())
+  moduleId    Int        @unique
+  tracking    Int        @default(0)
+  completed   Boolean    @default(false)
+  completedAt Int?       // timestamp Unix
+  sync_status SyncStatus @default(SYNCED)
+  updatedAt   DateTime   @updatedAt
+
+  module Module @relation(fields: [moduleId], references: [id], onDelete: Cascade)
+
+  @@index([sync_status])
+}
+
+// ─────────────────────────────────────────────────────────────
+// NOTES PERSONNELLES (jamais envoyées à Moodle)
+// ─────────────────────────────────────────────────────────────
+
+// Une note par ressource du cours (module). Si la ressource disparaît de Moodle,
+// la note reste (moduleId à NULL) avec le nom de la ressource et du cours recopiés.
+model PersonalNote {
+  id          Int      @id @default(autoincrement())
+  moduleId    Int?     @unique
+  content     String
+  moduleName  String
+  courseTitle String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  module      Module?  @relation(fields: [moduleId], references: [id], onDelete: SetNull)
+
+  @@index([updatedAt])
 }
 
 // ─────────────────────────────────────────────────────────────
@@ -415,8 +458,12 @@ model CourseParticipant {
   courseId        Int
   moodleUserId    Int
   fullname        String
+  // Gardé seulement dans la base d'un enseignant : un étudiant n'a pas à stocker
+  // l'adresse des autres inscrits (ordinateur partagé, base copiée…).
   email           String?
   profileImageUrl String?
+  // Rôle dans CE cours, d'après Moodle : "TEACHER" | "STUDENT" (null : inconnu)
+  role            String?
 
   course          Course   @relation(fields: [courseId], references: [id], onDelete: Cascade)
   

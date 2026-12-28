@@ -5,6 +5,7 @@
 //   activeSyncs  : syncId → état    — état et events de chaque sync (pour SSE + replay)
 
 import type { RequestHandler, Response } from "express";
+import { listPendingItems } from "../sync/pending.js";
 import { getAuthContext } from "../middlewares/authenticate.js";
 import { v4 as uuidv4 } from "uuid";
 import { SyncEngine } from "../sync/engine.js";
@@ -163,7 +164,12 @@ export const getSyncLogs: RequestHandler = async (req, res) => {
     orderBy: { startedAt: "desc" },
     take:    50,
   });
-  res.json({ logs });
+  // Un journal resté « RUNNING » alors qu'aucune synchro ne tourne : le backend a été
+  // arrêté en pleine synchro. On l'affiche comme interrompu (au lieu de « en cours » pour toujours).
+  const running = runningSyncs.has(auth.user.email);
+  res.json({
+    logs: logs.map((log) => (log.status === "RUNNING" && !running ? { ...log, status: "INTERRUPTED" } : log)),
+  });
 };
 
 // ─── GET /api/sync/status ────────────────────────────────────
@@ -193,4 +199,12 @@ const _broadcast = (syncId: string, event: SseEventName, data: unknown): void =>
   for (const client of sync.clients) {
     client.write(message);
   }
+};
+
+// ─── GET /api/sync/pending ───────────────────────────────────
+// Modifications locales pas encore envoyées à Moodle (envoyées à la prochaine synchro)
+
+export const getPendingItems: RequestHandler = async (req, res) => {
+  const auth = getAuthContext(req);
+  res.json({ items: await listPendingItems(auth.prisma) });
 };

@@ -68,10 +68,22 @@ export const ENDPOINTS = {
     removeLocal:  (fileId) => `/files/${id(fileId)}/local`, // DELETE : retire la copie hors ligne
   },
 
+  notes: {
+    root:   "/notes",                                        // GET ?courseId= : notes personnelles
+    module: (moduleId) => `/notes/modules/${id(moduleId)}`,  // PUT { content } ; texte vide = suppression
+    byId:   (noteId) => `/notes/${id(noteId)}`,              // DELETE
+  },
+
+  completion: {
+    progress: "/completion/progress",                                   // GET ?courseId= : avancement par cours
+    module:   (moduleId) => `/completion/modules/${id(moduleId)}`,      // PUT { completed } : case « Terminé »
+  },
+
   sync: {
     start:    "/sync/start",
     status:   "/sync/status",
     logs:     "/sync/logs",
+    pending:  "/sync/pending",   // GET : modifications pas encore envoyées à Moodle
     progress: (syncId) => `/sync/${id(syncId)}/progress`,
   },
 };

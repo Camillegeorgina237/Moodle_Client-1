@@ -138,7 +138,8 @@ export const createCourseLocally = async (
         courseId: course.id,
         moodleUserId: user.moodleUserId || -1,
         fullname: user.name,
-        email: user.email
+        email: user.email,
+        role: "TEACHER",
       }
     });
     
@@ -244,11 +245,30 @@ export const getLocalEventsByCourse = async (prisma: UserDb, localCourseId: numb
   });
 };
 
-export const getLocalParticipantsByCourse = async (prisma: UserDb, localCourseId: number) => {
-  return prisma.courseParticipant.findMany({
+/**
+ * Participants d'un cours : enseignants d'abord, puis par nom.
+ * L'email n'est renvoyé qu'au personnel enseignant (includeEmail).
+ */
+export const getLocalParticipantsByCourse = async (
+  prisma: UserDb,
+  localCourseId: number,
+  { includeEmail = false }: { includeEmail?: boolean } = {},
+) => {
+  const participants = await prisma.courseParticipant.findMany({
     where: { courseId: localCourseId },
-    orderBy: { fullname: "asc" }
+    orderBy: { fullname: "asc" },
   });
+  const rank = (role: string | null) => (role === "TEACHER" ? 0 : 1);
+  return participants
+    .sort((a, b) => rank(a.role) - rank(b.role))
+    .map((p) => ({
+      id:              p.id,
+      moodleUserId:    p.moodleUserId,
+      fullname:        p.fullname,
+      profileImageUrl: p.profileImageUrl,
+      role:            p.role,
+      ...(includeEmail && { email: p.email }),
+    }));
 };
 
 
@@ -266,6 +286,7 @@ export const getLocalSectionsByCourse = async (prisma: UserDb, localCourseId: nu
           folderResources: { include: { files: true } },
           externalUrls:    true,
           assignments:     true,
+          completion:      true,
         },
       },
     },

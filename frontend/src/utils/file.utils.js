@@ -166,3 +166,6 @@ export function isActiveContent(mimeType = "") {
 export function toSafeBlob(blob) {
   return isActiveContent(blob.type) ? new Blob([blob], { type: "application/octet-stream" }) : blob;
 }
+
+/** Taille maximale d'un fichier envoyé au backend local (backend/src/middlewares/upload.ts) */
+export const MAX_UPLOAD_BYTES = 500 * 1024 * 1024;

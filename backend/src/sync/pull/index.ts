@@ -10,6 +10,7 @@ import { pullExternalUrls }            from "./pullExternalUrls.js";
 import { pullAssignments }             from "./pullAssignments.js";
 import { pullAssignmentSubmissions }   from "./pullAssignmentSubmissions.js";
 import { pullGrades }                  from "./pullGrades.js";
+import { pullCompletion }              from "./pullCompletion.js";
 import type { PullResult, SyncContext } from "../types.js";
 
 export const pullAll = async (ctx: SyncContext): Promise<PullResult> => {
@@ -41,6 +42,7 @@ export const pullAll = async (ctx: SyncContext): Promise<PullResult> => {
 
   // 5. Notes
   add(await pullGrades(ctx));
+  add(await pullCompletion(ctx)); // après la structure : les activités doivent exister
 
   return { pulled, conflicts };
 };

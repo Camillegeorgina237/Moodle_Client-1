@@ -126,9 +126,9 @@ export class SyncEngine extends EventEmitter {
       const pushErrors: PushError[] = [];
 
       // Compteurs pour progression incrémentale
-      const pullSteps = ["profile", "courses", "courseParticipants", "calendarEvents", "courseStructure", "fileResources", "folderResources", "externalUrls", "assignments", "assignmentSubmissions", "grades"]; // 11
+      const pullSteps = ["profile", "courses", "courseParticipants", "calendarEvents", "courseStructure", "fileResources", "folderResources", "externalUrls", "assignments", "assignmentSubmissions", "grades", "completion"]; // 12
       // Doit refléter exactement les étapes de pushAll (push/index.ts), sinon la progression dépasse 30 %
-      const pushSteps = ["profile", "calendarEvents", "assignmentSubmissions", "assignmentGrades", "courses", "modules"]; // 6
+      const pushSteps = ["profile", "calendarEvents", "assignmentSubmissions", "assignmentGrades", "courses", "modules", "completion"]; // 7
       let pullCompletedCount = 0;
       let pushCompletedCount = 0;
 
@@ -254,6 +254,7 @@ export class SyncEngine extends EventEmitter {
       "assignments": "des devoirs",
       "assignmentSubmissions": "des remises",
       "grades": "des notes",
+      "completion": "de la progression",
       "assignmentGrades": "des notes de devoir"
     };
     return labels[entity] || entity;

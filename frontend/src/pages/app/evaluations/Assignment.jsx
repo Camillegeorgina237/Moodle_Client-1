@@ -3,7 +3,8 @@ import { useNavigate, useParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import PageHeader from "@/components/layout/PageHeader";
 import { PATHS } from "@/router/paths";
-import { Search, CheckCircle, ListTodo, ClipboardCheck, RefreshCw, ArrowLeft, BookOpen } from "lucide-react";
+import { Search, CheckCircle, ListTodo, ClipboardCheck, RefreshCw, ArrowLeft, BookOpen, CalendarPlus } from "lucide-react";
+import CalendarExportDialog from "@/components/calendar/CalendarExportDialog";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import {
@@ -206,10 +207,22 @@ export default function Assignment() {
         title={t("assignmentsPage.title")}
         subtitle={isTeacher ? t("assignmentsPage.introTeacher") : t("assignmentsPage.introStudent")}
         actions={
-          <Button variant="ghost" onClick={fetchData} disabled={loading} className="bg-white/25 text-inherit hover:bg-white/35 hover:text-inherit border-0 h-11 rounded-full px-5 gap-2">
-            <RefreshCw className={`w-4 h-4 ${loading ? "animate-spin" : ""}`} />
-            {t("common.refresh")}
-          </Button>
+          <div className="flex flex-wrap gap-2">
+            {!isTeacher && (
+              <CalendarExportDialog
+                trigger={(open) => (
+                  <Button variant="ghost" onClick={open} className="bg-white/25 text-inherit hover:bg-white/35 hover:text-inherit border-0 h-11 rounded-full px-5 gap-2">
+                    <CalendarPlus className="w-4 h-4" />
+                    {t("calendarExport.button")}
+                  </Button>
+                )}
+              />
+            )}
+            <Button variant="ghost" onClick={fetchData} disabled={loading} className="bg-white/25 text-inherit hover:bg-white/35 hover:text-inherit border-0 h-11 rounded-full px-5 gap-2">
+              <RefreshCw className={`w-4 h-4 ${loading ? "animate-spin" : ""}`} />
+              {t("common.refresh")}
+            </Button>
+          </div>
         }
       />
 

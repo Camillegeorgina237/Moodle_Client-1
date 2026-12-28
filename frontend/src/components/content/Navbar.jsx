@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { NavLink, useNavigate, useLocation } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { PATHS } from "@/router/paths";
@@ -13,7 +13,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import {
   RefreshCw, ChevronDown, User as UserIcon, LogOut, Loader2, AlertCircle, CheckCircle2, Settings,
-  Menu, X, LayoutDashboard, BookOpen, ClipboardList, FolderOpen, Search,
+  Menu, X, LayoutDashboard, BookOpen, ClipboardList, FolderOpen, Search, History, NotebookPen,
 } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
 import MainLogo from "@/components/custom/MainLogo";
@@ -24,7 +24,7 @@ import { useUserRole } from "@/hooks";
 import LanguagePicker from "@/components/simple/LanguagePicker";
 import ThemePicker from "@/components/simple/ThemePicker";
 import SyncStatusBadge from "@/components/simple/SyncStatusBadge";
-import { SYNC_DONE_EVENT } from "@/config/events";
+import { SYNC_DONE_EVENT, SYNC_FAILED_EVENT, SYNC_REQUEST_EVENT } from "@/config/events";
 import { avatarColorFrom, initialsFrom } from "@/utils/avatar";
 import { notifyError } from "@/utils/errors";
 import GlobalSearch from "@/components/search/GlobalSearch";
@@ -86,6 +86,8 @@ export function Navbar() {
   const goToHome = () => navigate(PATHS.app.dashboard);
   const goToProfile = () => navigate(PATHS.app.profile);
   const goToSettings = () => navigate(PATHS.app.settings);
+  const goToSync = () => navigate(PATHS.app.sync);
+  const goToNotes = () => navigate(PATHS.app.notes);
   const goToLogin = () => navigate(PATHS.auth.login);
 
   const roleLabel = role === "teacher" ? t("nav.teacher") : role === "admin" ? t("nav.admin") : t("nav.student");
@@ -172,6 +174,7 @@ export function Navbar() {
           unsubscribe();
         },
         onError: (err) => {
+          window.dispatchEvent(new Event(SYNC_FAILED_EVENT));
           setSyncError(err?.message || t("nav.syncUnknownError"));
           setSyncPhase("ERROR");
           setIsSyncing(false);
@@ -188,7 +191,7 @@ export function Navbar() {
   };
 
   const desktopLinkClass = ({ isActive }) =>
-    `px-3.5 py-2 text-sm font-medium rounded-lg transition-colors ${
+    `px-2.5 xl:px-3.5 py-2 text-sm font-medium whitespace-nowrap rounded-lg transition-colors ${
       isActive
         ? "text-accent-foreground bg-accent shadow-sm ring-1 ring-primary/25"
         : "text-muted-foreground hover:text-foreground hover:bg-muted"
@@ -201,10 +204,20 @@ export function Navbar() {
         : "text-foreground hover:bg-muted"
     }`;
 
+
+  // Une page (ex. « Synchronisation ») peut demander une synchro : on la lance ici,
+  // pour garder une seule barre de progression.
+  const handleSyncRef = useRef(handleSync);
+  handleSyncRef.current = handleSync;
+  useEffect(() => {
+    const onRequest = () => { if (!isSyncing) handleSyncRef.current(); };
+    window.addEventListener(SYNC_REQUEST_EVENT, onRequest);
+    return () => window.removeEventListener(SYNC_REQUEST_EVENT, onRequest);
+  }, [isSyncing]);
   return (
     <div className="flex flex-col relative z-50">
       <nav className="w-full h-16 bg-card/95 backdrop-blur border-b border-border px-4 sm:px-6 flex items-center justify-between gap-3 shadow-sm">
-        <div className="flex items-center gap-2 lg:gap-8 min-w-0">
+        <div className="flex items-center gap-2 lg:gap-4 xl:gap-8 min-w-0">
           {/* Bouton du menu mobile */}
           <Button
             variant="ghost"
@@ -228,7 +241,7 @@ export function Navbar() {
           </button>
 
           {/* Liens desktop */}
-          <div className="hidden lg:flex items-center gap-1.5">
+          <div className="hidden lg:flex items-center gap-0.5 xl:gap-1.5">
             {NAV_ITEMS.map(({ to, labelKey, end }) => (
               <NavLink key={to} to={to} end={end} className={desktopLinkClass}>
                 {t(labelKey)}
@@ -283,7 +296,7 @@ export function Navbar() {
             </span>
           </Button>
 
-          <div className="h-6 w-px bg-border hidden lg:block"></div>
+          <div className="h-6 w-px bg-border hidden xl:block"></div>
 
           <div className="hidden lg:flex items-center gap-1">
             <ThemePicker />
@@ -314,6 +327,14 @@ export function Navbar() {
               <DropdownMenuItem onClick={goToProfile} className="cursor-pointer gap-2 py-2 text-foreground focus:bg-accent focus:text-accent-foreground rounded-md">
                 <UserIcon className="h-4 w-4" />
                 <span>{t("nav.profile")}</span>
+              </DropdownMenuItem>
+              <DropdownMenuItem onClick={goToNotes} className="cursor-pointer gap-2 py-2 text-foreground focus:bg-accent focus:text-accent-foreground rounded-md">
+                <NotebookPen className="h-4 w-4" />
+                <span>{t("notes.pageTitle")}</span>
+              </DropdownMenuItem>
+              <DropdownMenuItem onClick={goToSync} className="cursor-pointer gap-2 py-2 text-foreground focus:bg-accent focus:text-accent-foreground rounded-md">
+                <History className="h-4 w-4" />
+                <span>{t("syncPage.title")}</span>
               </DropdownMenuItem>
               <DropdownMenuItem onClick={goToSettings} className="cursor-pointer gap-2 py-2 text-foreground focus:bg-accent focus:text-accent-foreground rounded-md">
                 <Settings className="h-4 w-4" />

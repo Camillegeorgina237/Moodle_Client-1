@@ -1,4 +1,4 @@
-import { useEffect, useState, useRef } from "react";
+import { useCallback, useEffect, useMemo, useState, useRef } from "react";
 import { toast } from "sonner";
 import { useNavigate } from "react-router-dom";
 import { PATHS } from "@/router/paths";
@@ -43,6 +43,13 @@ import { downloadFile, getAllLocalFiles, serveFile } from "@/services/files.serv
 import FolderView from "./FolderView.jsx";
 import RessourcesActicityModal from "@/components/courses/RessourcesActicityModal.jsx";
 import CourseGradebook from "@/components/courses/CourseGradebook.jsx";
+import ParticipantsList from "@/components/courses/ParticipantsList.jsx";
+import { CompletionToggle } from "@/components/courses/CompletionToggle.jsx";
+import CourseProgressCard from "@/components/courses/CourseProgressCard.jsx";
+import { CourseCompletionContext } from "@/components/courses/courseCompletion";
+import { setModuleCompletion } from "@/services/completion.service";
+import { completionMode, completionsFromSections, computeProgress } from "@/utils/progress";
+import { useAuth } from "@/hooks/useAuth";
 import VueVideos from "./VueVideos.jsx";
 import { useUserRole } from "@/hooks/useUserRole";
 import { userRole, isStaffRole } from "@/services/user.service";
@@ -52,6 +59,10 @@ import ErrorState from "@/components/feedback/ErrorState";
 import { notifyError } from "@/utils/errors";
 import { Skeleton } from "@/components/ui/skeleton";
 import PageHeader from "@/components/layout/PageHeader";
+import NoteEditor from "@/components/notes/NoteEditor";
+import { NoteButton, NotePreview } from "@/components/notes/NoteButton";
+import { CourseNotesContext } from "@/components/notes/courseNotes";
+import { listNotes } from "@/services/notes.service";
 
 // ─── Icône colorée selon le type de ressource ─────────────────────────────────
 function ContentIcon({ type, isDownloaded }) {
@@ -155,10 +166,13 @@ function ContentItem({ item, onFolderClick, onFileDownload, onFileOpen, download
               </Badge>
             )}
           </div>
+          <NotePreview item={item} />
         </div>
       </div>
 
-      <div className="flex-shrink-0 flex items-center justify-end">
+      <div className="flex-shrink-0 flex items-center justify-end gap-1.5">
+        <CompletionToggle item={item} />
+        <NoteButton item={item} />
         {item.type === 'file' && (
           <Button
             onClick={handleFileAction}
@@ -308,7 +322,15 @@ export default function CourseDetail({ cours = defaultCours, onRetour }) {
   const [newSectionName, setNewSectionName] = useState("");
   const [isCreatingSection, setIsCreatingSection] = useState(false);
   const { role: currentRole } = useUserRole();
+  const { user } = useAuth();
   const [selectedVideo, setSelectedVideo] = useState(null);
+
+  // Notes personnelles du cours (une par ressource), gardées sur cet ordinateur
+  const [notes, setNotes] = useState([]);
+  const [noteTarget, setNoteTarget] = useState(null);
+
+  // Cases « Terminé » cochées depuis l'ouverture du cours (par-dessus ce qu'a renvoyé le backend)
+  const [completionOverrides, setCompletionOverrides] = useState(() => new Map());
 
   // Refs pour le scroll vers chaque section
   const detailsRef = useRef(null);
@@ -415,6 +437,7 @@ export default function CourseDetail({ cours = defaultCours, onRetour }) {
       const backendSections = sectionsResponse.sections || [];
       const transformedSections = formatSectionsForUI(backendSections);
       setSections(transformedSections);
+      setCompletionOverrides(new Map());
       toast.success("Section créée");
     } catch (error) {
       console.error("Erreur lors de la création de la section:", error);
@@ -435,6 +458,65 @@ export default function CourseDetail({ cours = defaultCours, onRetour }) {
   useEffect(() => {
     loadCourseData();
   }, [cours?.id]);
+
+  useEffect(() => {
+    if (!coursData?.id) return;
+    let cancelled = false;
+    listNotes(coursData.id)
+      .then((list) => { if (!cancelled) setNotes(list); })
+      .catch(() => {}); // sans notes, le cours reste utilisable
+    return () => { cancelled = true; };
+  }, [coursData?.id]);
+
+  const notesByModule = useMemo(() => new Map(notes.map((n) => [n.moduleId, n])), [notes]);
+  const openNote = useCallback((item) => {
+    setNoteTarget({
+      moduleId: item.moduleId,
+      title: item.nom,
+      subtitle: coursData?.title || coursData?.titre,
+      note: notesByModule.get(item.moduleId) ?? null,
+    });
+  }, [coursData, notesByModule]);
+  const onNoteChange = useCallback((note) => {
+    setNotes((prev) => {
+      const others = prev.filter((n) => n.moduleId !== noteTarget?.moduleId);
+      return note ? [note, ...others] : others;
+    });
+  }, [noteTarget]);
+  const notesContext = useMemo(() => ({ byModule: notesByModule, openNote }), [notesByModule, openNote]);
+
+  // ─── Progression (étudiant) ────────────────────────────────────────────────
+  const isStudent = String(currentRole || "").toLowerCase() === "student";
+  const completions = useMemo(() => {
+    const map = completionsFromSections(sections);
+    for (const [moduleId, value] of completionOverrides) map.set(moduleId, value);
+    return map;
+  }, [sections, completionOverrides]);
+  const progress = useMemo(() => computeProgress(completions), [completions]);
+
+  const toggleCompletion = useCallback(async (moduleId) => {
+    const current = completions.get(moduleId);
+    const mode = completionMode(current, progress.tracked);
+    if (mode !== "manual" && mode !== "local") return;
+    const optimistic = { ...current, moduleId, completed: !current?.completed, pending: mode === "manual" };
+    setCompletionOverrides((prev) => new Map(prev).set(moduleId, optimistic));
+    try {
+      const saved = await setModuleCompletion(moduleId, optimistic.completed);
+      setCompletionOverrides((prev) => new Map(prev).set(moduleId, saved));
+    } catch (error) {
+      setCompletionOverrides((prev) => {
+        const next = new Map(prev);
+        if (current) next.set(moduleId, current); else next.delete(moduleId);
+        return next;
+      });
+      notifyError(error, "La progression n'a pas pu être enregistrée");
+    }
+  }, [completions, progress.tracked]);
+
+  const completionContext = useMemo(
+    () => ({ enabled: isStudent, tracked: progress.tracked, completions, toggle: toggleCompletion }),
+    [isStudent, progress.tracked, completions, toggleCompletion],
+  );
 
   // ─── Sauvegarder les fichiers téléchargés dans localStorage ────────────────
   useEffect(() => {
@@ -472,6 +554,7 @@ export default function CourseDetail({ cours = defaultCours, onRetour }) {
         // Transformer les sections en structure pour l'interface
         const transformedSections = formatSectionsForUI(backendSections);
         setSections(transformedSections);
+        setCompletionOverrides(new Map());
       } catch (sectionsError) {
         console.error("Erreur lors du chargement des sections:", sectionsError);
         setSections([]);
@@ -489,12 +572,10 @@ export default function CourseDetail({ cours = defaultCours, onRetour }) {
         setGrades([]);
       }
 
-      // 🟤 Appel 7: Participants du cours (pour TEACHER)
+      // 🟤 Appel 7: Participants du cours (tout le monde ; emails réservés aux enseignants)
       try {
-        if (isStaffRole(userRole())) {
-          const participantsData = await getParticipantsByCourse(cours.id);
-          setParticipants(participantsData || []);
-        }
+        const participantsData = await getParticipantsByCourse(cours.id);
+        setParticipants(participantsData || []);
       } catch (participantsError) {
         console.error("Erreur lors du chargement des participants:", participantsError);
         setParticipants([]);
@@ -633,6 +714,8 @@ export default function CourseDetail({ cours = defaultCours, onRetour }) {
 
             {/* Contenu principal */}
             <div className="flex-1 min-w-0 flex flex-col gap-4">
+              <CourseCompletionContext.Provider value={completionContext}>
+              {isStudent && <CourseProgressCard progress={progress} />}
 
               {/* ── Carte Détails du cours ── */}
               <Card
@@ -678,6 +761,7 @@ export default function CourseDetail({ cours = defaultCours, onRetour }) {
               </Card>
 
               {/* ── Sections dépliables ── */}
+              <CourseNotesContext.Provider value={notesContext}>
               {displaySections.length > 0 ? (
                 displaySections.map((section) => {
                   const ref = (el) => {
@@ -711,6 +795,9 @@ export default function CourseDetail({ cours = defaultCours, onRetour }) {
                   </CardContent>
                 </Card>
               )}
+              </CourseNotesContext.Provider>
+              </CourseCompletionContext.Provider>
+              <NoteEditor target={noteTarget} onOpenChange={(open) => { if (!open) setNoteTarget(null); }} onChange={onNoteChange} />
 
               {/* ── Bouton Ajouter une section (enseignant, cours local) ── */}
               {canAddSection && (
@@ -739,17 +826,11 @@ export default function CourseDetail({ cours = defaultCours, onRetour }) {
                     <Badge variant="secondary">{participants.length}</Badge>
                   )}
                 </div>
-                {participants.length > 0 ? (
-                  <ul className="divide-y divide-border">
-                    {participants.map((participant) => (
-                      <li key={participant.id} className="py-3 text-sm text-foreground/90 font-medium font-sans break-words">
-                        {participant.fullname}
-                      </li>
-                    ))}
-                  </ul>
-                ) : (
-                  <p className="text-sm text-muted-foreground font-sans">Aucun participant trouvé pour ce cours.</p>
-                )}
+                <ParticipantsList
+                  participants={participants}
+                  currentMoodleUserId={user?.moodleUserId}
+                  isTeacher={isStaffRole(userRole())}
+                />
               </CardContent>
             </Card>
           </div>

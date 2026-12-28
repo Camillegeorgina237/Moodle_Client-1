@@ -3,6 +3,7 @@ import type { RequestHandler } from "express";
 import { getAuthContext, requireMoodleToken } from "../middlewares/authenticate.js";
 import { errorMessage, statusOf } from "../utils/errors.js";
 import * as courseService from "../services/course.service.js";
+import { STAFF_ROLES } from "../types/auth.js";
 
 // ─── ONLINE ──────────────────────────────────────────────────
 
@@ -130,6 +131,7 @@ export const getLocalEvents: RequestHandler = async (req, res) => {
 
 export const getLocalParticipants: RequestHandler = async (req, res) => {
   const auth = getAuthContext(req);
-  const participants = await courseService.getLocalParticipantsByCourse(auth.prisma, Number(req.params.id));
+  const includeEmail = (STAFF_ROLES as readonly string[]).includes(auth.user.role);
+  const participants = await courseService.getLocalParticipantsByCourse(auth.prisma, Number(req.params.id), { includeEmail });
   res.json({ participants });
 };

@@ -1,5 +1,7 @@
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { Link } from "react-router-dom";
+import { PATHS } from "@/router/paths";
 import { Cloud, CloudOff } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
 import { getSyncLogs } from "@/services/sync.service";
@@ -52,10 +54,12 @@ export default function SyncStatusBadge({ className = "", full = false }) {
   const Icon = isMoodleOnline ? Cloud : CloudOff;
 
   return (
-    <div
+    <Link
+      to={PATHS.app.sync}
       role="status"
+      aria-label={`${state}. ${syncText}. ${t("syncPage.openHistory")}`}
       title={`${state}. ${syncText}${lastSync ? ` (${lastSync.toLocaleString(locale)})` : ""}`}
-      className={`items-center gap-2 rounded-full border px-3 py-1.5 text-xs font-medium whitespace-nowrap ${
+      className={`items-center gap-2 rounded-full border px-3 py-1.5 text-xs font-medium whitespace-nowrap transition-colors hover:brightness-95 dark:hover:brightness-125 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
         isMoodleOnline
           ? "border-success/30 bg-success/10 text-success"
           : "border-warning/40 bg-warning/10 text-warning"
@@ -64,6 +68,6 @@ export default function SyncStatusBadge({ className = "", full = false }) {
       <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
       <span className="font-semibold">{state}</span>
       <span className={full ? "text-foreground" : "hidden xl:inline text-foreground"}>{syncText}</span>
-    </div>
+    </Link>
   );
 }

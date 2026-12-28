@@ -153,6 +153,8 @@ Deux façons de l'installer :
 core_calendar_create_calendar_events          local_offline_sync_create_courses
 core_calendar_delete_calendar_events          local_offline_sync_create_module
 core_calendar_get_calendar_events             local_offline_sync_update_own_profile
+core_completion_get_activities_completion_status
+core_completion_update_activity_completion_status_manually
 core_course_get_contents                      mod_assign_get_assignments
 core_course_get_courses                       mod_assign_get_submission_status
 core_course_get_user_administration_options   mod_assign_get_submissions
@@ -163,6 +165,8 @@ core_webservice_get_site_info                 mod_folder_get_folders_by_courses
 enrol_self_enrol_user                         mod_resource_get_resources_by_courses
 gradereport_user_get_grade_items              mod_url_get_urls_by_courses
 ```
+
+Pour la progression des cours (cases « Terminé »), l'achèvement doit être activé sur le site (*Fonctions avancées > Activer le suivi d'achèvement*) et dans chaque cours. Sinon, les cases restent sur l'ordinateur de l'étudiant.
 
 Une fonction manquante n'empêche pas la synchronisation, mais l'action concernée échoue avec `Access control exception`, et l'application l'affiche.
 

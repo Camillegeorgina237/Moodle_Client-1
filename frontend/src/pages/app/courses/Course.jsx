@@ -10,6 +10,7 @@ import PageHeader from "@/components/layout/PageHeader";
 import apiClient from "@/client/apiClient";
 import CreateCourseModal from "@/components/courses/ModalFormCreationCours";
 import { getCatalogueOnline } from "@/services/courses.service";
+import { getCourseProgress } from "@/services/completion.service";
 import { userRole, isStaffRole } from "@/services/user.service";
 import { useLocation, useNavigate, useParams } from "react-router-dom";
 import { PATHS } from "@/router/paths";
@@ -64,7 +65,8 @@ function CourseMonogram({ cours }) {
 }
 
 // ─── Carte cours (dans la liste) ──────────────────────────────────────────────
-function CourseCard({ cours, onClick, isExplorer = false }) {
+function CourseCard({ cours, onClick, isExplorer = false, progress }) {
+  const percent = progress?.total ? Math.round((progress.done / progress.total) * 100) : null;
   const imageUrl = cours.imageUrl || (isExplorer ? defaultCourseImage : null);
 
   return (
@@ -84,6 +86,24 @@ function CourseCard({ cours, onClick, isExplorer = false }) {
       <CardContent className="p-4">
         <p className="text-sm font-bold text-foreground mb-0.5 line-clamp-2">{cours.title}</p>
         <p className="text-xs text-muted-foreground truncate">{cours.categoryName}</p>
+        {percent !== null && (
+          <div className="mt-3">
+            <div className="mb-1 flex items-center justify-between text-[11px] text-muted-foreground tabular-nums">
+              <span>{progress.done} / {progress.total} activités</span>
+              <span className={percent === 100 ? "font-semibold text-success" : "font-semibold text-foreground"}>{percent} %</span>
+            </div>
+            <div
+              role="progressbar"
+              aria-label={`Progression : ${cours.title}`}
+              aria-valuemin={0}
+              aria-valuemax={100}
+              aria-valuenow={percent}
+              className="h-1.5 overflow-hidden rounded-full bg-muted"
+            >
+              <div className={`h-full rounded-full ${percent === 100 ? "bg-success" : "bg-primary"}`} style={{ width: `${percent}%` }} />
+            </div>
+          </div>
+        )}
       </CardContent>
     </Card>
   );
@@ -99,6 +119,8 @@ function EspaceCours({ onOuvrirCours }) {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
+  // Avancement par cours (étudiant) : { [courseId]: { total, done } }
+  const [progressByCourse, setProgressByCourse] = useState({});
 
   // ─── Charger les données au montage du composant ────────────────────
   useEffect(() => {
@@ -122,6 +144,13 @@ function EspaceCours({ onOuvrirCours }) {
         setCoursInscrits([]);
         // Ne pas bloquer si les cours locaux échouent, mais c'est critique
         setError(localError);
+      }
+
+      // Progression de l'étudiant (cases « Terminé ») - optionnel
+      if (!isStaffRole(userRole())) {
+        getCourseProgress()
+          .then((list) => setProgressByCourse(Object.fromEntries(list.map((p) => [p.courseId, p]))))
+          .catch(() => setProgressByCourse({}));
       }
 
       // 🟢 Appel 2: Récupérer le catalogue complet (Moodle) - optionnel (mode en ligne)
@@ -284,7 +313,7 @@ function EspaceCours({ onOuvrirCours }) {
             <Separator className="mb-4" />
             <div className={GRID_CLASS}>
               {inscrits.map((c, index) => (
-                <CourseCard key={`enrolled-${c.id || index}`} cours={c} onClick={() => onOuvrirCours(c)} />
+                <CourseCard key={`enrolled-${c.id || index}`} cours={c} progress={progressByCourse[c.id]} onClick={() => onOuvrirCours(c)} />
               ))}
             </div>
           </div>

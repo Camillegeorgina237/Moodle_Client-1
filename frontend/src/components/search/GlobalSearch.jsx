@@ -3,7 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import {
   Search, BookOpen, ClipboardList, FileText, LayoutDashboard, FolderOpen,
-  User as UserIcon, Settings, CornerDownLeft, Loader2,
+  User as UserIcon, Settings, CornerDownLeft, Loader2, History, NotebookPen, StickyNote,
 } from "lucide-react";
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { PATHS } from "@/router/paths";
@@ -11,6 +11,7 @@ import { useUserRole } from "@/hooks";
 import { getAllLocalCourses } from "@/services/courses.service";
 import { getAllAssignments, getTeacherAssignments } from "@/services/assignments.service";
 import { getAllLocalFiles } from "@/services/files.service";
+import { listNotes } from "@/services/notes.service";
 import { highlightParts, scoreText, splitTerms } from "@/utils/search";
 
 const MAX_PER_GROUP = 6;
@@ -21,6 +22,8 @@ const PAGES = [
   { key: "assignments", to: PATHS.app.assignment, labelKey: "nav.assignments", Icon: ClipboardList },
   { key: "media", to: PATHS.app.mediatheque, labelKey: "nav.mediatheque", Icon: FolderOpen },
   { key: "profile", to: PATHS.app.profile, labelKey: "nav.profile", Icon: UserIcon },
+  { key: "notes", to: PATHS.app.notes, labelKey: "notes.pageTitle", Icon: NotebookPen },
+  { key: "sync", to: PATHS.app.sync, labelKey: "syncPage.title", Icon: History },
   { key: "settings", to: PATHS.app.settings, labelKey: "settings.title", Icon: Settings },
 ];
 
@@ -66,12 +69,14 @@ export default function GlobalSearch({ open, onOpenChange }) {
       getAllLocalCourses(),
       isTeacher ? getTeacherAssignments(user) : getAllAssignments({ moodleUserId: user?.moodleUserId }),
       getAllLocalFiles(),
-    ]).then(([c, a, f]) => {
+      listNotes(),
+    ]).then(([c, a, f, n]) => {
       if (cancelled) return;
       setData((prev) => ({
         courses: c.status === "fulfilled" ? c.value || [] : prev?.courses || [],
         assignments: a.status === "fulfilled" ? a.value || [] : prev?.assignments || [],
         files: f.status === "fulfilled" ? f.value || [] : prev?.files || [],
+        notes: n.status === "fulfilled" ? n.value || [] : prev?.notes || [],
       }));
     });
     return () => { cancelled = true; };
@@ -84,7 +89,7 @@ export default function GlobalSearch({ open, onOpenChange }) {
   );
 }
 
-const EMPTY = { courses: [], assignments: [], files: [] };
+const EMPTY = { courses: [], assignments: [], files: [], notes: [] };
 
 function SearchPanel({ data, onClose }) {
   const { t, i18n } = useTranslation();
@@ -140,10 +145,18 @@ function SearchPanel({ data, onClose }) {
       to: `${PATHS.app.mediatheque}?q=${encodeURIComponent(f.filename)}`,
     }));
 
+    // Notes personnelles : on cherche aussi dans leur texte ; l'extrait montre le début
+    const notes = rank(source.notes || [], (n) => [n.moduleName, n.content]).map((n) => ({
+      id: `note-${n.id}`, Icon: StickyNote, title: n.moduleName,
+      meta: [n.courseTitle, n.content.replace(/\s+/g, " ").slice(0, 80)].filter(Boolean).join(" · "),
+      to: `${PATHS.app.notes}?open=${n.id}`,
+    }));
+
     return [
       { key: "courses", label: t("search.groups.courses"), items: courses },
       { key: "assignments", label: t("search.groups.assignments"), items: assignments },
       { key: "files", label: t("search.groups.files"), items: files },
+      { key: "notes", label: t("search.groups.notes"), items: notes },
       { key: "pages", label: t("search.groups.pages"), items: pages },
     ].filter((g) => g.items.length);
   }, [source, terms, t, i18n.language]);

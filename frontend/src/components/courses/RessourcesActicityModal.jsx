@@ -13,6 +13,7 @@ import {
   ClipboardList, Folder, File, Link, Calendar as CalendarIcon, X,
 } from "lucide-react";
 import { FileUploadZone } from "@/components/upload/FileUploadZone";
+import { MAX_UPLOAD_BYTES } from "@/utils/file.utils";
 import { uploadSuccess, uploadError } from "@/utils/uploadToast";
 import { addModule } from "@/services/courses.service";
 
@@ -250,9 +251,9 @@ export default function AddActivityModal({ open, onOpenChange, courseId, section
               <Label>Sélectionner des fichiers</Label>
               <FileUploadZone
                 multiple
-                maxFileSize={100 * 1024 * 1024}
+                maxFileSize={MAX_UPLOAD_BYTES}
                 title="Glissez-déposez des fichiers ici ou cliquez pour sélectionner"
-                hint="Taille maximale : 100 Mo"
+                hint="Documents, images, vidéos (MP4, MOV, MKV…) — 500 Mo max par fichier"
                 onFilesSelected={(files) => setFormTypeFiles("fichier", files)}
               />
               {selectedFiles.fichier?.length > 0 && (
@@ -311,7 +312,8 @@ export default function AddActivityModal({ open, onOpenChange, courseId, section
               <FileUploadZone
                 multiple
                 title="Glissez-déposez des fichiers ici ou cliquez pour sélectionner"
-                hint="Ajoutez des fichiers au dossier"
+                maxFileSize={MAX_UPLOAD_BYTES}
+                hint="Documents, images, vidéos — 500 Mo max par fichier"
                 onFilesSelected={(files) => setFormTypeFiles("dossier", files)}
               />
               {selectedFiles.dossier?.length > 0 && (
@@ -424,7 +426,8 @@ export default function AddActivityModal({ open, onOpenChange, courseId, section
               <FileUploadZone
                 multiple
                 title="Glissez-déposez des fichiers ici ou cliquez pour sélectionner"
-                hint="Ajoutez des fichiers supplémentaires pour le devoir"
+                maxFileSize={MAX_UPLOAD_BYTES}
+                hint="Documents, images, vidéos — 500 Mo max par fichier"
                 onFilesSelected={(files) => setFormTypeFiles("devoir", files)}
               />
               {selectedFiles.devoir?.length > 0 && (
