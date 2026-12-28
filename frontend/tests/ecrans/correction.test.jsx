@@ -102,4 +102,20 @@ describe("Correction en série", () => {
     expect(screen.getByText("La note doit être entre 0 et 20.")).toBeInTheDocument();
     expect(requetes).toHaveLength(0);
   });
+
+  it("n'affiche pas d'aperçu pour un SVG (il n'est jamais exécuté)", async () => {
+    URL.createObjectURL = vi.fn(() => "blob:svg");
+    URL.revokeObjectURL = vi.fn();
+    mockApi({
+      "POST /files/8/download": { file: { id: 8 } },
+      "GET /files/8/serve": { ok: true },
+    });
+    const queue = [copie(1, "Amina Tchoua", "SUBMITTED", {
+      submittedFiles: [{ id: 8, filename: "schema.svg", mimeType: "image/svg+xml" }],
+    })];
+    ouvrir(vi.fn(), queue);
+    fireEvent.click(screen.getByRole("button", { name: /schema\.svg/ }));
+    expect(await screen.findByText("Pas d'aperçu pour ce type de fichier.")).toBeInTheDocument();
+    expect(screen.queryByRole("img", { name: "schema.svg" })).not.toBeInTheDocument();
+  });
 });
