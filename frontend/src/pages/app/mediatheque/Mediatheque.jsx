@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import PageHeader from "@/components/layout/PageHeader";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
@@ -90,7 +91,13 @@ export default function Mediatheque() {
   const { isOnline } = useAuth();
   const [loading, setLoading] = useState(true);
   const [files, setFiles] = useState([]);
-  const [searchQuery, setSearchQuery] = useState("");
+  // ?q=… (venant de la recherche globale) pré-remplit le champ de recherche
+  const [searchParams] = useSearchParams();
+  const urlQuery = searchParams.get("q") ?? "";
+  const [searchQuery, setSearchQuery] = useState(urlQuery);
+  useEffect(() => {
+    if (urlQuery) setSearchQuery(urlQuery);
+  }, [urlQuery]);
   const [activeTypeFilter, setActiveTypeFilter] = useState("all");
   const [activeOfflineFilter, setActiveOfflineFilter] = useState("all");
   const [downloadingIds, setDownloadingIds] = useState(new Set());

@@ -13,7 +13,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import {
   RefreshCw, ChevronDown, User as UserIcon, LogOut, Loader2, AlertCircle, CheckCircle2, Settings,
-  Menu, X, LayoutDashboard, BookOpen, ClipboardList, FolderOpen,
+  Menu, X, LayoutDashboard, BookOpen, ClipboardList, FolderOpen, Search,
 } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
 import MainLogo from "@/components/custom/MainLogo";
@@ -27,6 +27,8 @@ import SyncStatusBadge from "@/components/simple/SyncStatusBadge";
 import { SYNC_DONE_EVENT } from "@/config/events";
 import { avatarColorFrom, initialsFrom } from "@/utils/avatar";
 import { notifyError } from "@/utils/errors";
+import GlobalSearch from "@/components/search/GlobalSearch";
+import { SEARCH_SHORTCUT_LABEL } from "@/utils/search";
 
 // Liens principaux, partagés entre la barre (desktop) et le menu mobile.
 // `end` : le tableau de bord (/app) n'est actif que sur sa propre page.
@@ -52,6 +54,19 @@ export function Navbar() {
   const [syncPhase, setSyncPhase] = useState("");
   const [syncError, setSyncError] = useState(null);
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [searchOpen, setSearchOpen] = useState(false);
+
+  // Ctrl+K (⌘K sur Mac) ouvre la recherche depuis n'importe quelle page de l'application
+  useEffect(() => {
+    const onKey = (e) => {
+      if ((e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        setSearchOpen((o) => !o);
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
 
   // Ferme le menu mobile à chaque changement de page.
   const [lastPath, setLastPath] = useState(location.pathname);
@@ -223,6 +238,29 @@ export function Navbar() {
         </div>
 
         <div className="flex items-center gap-2 sm:gap-3 shrink-0">
+          {/* Recherche globale : champ factice sur grand écran, icône sinon */}
+          <button
+            type="button"
+            onClick={() => setSearchOpen(true)}
+            aria-label={t("search.open")}
+            aria-keyshortcuts="Control+K Meta+K"
+            className="hidden 2xl:flex h-9 w-56 items-center gap-2 rounded-full border border-border bg-muted/60 pl-3 pr-1.5 text-sm text-muted-foreground transition-colors hover:border-primary/40 hover:bg-muted"
+          >
+            <Search className="h-4 w-4" />
+            <span className="flex-1 text-left">{t("search.short")}</span>
+            <kbd className="rounded-full border border-border bg-card px-2 py-0.5 text-[11px] font-medium">{SEARCH_SHORTCUT_LABEL}</kbd>
+          </button>
+          <Button
+            variant="ghost"
+            size="icon"
+            className="2xl:hidden rounded-full"
+            onClick={() => setSearchOpen(true)}
+            aria-label={t("search.open")}
+            title={`${t("search.open")} (${SEARCH_SHORTCUT_LABEL})`}
+          >
+            <Search className="h-5 w-5" />
+          </Button>
+
           {/* En ligne / hors ligne : texte dès la tablette, détail complet dans le menu mobile */}
           <SyncStatusBadge className="hidden sm:inline-flex" />
           <Button
@@ -388,6 +426,7 @@ export function Navbar() {
           </div>
         </div>
       </div>
+      <GlobalSearch open={searchOpen} onOpenChange={setSearchOpen} />
     </div>
   );
 }
