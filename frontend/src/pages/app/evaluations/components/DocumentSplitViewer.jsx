@@ -1,7 +1,9 @@
 import { X, FileText, ExternalLink } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { isActiveContent } from "@/utils/file.utils";
 
 function canEmbedInline(mimeType = "", filename = "") {
+  if (isActiveContent(mimeType)) return false; // SVG, HTML : téléchargement seulement
   const lower = filename.toLowerCase();
   if (mimeType.includes("pdf") || lower.endsWith(".pdf")) return true;
   if (mimeType.startsWith("image/")) return true;

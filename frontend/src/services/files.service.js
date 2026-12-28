@@ -1,6 +1,7 @@
 import apiClient from "@/client/apiClient";
 import { API_CONFIG } from "@/config/api.config";
 import { ENDPOINTS } from "@/config/endpoints";
+import { toSafeBlob } from "@/utils/file.utils";
 
 /**
  * Service pour gérer les fichiers
@@ -72,7 +73,7 @@ export async function serveFile(fileId) {
 
     // Créer un blob à partir de la réponse
     const blob = await response.blob();
-    const blobUrl = window.URL.createObjectURL(blob);
+    const blobUrl = window.URL.createObjectURL(toSafeBlob(blob));
     
     return blobUrl;
   } catch (error) {
