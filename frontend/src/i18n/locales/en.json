@@ -619,7 +619,8 @@
       "pages": "Go to",
       "courses": "Courses",
       "assignments": "Assignments",
-      "files": "Files"
+      "files": "Files",
+      "notes": "Personal notes"
     }
   },
   "reminders": {
@@ -740,5 +741,36 @@
       "profile": "The local profile is incomplete. Sign in again.",
       "generic": "Something went wrong during the sync. Try again; if it keeps happening, send the details to the team."
     }
+  },
+  "notes": {
+    "pageTitle": "Personal notes",
+    "pageSubtitle": "Your notes on course resources. They stay on this computer and are never sent to Moodle.",
+    "searchPlaceholder": "Search my notes…",
+    "loadError": "Couldn't load your notes",
+    "emptyTitle": "No notes yet",
+    "emptyHint": "In a course, click the notebook icon next to a resource to write down what you want to remember.",
+    "goToCourses": "Go to my courses",
+    "noMatch": "No note contains “{{query}}”.",
+    "noCourse": "No course",
+    "openCourse": "Open course",
+    "updated": "Edited {{date}}",
+    "orphanBadge": "Removed from Moodle",
+    "orphanHint": "This resource no longer exists on Moodle. Your note is kept read-only; you can delete it.",
+    "private": "only visible to you",
+    "placeholder": "What you want to remember, questions to ask, pages to review…",
+    "fieldLabel": "Note on {{name}}",
+    "saving": "Saving…",
+    "saved": "Saved on this computer",
+    "typing": "Editing…",
+    "autosave": "Saves automatically",
+    "saveError": "Couldn't save the note",
+    "delete": "Delete note",
+    "deleted": "Note deleted",
+    "deleteError": "Couldn't delete the note",
+    "done": "Done",
+    "add": "Add a note on {{name}}",
+    "open": "Open my note on {{name}}",
+    "addShort": "Add a note",
+    "openShort": "Open my note"
   }
 }

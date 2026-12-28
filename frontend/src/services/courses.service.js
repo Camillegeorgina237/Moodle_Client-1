@@ -406,6 +406,7 @@ export function formatSectionsForUI(sections) {
                     : "Fichier",
                   fileData: file,
                   resourceId: fileResource.id,
+                  moduleId: module.id, // note personnelle accrochée à la ressource
                 });
               });
             }
@@ -422,6 +423,7 @@ export function formatSectionsForUI(sections) {
               folderData: folderResource,
               folderId: folderResource.id,
               files: folderResource.files || [],
+              moduleId: module.id, // note personnelle accrochée à la ressource
             });
           });
         }
@@ -435,6 +437,7 @@ export function formatSectionsForUI(sections) {
               detail: "URL externe",
               urlData: externalUrl,
               url: externalUrl.externalUrl || externalUrl.url,
+              moduleId: module.id, // note personnelle accrochée à la ressource
             });
           });
         }
@@ -450,6 +453,7 @@ export function formatSectionsForUI(sections) {
               nom: assignment.name || "Devoir",
               detail: `Échéance: ${dueDate}`,
               assignmentData: assignment,
+              moduleId: module.id, // note personnelle accrochée à la ressource
             });
           });
         }

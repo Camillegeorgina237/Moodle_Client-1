@@ -16,6 +16,7 @@ export const PATHS = {
     profile:   "/app/profile",
     settings:  "/app/settings",
     sync:      "/app/sync",
+    notes:     "/app/notes",
     assignment: "/app/assignment",
     course:"/app/course",
     mediatheque: "/app/mediatheque",

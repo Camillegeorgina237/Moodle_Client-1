@@ -15,6 +15,7 @@ const api = {
   "GET /courses/1/assignments": { assignments: [{ id: 11, courseId: 1, name: "TP 1 : méthode de Newton", dueDate: 1798675200 }] },
   "GET /courses/2/assignments": { assignments: [] },
   "GET /files": { files: [{ id: 5, filename: "Cours_equations.pdf", fileSize: 204800, isDownloaded: true }] },
+  "GET /notes": { notes: [{ id: 3, moduleId: 103, moduleName: "Cours 2 : intégrales", courseTitle: "Analyse numérique", content: "Revoir la méthode de Simpson" }] },
   "GET /submissions": { submissions: [] },
   "GET /sync/logs": { logs: [] },
 };
@@ -77,6 +78,17 @@ describe("Recherche globale (Ctrl+K)", () => {
     const d2 = within(await screen.findByRole("dialog"));
     await user.type(d2.getByRole("combobox"), "equations");
     expect(await d2.findByRole("option", { name: /Cours_equations\.pdf/ })).toBeInTheDocument();
+  });
+
+  it("retrouve une note personnelle par son texte", async () => {
+    const user = userEvent.setup();
+    mockApi(api);
+    ouvrir();
+    await user.keyboard("{Control>}k{/Control}");
+    const dialog = within(await screen.findByRole("dialog"));
+    await user.type(dialog.getByRole("combobox"), "simpson");
+    await user.click(await dialog.findByRole("option", { name: /Cours 2 : intégrales/ }));
+    expect(screen.getByTestId("adresse")).toHaveTextContent("/app/notes");
   });
 
   it("dit clairement quand rien ne correspond", async () => {

@@ -11,6 +11,7 @@ const Dashboard = lazy(() => import("@/pages/app/Dashboard"));
 const Profile   = lazy(() => import("@/pages/app/Profile"));
 const Settings  = lazy(() => import("@/pages/app/Settings"));
 const SyncHistory = lazy(() => import("@/pages/app/SyncHistory"));
+const Notes = lazy(() => import("@/pages/app/Notes"));
 const Course = lazy(() => import("@/pages/app/courses/Course"));
 const Mediatheque = lazy(() => import("@/pages/app/mediatheque/Mediatheque"));
 // const UserList  = lazy(() => import("@/pages/app/users/UserList"));
@@ -30,6 +31,7 @@ export const appRoutes = [
   { path: PATHS.app.profile,      element: <Profile />    },
   { path: PATHS.app.settings,     element: <Settings />   },
   { path: PATHS.app.sync,         element: <SyncHistory /> },
+  { path: PATHS.app.notes,        element: <Notes /> },
   { path: `${PATHS.app.course}/:courseId?`, element: <Course />     },
   { path: `${PATHS.app.course}/catalogue/:serverId`, element: <Course /> },
   { path: PATHS.app.mediatheque,   element: <Mediatheque /> },
