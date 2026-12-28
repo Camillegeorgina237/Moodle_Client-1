@@ -76,13 +76,24 @@ describe("Token Moodle et téléchargements", () => {
   it("une adresse de fichier recopiée d'un autre serveur est ramenée sur Moodle", async () => {
     const { adresses } = await telecharger("http://pirate.test/webservice/pluginfile.php/1/a.pdf");
     expect(adresses).toHaveLength(1);
-    expect(adresses[0]).toMatch(/^http:\/\/moodle\.test\//);
+    expect(adresses[0]).toBe("http://moodle.test/webservice/pluginfile.php/1/a.pdf?token=test-moodle-token");
   });
 
-  // FAILLE CONNUE : une adresse sans pluginfile.php n'est pas ramenée sur Moodle (file.service.ts)
-  it.fails("n'est jamais envoyé à un autre serveur que Moodle", async () => {
-    const { adresses } = await telecharger("http://pirate.test/a.pdf");
-    expect(adresses.filter((a) => !a.startsWith("http://moodle.test/") && a.includes("test-moodle-token"))).toEqual([]);
+  it("n'est jamais envoyé à un autre serveur que Moodle", async () => {
+    for (const url of ["http://pirate.test/a.pdf", "http://moodle.test.pirate.test/a.pdf", "http://moodle.test@pirate.test/a.pdf", "http://moodle.test:8080/a.pdf"]) {
+      const { adresses } = await telecharger(url);
+      expect(adresses).toHaveLength(1);
+      expect(adresses[0]).not.toContain("test-moodle-token");
+    }
+  });
+
+  it("un échec interne ne montre pas le détail de l'erreur", async () => {
+    vi.stubGlobal("fetch", vi.fn(async () => { throw new Error("EACCES: /home/serveur/data/media"); }));
+    const p = await createTestProfile();
+    const f = await dbOf(p).localFile.create({ data: { filename: "a.pdf", moodleUrl: "http://moodle.test/pluginfile.php/1/d.pdf" } });
+    const res = await apiAs(p, "post", `/files/${f.id}/download`);
+    expect(res.status).toBe(502);
+    expect(JSON.stringify(res.body)).not.toContain("/home/serveur");
   });
 
   it("n'apparaît pas dans la réponse quand le téléchargement échoue", async () => {

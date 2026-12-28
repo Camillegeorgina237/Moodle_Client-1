@@ -16,6 +16,7 @@ import { FileUploadZone } from "@/components/upload/FileUploadZone";
 import { MAX_UPLOAD_BYTES } from "@/utils/file.utils";
 import { uploadSuccess, uploadError } from "@/utils/uploadToast";
 import { addModule } from "@/services/courses.service";
+import { isHttpUrl } from "@/utils/links";
 
 const ACTIVITES = [
   {
@@ -129,6 +130,10 @@ export default function AddActivityModal({ open, onOpenChange, courseId, section
       toast.error("L'URL externe est requise");
       return;
     }
+    if (formType === "url" && !isHttpUrl(formData.externalUrl.trim())) {
+      toast.error("L'adresse doit commencer par http:// ou https://");
+      return;
+    }
 
     if (!courseId || !sectionId) {
       toast.error("Impossible d'identifier le cours ou la section. Rechargez la page.");
@@ -152,7 +157,7 @@ export default function AddActivityModal({ open, onOpenChange, courseId, section
         modType,
         name: formData.name,
         intro: formData.description,
-        externalUrl: formData.externalUrl,
+        externalUrl: formData.externalUrl.trim(),
         files: selectedFiles[formType] || [],
       });
       uploadSuccess("Module créé avec succès");

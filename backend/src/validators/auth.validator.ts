@@ -3,6 +3,8 @@
 // Chaque fonction retourne { errors: string[] }
 // Les entrées viennent de req.body : typées unknown et vérifiées ici.
 
+import { isOptionalText } from "../utils/input.js";
+
 export interface ValidationResult {
   errors: string[];
 }
@@ -61,8 +63,17 @@ export const validateLogin = ({
   clientPassword?: unknown;
 }): ValidationResult => {
   const errors: string[] = [];
-  if (isBlank(username) && isBlank(email)) errors.push("username (or email) is required");
-  if (isMissing(clientPassword)) errors.push("clientPassword is required");
+  if (!isOptionalText(username) || !isOptionalText(email)) {
+    // Un objet deviendrait un filtre Prisma et échapperait à la limite d'essais du profil
+    errors.push("username and email must be text");
+  } else if (isBlank(username) && isBlank(email)) {
+    errors.push("username (or email) is required");
+  }
+  if (isMissing(clientPassword)) {
+    errors.push("clientPassword is required");
+  } else if (typeof clientPassword !== "string") {
+    errors.push("clientPassword must be text");
+  }
   return { errors };
 };
 

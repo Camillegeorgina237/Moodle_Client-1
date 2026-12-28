@@ -36,12 +36,24 @@ describe("Session et données gardées dans le navigateur", () => {
     expect(JSON.stringify({ ...localStorage })).not.toMatch(/token-secret|Awa|teacher/i);
   });
 
-  // FAILLE CONNUE : l'appel à /auth/logout est commenté dans AuthContext.jsx, le token reste valable
-  it.fails("la déconnexion ferme aussi la session côté backend", async () => {
+  it("la déconnexion ferme aussi la session côté backend", async () => {
     const { requetes, bouton } = await ouvrirSession();
     await userEvent.click(bouton);
     await screen.findByText("Personne");
-    await waitFor(() => expect(requetes.map((r) => r.cle)).toContain("POST /auth/logout"));
+    const requete = await waitFor(() => {
+      const trouvee = requetes.find((r) => r.cle === "POST /auth/logout");
+      expect(trouvee).toBeDefined();
+      return trouvee;
+    });
+    // Envoyée avec le token, même s'il est effacé juste après
+    expect(new Headers(requete.headers).get("Authorization")).toBe(`Bearer ${TOKEN}`);
+  });
+
+  it("la déconnexion marche même si le backend ne répond pas", async () => {
+    const { bouton } = await ouvrirSession({ "POST /auth/logout": () => { throw new TypeError("Failed to fetch"); } });
+    await userEvent.click(bouton);
+    await screen.findByText("Personne");
+    expect(localStorage.getItem("access_token")).toBeNull();
   });
 
   it("le token voyage dans l'en-tête, jamais dans l'adresse", async () => {

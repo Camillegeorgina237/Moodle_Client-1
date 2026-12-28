@@ -30,15 +30,10 @@ Les bases sont de vraies bases chiffrées, créées dans un dossier temporaire. 
 | `ecrans/` | Choix du profil, connexion, création de profil, session expirée, hors ligne |
 | `router/` | Pages protégées et droits par rôle |
 | `services/` | Devoirs, notes, cours, calendrier, progression de la synchro |
-| `securite/` | Déconnexion, token jamais dans une adresse |
+| `securite/` | Déconnexion, token jamais dans une adresse, liens `javascript:` refusés |
 | `utils/` | Client d'API, fichiers, langue, thème, traductions FR/EN complètes |
 
 Le navigateur est simulé par jsdom et le backend par `mockApi()`.
-
-## Failles connues (`it.fails`)
-
-Dans `securite/`, un test marqué `it.fails` décrit une protection **qui manque encore**. Il est compté comme réussi
-tant que la faille existe. Quand elle est corrigée, il devient rouge : remplacez alors `it.fails` par `it`.
 
 ## Ajouter un test
 

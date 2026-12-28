@@ -219,20 +219,17 @@ export function AuthProvider({ children }) {
   }, [navigate, refreshProfiles]);
 
   // --- Logout ---
+  //     Le backend annule le token (partout où ce profil est connecté). La requête part
+  //     avec le token actuel ; on n'attend pas la réponse pour déconnecter le navigateur.
   const logout = useCallback(async () => {
-    // try {
-    //   await apiClient.post(API_CONFIG.endpoints.logout);
-    // } catch {
-    //   // On déconnecte côté client même si le backend est inaccessible
-    // } finally {
-      clearToken();
-      setUser(null);
-      setLocalUser(null);
-      localStorage.removeItem("user_role");
-      // Liste rechargée : l'écran des profils montre le nom et la photo à jour
-      refreshProfiles();
-      navigate(PATHS.auth.login, { replace: true });
-    // }
+    apiClient.post(ENDPOINTS.auth.logout).catch(() => {});
+    clearToken();
+    setUser(null);
+    setLocalUser(null);
+    localStorage.removeItem("user_role");
+    // Liste rechargée : l'écran des profils montre le nom et la photo à jour
+    refreshProfiles();
+    navigate(PATHS.auth.login, { replace: true });
   }, [navigate, refreshProfiles]);
 
   return (

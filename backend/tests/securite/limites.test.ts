@@ -24,8 +24,7 @@ describe("Limites d'essais", () => {
     expect((await depuis("10.2.1.200", "/auth/login", { username: p.username, clientPassword: p.password })).status).toBe(429);
   });
 
-  // FAILLE CONNUE : même cause que l'identifiant objet de injections.test.ts
-  it.fails("un filtre à la place de l'identifiant ne contourne pas le compteur du profil", async () => {
+  it("un filtre à la place de l'identifiant ne contourne pas le compteur du profil", async () => {
     const p = await createTestProfile();
     const codes: number[] = [];
     for (let i = 0; i <= MAX; i++) {

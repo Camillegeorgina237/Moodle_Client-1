@@ -23,8 +23,7 @@ describe("Injection dans les requêtes à la base", () => {
     }
   });
 
-  // FAILLE CONNUE : validateLogin accepte un username objet si un email est aussi envoyé
-  it.fails("un identifiant qui n'est pas du texte est refusé, même avec un email à côté", async () => {
+  it("un identifiant qui n'est pas du texte est refusé, même avec un email à côté", async () => {
     const p = await createTestProfile();
     // Objet compris par Prisma comme un filtre « contient »
     const res = await login({ username: { contains: p.username }, email: "leurre", clientPassword: p.password }, "10.1.0.3");
@@ -74,37 +73,61 @@ describe("Scripts cachés dans du HTML", () => {
     }
   });
 
-  // FAILLE CONNUE : externalUrl est enregistré sans vérifier http(s), puis ouvert par le frontend
-  it.fails("refuse un lien javascript: dans une activité URL", async () => {
+  it("n'accepte que des liens http(s) dans une activité URL", async () => {
     const prof = await createTestProfile({ role: "TEACHER" });
     const cours = await createCourse(prof);
     const section = await dbOf(prof).section.create({ data: { courseId: cours.id, name: "S", sectionIndex: 0 } });
-    const res = await apiAs(prof, "post", `/modules/courses/${cours.id}/sections/${section.id}`)
-      .field("modType", "url").field("name", "Lien").field("externalUrl", "javascript:alert(document.cookie)");
-    expect(res.status).toBe(400);
+    const ajouter = (externalUrl: string) =>
+      apiAs(prof, "post", `/modules/courses/${cours.id}/sections/${section.id}`)
+        .field("modType", "url").field("name", "Lien").field("externalUrl", externalUrl);
+    for (const lien of ["javascript:alert(document.cookie)", " JavaScript:alert(1)", "data:text/html,x", "file:///etc/passwd", "exemple.com"]) {
+      expect((await ajouter(lien)).status).toBe(400);
+    }
+    expect(await dbOf(prof).externalUrl.count()).toBe(0);
+    expect((await ajouter("https://exemple.com/page?a=1")).status).toBe(201);
   });
 });
 
 describe("Messages d'erreur", () => {
-  it("une erreur interne ne montre ni requête Prisma ni chemin du serveur", async () => {
+  const INTERNE = /prisma|invocation|node_modules|\.ts:|SQLITE/i;
+
+  it.each([
+    ["get", "/courses/ID"], ["get", "/courses/ID/files"], ["get", "/courses/ID/sections"],
+    ["get", "/files/ID/serve"], ["post", "/files/ID/download"], ["put", "/submissions/ID/grade"],
+    ["put", "/events/ID"], ["delete", "/events/ID"], ["post", "/modules/courses/ID/sections/1"],
+  ] as const)("%s %s : 400 si l'identifiant est invalide, sans détail interne", async (methode, chemin) => {
     const prof = await createTestProfile({ role: "TEACHER" });
-    const cours = await createCourse(prof);
-    const reponses = [
-      await apiAs(prof, "get", "/courses/abc"),
-      await apiAs(prof, "get", "/files/abc/serve"),
-      await apiAs(prof, "put", "/submissions/abc/grade").send({ grade: 1 }),
-      await apiAs(prof, "post", `/courses/${cours.id}/sections`).send({ name: { a: 1 } }),
-    ];
-    for (const res of reponses) {
-      expect(JSON.stringify(res.body)).not.toMatch(/prisma|invocation|node_modules|\.ts:|SQLITE/i);
+    for (const id of ["abc", "1abc", "-1", "1.5", "99999999999"]) {
+      const res = await apiAs(prof, methode, chemin.replace("ID", id)).send(methode === "get" ? undefined : { name: "x", grade: 1 });
+      expect(res.status).toBe(400);
+      expect(JSON.stringify(res.body)).not.toMatch(INTERNE);
     }
   });
 
-  // FAILLE CONNUE : createLocalCourse renvoie le message brut de l'erreur Prisma
-  it.fails("un titre de cours qui n'est pas du texte ne montre pas la requête Prisma", async () => {
+  it("téléchargement groupé et filtres du calendrier : pas de détail interne non plus", async () => {
+    const p = await createTestProfile();
+    const lot = await apiAs(p, "post", "/files/download-bulk").send({ fileIds: ["abc", { gt: 0 }] });
+    expect(lot.status).toBe(207);
+    expect(lot.body.errors).toHaveLength(2);
+    expect(JSON.stringify(lot.body)).not.toMatch(INTERNE);
+    expect((await apiAs(p, "get", "/events?courseId=abc")).status).toBe(400);
+  });
+
+  it("un champ qui n'est pas du texte est refusé (400)", async () => {
     const prof = await createTestProfile({ role: "TEACHER" });
-    const res = await apiAs(prof, "post", "/courses").send({ title: { a: 1 }, shortName: "x" });
-    expect(res.status).toBeGreaterThanOrEqual(400);
-    expect(JSON.stringify(res.body)).not.toMatch(/prisma|invocation|node_modules|\.ts:|SQLITE/i);
+    for (const corps of [{ title: { a: 1 } }, { title: "Réseaux", summary: { a: 1 } }, { title: "Réseaux", shortName: ["x"] }]) {
+      const res = await apiAs(prof, "post", "/courses").send(corps);
+      expect(res.status).toBe(400);
+      expect(JSON.stringify(res.body)).not.toMatch(INTERNE);
+    }
+    expect(await dbOf(prof).course.count()).toBe(0);
+  });
+
+  it("une panne de la base à la création d'un cours reste une erreur générique", async () => {
+    const prof = await createTestProfile({ role: "TEACHER" });
+    // Trop grand pour un entier de la base : l'erreur vient de Prisma, après les contrôles
+    const res = await apiAs(prof, "post", "/courses").send({ title: "Réseaux", categoryId: 1e20 });
+    expect(res.status).toBe(500);
+    expect(res.body).toEqual({ error: "Internal server error" });
   });
 });
