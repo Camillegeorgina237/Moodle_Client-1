@@ -72,6 +72,7 @@ export const ENDPOINTS = {
     start:    "/sync/start",
     status:   "/sync/status",
     logs:     "/sync/logs",
+    pending:  "/sync/pending",   // GET : modifications pas encore envoyées à Moodle
     progress: (syncId) => `/sync/${id(syncId)}/progress`,
   },
 };
