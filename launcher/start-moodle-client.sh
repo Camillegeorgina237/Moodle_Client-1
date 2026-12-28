@@ -35,6 +35,14 @@ read_config
 
 mkdir -p "$RUN" "$LOGS"
 
+# Un seul lancement à la fois : un double clic sur l'icône démarrait deux backends,
+# et le second écrasait backend.pid (l'arrêt visait alors le mauvais processus).
+# Le second lancement attend la fin du premier, puis ouvre simplement l'application.
+if command -v flock >/dev/null 2>&1; then
+  exec 9>"$RUN/launch.lock"
+  flock -w 180 9 || { notify "Un autre lancement est en cours."; exit 0; }
+fi
+
 # ── Utilitaires ─────────────────────────────────────────────
 notify() {
   echo "[Moodle Client] $1"
