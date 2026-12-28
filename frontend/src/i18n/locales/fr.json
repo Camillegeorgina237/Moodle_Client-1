@@ -621,5 +621,34 @@
       "assignments": "Devoirs",
       "files": "Fichiers"
     }
+  },
+  "reminders": {
+    "title": "À rendre bientôt : {{name}}",
+    "due": "Échéance {{when}}",
+    "inMinutes_one": "dans {{count}} minute",
+    "inMinutes_other": "dans {{count}} minutes",
+    "inHours_one": "dans {{count}} heure",
+    "inHours_other": "dans {{count}} heures",
+    "open": "Ouvrir",
+    "groupTitle_one": "{{count}} devoir à rendre bientôt",
+    "groupTitle_other": "{{count}} devoirs à rendre bientôt",
+    "groupBody": "Le plus proche : {{name}}, {{when}}.",
+    "settings": {
+      "title": "Rappels d'échéance",
+      "desc": "Être prévenu avant la date limite d'un devoir pas encore rendu.",
+      "enabled": "Rappels activés",
+      "enabledDesc": "Fonctionnent aussi hors ligne, tant que l'application est ouverte.",
+      "lead_day": "La veille (24 h avant)",
+      "lead_hours": "2 heures avant",
+      "system": "Notifications du système",
+      "permission_default": "Pour être prévenu même quand l'application est en arrière-plan.",
+      "permission_granted": "Autorisées : vous serez prévenu même si l'onglet est en arrière-plan.",
+      "permission_denied": "Bloquées par le navigateur. Les rappels s'affichent dans l'application ; pour les débloquer, utilisez l'icône à gauche de l'adresse.",
+      "permission_unsupported": "Ce navigateur ne les propose pas. Les rappels s'affichent dans l'application.",
+      "allow": "Autoriser",
+      "allowed": "Notifications autorisées",
+      "test": "Tester un rappel",
+      "testName": "Exemple de devoir"
+    }
   }
 }

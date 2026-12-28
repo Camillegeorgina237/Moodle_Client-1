@@ -621,5 +621,34 @@
       "assignments": "Assignments",
       "files": "Files"
     }
+  },
+  "reminders": {
+    "title": "Due soon: {{name}}",
+    "due": "Due {{when}}",
+    "inMinutes_one": "in {{count}} minute",
+    "inMinutes_other": "in {{count}} minutes",
+    "inHours_one": "in {{count}} hour",
+    "inHours_other": "in {{count}} hours",
+    "open": "Open",
+    "groupTitle_one": "{{count}} assignment due soon",
+    "groupTitle_other": "{{count}} assignments due soon",
+    "groupBody": "Next up: {{name}}, {{when}}.",
+    "settings": {
+      "title": "Deadline reminders",
+      "desc": "Get notified before an unsubmitted assignment is due.",
+      "enabled": "Reminders on",
+      "enabledDesc": "Work offline too, as long as the app is open.",
+      "lead_day": "The day before (24 h)",
+      "lead_hours": "2 hours before",
+      "system": "System notifications",
+      "permission_default": "To be notified even when the app is in the background.",
+      "permission_granted": "Allowed: you'll be notified even if the tab is in the background.",
+      "permission_denied": "Blocked by the browser. Reminders show inside the app; to unblock them, use the icon left of the address bar.",
+      "permission_unsupported": "This browser doesn't support them. Reminders show inside the app.",
+      "allow": "Allow",
+      "allowed": "Notifications allowed",
+      "test": "Send a test reminder",
+      "testName": "Sample assignment"
+    }
   }
 }
