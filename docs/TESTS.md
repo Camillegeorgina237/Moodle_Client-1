@@ -14,11 +14,12 @@ cd frontend && npm install && npm test
 
 | Dossier | Ce qui est vérifié |
 |---|---|
-| `api/` | L'API comme le frontend l'appelle : connexion, blocage après trop d'essais, rôles, CORS, cours, devoirs, notes, calendrier |
-| `sync/` | Règles de conflit, envoi des notes et du calendrier, réception des notes |
+| `api/` | L'API comme le frontend l'appelle : connexion, blocage après trop d'essais, rôles, CORS, cours, devoirs, notes, calendrier, notes personnelles, participants (emails réservés aux enseignants) |
+| `sync/` | Règles de conflit, envoi des notes et du calendrier, réception des notes, éléments en attente d'envoi et synchros interrompues, progression des cours (lecture, case gardée à la synchro, envoi) |
+| `middlewares/` | Limites d'envoi de fichiers : types acceptés, vidéos (MOV, MKV sans type), tailles |
 | `services/`, `config/`, `utils/` | Calcul du rôle Moodle, appels à Moodle, mots de passe et token chiffrés |
 | `contrat/` | Chaque adresse de `frontend/src/config/endpoints.js` existe dans le backend |
-| `db/`, `fichiers/`, `auth/` | Base chiffrée, migrations, médias, suppression de profil, sauvegarde |
+| `db/`, `fichiers/`, `auth/` | Base chiffrée, migrations, médias, suppression de profil, sauvegarde, stockage hors ligne (place par cours, fichiers protégés), photo de profil, nom conservé après la synchro |
 
 Les bases sont de vraies bases chiffrées, créées dans un dossier temporaire. Moodle est simulé avec `mockMoodle()`.
 
@@ -26,10 +27,10 @@ Les bases sont de vraies bases chiffrées, créées dans un dossier temporaire. 
 
 | Dossier | Ce qui est vérifié |
 |---|---|
-| `ecrans/` | Choix du profil, connexion, création de profil, session expirée, hors ligne |
+| `ecrans/` | Choix du profil (photo, liste rechargée), connexion, mot de passe oublié, création de profil, session expirée, hors ligne, recherche Ctrl+K, rappels, stockage, page Synchronisation, notes personnelles, participants, progression d'un cours, export du calendrier |
 | `router/` | Pages protégées et droits par rôle |
 | `services/` | Devoirs, notes, cours, calendrier, progression de la synchro |
-| `utils/` | Client d'API, fichiers, langue, thème, traductions FR/EN complètes |
+| `utils/` | Client d'API, fichiers, langue, thème, traductions FR/EN complètes, fichier .ics (format, repli des lignes, échéances choisies) |
 
 Le navigateur est simulé par jsdom et le backend par `mockApi()`.
 
@@ -38,5 +39,5 @@ Le navigateur est simulé par jsdom et le backend par `mockApi()`.
 - Nouvelle route : un fichier dans `backend/tests/api/`, avec `createTestProfile()` et `apiAs(profil, "get", "/chemin")`.
 - Nouvel écran : un fichier dans `frontend/tests/ecrans/`, avec `mockApi({ "GET /chemin": reponse })` et `renderApp(<Ecran />)`.
 
-Pas encore couvert : les écrans Cours, Évaluations, Médiathèque et Tableau de bord, et l'envoi des cours, des modules
-et des fichiers à Moodle. Les tests ne remplacent pas un essai avec un vrai Moodle.
+Pas encore couvert : les écrans Évaluations, Médiathèque et Tableau de bord en entier (seuls certains blocs le sont), et
+l'envoi des cours, des modules et des fichiers à Moodle. Les tests ne remplacent pas un essai avec un vrai Moodle.
