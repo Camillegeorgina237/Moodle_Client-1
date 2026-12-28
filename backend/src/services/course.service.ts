@@ -286,6 +286,7 @@ export const getLocalSectionsByCourse = async (prisma: UserDb, localCourseId: nu
           folderResources: { include: { files: true } },
           externalUrls:    true,
           assignments:     true,
+          completion:      true,
         },
       },
     },

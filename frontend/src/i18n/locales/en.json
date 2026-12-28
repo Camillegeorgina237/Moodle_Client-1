@@ -705,7 +705,8 @@
       "submission": "Assignment",
       "grade": "Grading",
       "course": "Course",
-      "module": "Resource"
+      "module": "Resource",
+      "completion": "Progress"
     },
     "submissionState": {
       "DRAFT": "draft",
@@ -740,6 +741,10 @@
       "token": "Your Moodle session expired. Sign out and back in to renew it.",
       "profile": "The local profile is incomplete. Sign in again.",
       "generic": "Something went wrong during the sync. Try again; if it keeps happening, send the details to the team."
+    },
+    "completionState": {
+      "done": "marked as done",
+      "undone": "marked as not done"
     }
   },
   "notes": {

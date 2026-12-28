@@ -3,7 +3,7 @@
 // Sert à l'écran « Synchronisation » : l'utilisateur voit ce qui n'est pas encore parti.
 import type { UserDb } from "../config/db.js";
 
-export type PendingKind = "profile" | "event" | "submission" | "grade" | "course" | "module";
+export type PendingKind = "profile" | "event" | "submission" | "grade" | "course" | "module" | "completion";
 
 export interface PendingItem {
   kind: PendingKind;
@@ -25,7 +25,7 @@ export const listPendingItems = async (prisma: UserDb): Promise<PendingItem[]> =
   if (!user) return [];
 
   const courseTitle = { select: { id: true, title: true } };
-  const [profiles, events, submissions, grades, courses, modules] = await Promise.all([
+  const [profiles, events, submissions, grades, courses, modules, completions] = await Promise.all([
     prisma.localUser.findMany({ where: { sync_status: NOT_SYNCED } }),
     prisma.calendarEvent.findMany({ where: { sync_status: NOT_SYNCED }, include: { course: courseTitle } }),
     prisma.assignmentSubmission.findMany({
@@ -38,6 +38,11 @@ export const listPendingItems = async (prisma: UserDb): Promise<PendingItem[]> =
     }),
     prisma.course.findMany({ where: { sync_status: NOT_SYNCED, server_id: null } }),
     prisma.module.findMany({ where: { sync_status: NOT_SYNCED }, include: { course: courseTitle } }),
+    // Mêmes critères que pushCompletion : achèvement manuel seulement
+    prisma.moduleCompletion.findMany({
+      where:   { sync_status: NOT_SYNCED, tracking: 1 },
+      include: { module: { select: { name: true, course: courseTitle } } },
+    }),
   ]);
 
   // Nom des élèves corrigés (une seule requête)
@@ -75,6 +80,10 @@ export const listPendingItems = async (prisma: UserDb): Promise<PendingItem[]> =
     ...modules.map((m) => ({
       kind: "module" as const, id: m.id, label: m.name, detail: m.modType,
       courseId: m.course.id, courseTitle: m.course.title, status: m.sync_status, updatedAt: m.local_updated_at,
+    })),
+    ...completions.map((c) => ({
+      kind: "completion" as const, id: c.id, label: c.module.name, detail: c.completed ? "done" : "undone",
+      courseId: c.module.course.id, courseTitle: c.module.course.title, status: c.sync_status, updatedAt: c.updatedAt,
     })),
   ];
 

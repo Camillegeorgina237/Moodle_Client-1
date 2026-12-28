@@ -254,9 +254,28 @@ model Module {
   externalUrls    ExternalUrl[]
   assignments     Assignment[]
   personalNote    PersonalNote?
+  completion      ModuleCompletion?
 
   @@index([courseId])
   @@index([sectionId])
+  @@index([sync_status])
+}
+
+// Achèvement d'une activité par l'étudiant (case « Terminé »).
+// tracking : 0 = pas de suivi sur Moodle (case gardée sur cet ordinateur, jamais envoyée),
+//            1 = manuel (l'étudiant coche, envoyé à Moodle à la synchro),
+//            2 = automatique (Moodle décide : lecture seule).
+model ModuleCompletion {
+  id          Int        @id @default(autoincrement())
+  moduleId    Int        @unique
+  tracking    Int        @default(0)
+  completed   Boolean    @default(false)
+  completedAt Int?       // timestamp Unix
+  sync_status SyncStatus @default(SYNCED)
+  updatedAt   DateTime   @updatedAt
+
+  module Module @relation(fields: [moduleId], references: [id], onDelete: Cascade)
+
   @@index([sync_status])
 }
 
