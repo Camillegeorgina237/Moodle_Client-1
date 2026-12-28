@@ -11,6 +11,10 @@ export const rebaseMoodleFileUrl = (fileUrl: string, siteUrl: string): string =>
   return filePath ? siteUrl.replace(/\/+$/, "") + filePath : fileUrl;
 };
 
+/** true si l'adresse est bien sur ce site Moodle (seul endroit où envoyer le token) */
+export const isOnMoodleSite = (fileUrl: URL, siteUrl: string): boolean =>
+  fileUrl.href.startsWith(new URL(`${siteUrl.replace(/\/+$/, "")}/`).href);
+
 /** Aligne les URL enregistrées sur l'adresse que Moodle utilise aujourd'hui (siteInfo.siteurl) */
 export const rebaseStoredFileUrls = async (prisma: UserDb, siteUrl: string): Promise<number> => {
   const files = await prisma.localFile.findMany({

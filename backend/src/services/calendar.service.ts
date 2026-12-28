@@ -3,6 +3,7 @@ import { HttpError } from "../utils/errors.js";
 import type { UserDb } from "../config/db.js";
 import type { Prisma } from "../../prisma/user/generated/index.js";
 import { sanitizeHtmlContent } from "../utils/html.js";
+import { parseId } from "../utils/input.js";
 
 /** Filtres de GET /events (valeurs brutes issues de req.query) */
 export interface EventFilters {
@@ -28,7 +29,12 @@ export interface UpdateEventInput {
   parsedCourseId?: number | null;
 }
 
-const toInt = (value: unknown): number => parseInt(String(value));
+/** Filtre numérique reçu dans l'adresse ; 400 s'il est invalide */
+const toInt = (value: unknown): number => {
+  const n = Number(value);
+  if (!Number.isInteger(n) || Math.abs(n) >= 2 ** 31) throw new HttpError(400, "Filtre invalide.");
+  return n;
+};
 
 export const getLocalEvents = async (prisma: UserDb, filters: EventFilters = {}) => {
   const { courseId, startBefore, endAfter } = filters;
@@ -69,7 +75,7 @@ export const createLocalEvent = async (prisma: UserDb, eventData: CreateEventInp
 };
 
 export const updateLocalEvent = async (prisma: UserDb, id: string, updateData: UpdateEventInput) => {
-  const localEvent = await prisma.calendarEvent.findUnique({ where: { id: toInt(id) } });
+  const localEvent = await prisma.calendarEvent.findUnique({ where: { id: parseId(id) } });
 
   if (!localEvent || localEvent.isDeleted) {
     throw new HttpError(404, "Événement introuvable.");
@@ -95,7 +101,7 @@ export const updateLocalEvent = async (prisma: UserDb, id: string, updateData: U
 };
 
 export const deleteLocalEvent = async (prisma: UserDb, id: string) => {
-  const localEvent = await prisma.calendarEvent.findUnique({ where: { id: toInt(id) } });
+  const localEvent = await prisma.calendarEvent.findUnique({ where: { id: parseId(id) } });
 
   if (!localEvent || localEvent.isDeleted) {
     throw new HttpError(404, "Événement introuvable.");

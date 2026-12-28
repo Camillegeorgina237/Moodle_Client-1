@@ -63,6 +63,7 @@ import NoteEditor from "@/components/notes/NoteEditor";
 import { NoteButton, NotePreview } from "@/components/notes/NoteButton";
 import { CourseNotesContext } from "@/components/notes/courseNotes";
 import { listNotes } from "@/services/notes.service";
+import { openExternalLink } from "@/utils/links";
 
 // ─── Icône colorée selon le type de ressource ─────────────────────────────────
 function ContentIcon({ type, isDownloaded }) {
@@ -128,7 +129,7 @@ function ContentItem({ item, onFolderClick, onFileDownload, onFileOpen, download
   const handleLinkClick = (e) => {
     if (item.url) {
       e.stopPropagation();
-      window.open(item.url, "_blank");
+      if (!openExternalLink(item.url)) toast.error("Ce lien n'est pas valide : il n'a pas été ouvert.");
     }
   };
 

@@ -7,7 +7,7 @@ import { writeMediaStream } from "../utils/mediaCrypto.js";
 import type { ReadableStream as NodeReadableStream } from "stream/web";
 import { HttpError, errorMessage } from "../utils/errors.js";
 import { env } from "../config/env.js";
-import { rebaseMoodleFileUrl } from "../utils/moodleUrl.js";
+import { isOnMoodleSite, rebaseMoodleFileUrl } from "../utils/moodleUrl.js";
 import type { UserDb } from "../config/db.js";
 import type { LocalFile } from "../../prisma/user/generated/index.js";
 
@@ -98,17 +98,18 @@ export const downloadSingleFile = async (
   // L'adresse de Moodle a pu changer depuis la synchronisation : on garde celle du .env
   const urlObj = new URL(rebaseMoodleFileUrl(file.moodleUrl, env.MOODLE_URL));
   urlObj.searchParams.delete('forcedownload');
-  urlObj.searchParams.append('token', moodleToken);
+  // Le token donne accès au compte : il ne part jamais vers un autre serveur
+  if (isOnMoodleSite(urlObj, env.MOODLE_URL)) urlObj.searchParams.append('token', moodleToken);
   const authenticatedUrl = urlObj.toString();
 
   try {
     const response = await fetch(authenticatedUrl);
     if (!response.ok) {
-      throw new Error(`Erreur serveur Moodle (HTTP ${response.status})`);
+      throw new HttpError(502, `Erreur serveur Moodle (HTTP ${response.status})`);
     }
 
     if (!response.body) {
-      throw new Error("Réponse vide du serveur Moodle");
+      throw new HttpError(502, "Réponse vide du serveur Moodle");
     }
 
     // Chiffré au fil du téléchargement (AES-256-GCM, clé du profil), écrit via un .tmp.
@@ -126,7 +127,10 @@ export const downloadSingleFile = async (
     };
   } catch (error) {
     if (fs.existsSync(fullPath)) fs.unlinkSync(fullPath); 
-    throw new HttpError(502, `Échec du téléchargement : ${errorMessage(error)}`);
+    // Le détail (chemin du serveur, requête Prisma) reste dans le journal
+    if (!(error instanceof HttpError)) console.error(`[FILES] Cannot download file ${fileId}: ${errorMessage(error)}`);
+    const reason = error instanceof HttpError ? error.message : "Moodle injoignable ou fichier impossible à enregistrer";
+    throw new HttpError(502, `Échec du téléchargement : ${reason}`);
   }
 };
 // ─── Stockage hors ligne : place utilisée et ménage ─────────────────────────

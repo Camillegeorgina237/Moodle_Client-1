@@ -1,7 +1,8 @@
 // src/controllers/file.controller.ts
 import type { RequestHandler } from "express";
 import { getAuthContext } from "../middlewares/authenticate.js";
-import { errorMessage } from "../utils/errors.js";
+import { errorMessage, HttpError } from "../utils/errors.js";
+import { parseId } from "../utils/input.js";
 import path from "path";
 import * as fileService from "../services/file.service.js";
 import { getUserMediaDir } from "../utils/storage.js";
@@ -28,7 +29,7 @@ export const getAllLocalFiles: RequestHandler = async (req, res) => {
 // GET /api/v1/files/:fileId/serve
 export const serveFile: RequestHandler = async (req, res) => {
   const auth = getAuthContext(req);
-  const fileId = Number(req.params.fileId);
+  const fileId = parseId(req.params.fileId);
   const { email } = auth.user;
 
   const file = await auth.prisma.localFile.findUnique({ where: { id: fileId } });
@@ -77,7 +78,7 @@ export const serveFile: RequestHandler = async (req, res) => {
 // POST /api/v1/files/:fileId/download
 export const downloadFile: RequestHandler = async (req, res) => {
   const auth = getAuthContext(req);
-  const fileId = Number(req.params.fileId);
+  const fileId = parseId(req.params.fileId);
   const { email } = auth.user;
 
   const { file, wasAlreadyDownloaded } = await fileService.downloadSingleFile(auth.prisma, fileId, email, auth.moodleToken);
@@ -105,10 +106,11 @@ export const bulkDownload: RequestHandler = async (req, res) => {
 
   for (const id of fileIds) {
     try {
-      const { file } = await fileService.downloadSingleFile(auth.prisma, id, email, auth.moodleToken);
+      const { file } = await fileService.downloadSingleFile(auth.prisma, parseId(id), email, auth.moodleToken);
       results.success.push({ id, filename: file.filename });
     } catch (err) {
-      results.errors.push({ id, error: errorMessage(err) });
+      if (!(err instanceof HttpError)) console.error(`[FILES] Bulk download: ${errorMessage(err)}`);
+      results.errors.push({ id, error: err instanceof HttpError ? err.message : "Téléchargement impossible." });
     }
   }
 

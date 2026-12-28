@@ -18,6 +18,7 @@ export const ENDPOINTS = {
   auth: {
     profiles:     "/auth/profiles",        // GET (liste) / POST (création) — public
     login:        "/auth/login",           // POST — public
+    logout:       "/auth/logout",          // POST — ferme toutes les sessions du profil
     me:           "/auth/me",              // GET / PATCH
     password:     "/auth/me/password",     // PATCH { currentPassword, newPassword }
     avatar:       "/auth/me/avatar",       // PUT { image } / DELETE — photo de profil locale

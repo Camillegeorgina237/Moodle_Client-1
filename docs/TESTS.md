@@ -19,7 +19,8 @@ cd frontend && npm install && npm test
 | `middlewares/` | Limites d'envoi de fichiers : types acceptés, vidéos (MOV, MKV sans type), tailles |
 | `services/`, `config/`, `utils/` | Calcul du rôle Moodle, appels à Moodle, mots de passe et token chiffrés |
 | `contrat/` | Chaque adresse de `frontend/src/config/endpoints.js` existe dans le backend |
-| `db/`, `fichiers/`, `auth/` | Base chiffrée, migrations, médias, suppression de profil, sauvegarde, stockage hors ligne (place par cours, fichiers protégés), photo de profil, nom conservé après la synchro |
+| `db/`, `fichiers/`, `auth/` | Base chiffrée, migrations, médias, suppression de profil, sauvegarde, stockage hors ligne (place par cours, fichiers protégés), photo de profil, nom conservé après la synchro, fichiers HTML et SVG envoyés en téléchargement (jamais exécutés) |
+| `securite/` | Attaques : faux jetons, accès aux données d'un autre profil, injections, noms de fichiers piégés, limites d'essais, configuration dangereuse |
 
 Les bases sont de vraies bases chiffrées, créées dans un dossier temporaire. Moodle est simulé avec `mockMoodle()`.
 
@@ -29,7 +30,8 @@ Les bases sont de vraies bases chiffrées, créées dans un dossier temporaire. 
 |---|---|
 | `ecrans/` | Choix du profil (photo, liste rechargée), connexion, mot de passe oublié, création de profil, session expirée, hors ligne, recherche Ctrl+K, rappels, stockage, page Synchronisation, notes personnelles, participants, progression d'un cours, export du calendrier, lecteur PDF et vidéo (reprise, « Revenir au début », téléchargement) et bloc « Reprendre », correction en série (copie suivante, brouillons gardés, confirmation avant de quitter, note hors barème) |
 | `router/` | Pages protégées et droits par rôle |
-| `services/` | Devoirs, notes, cours, calendrier, progression de la synchro |
+| `services/` | Devoirs, notes, cours, calendrier, progression de la synchro, fichiers HTML et SVG jamais ouverts dans l'application |
+| `securite/` | Déconnexion, token jamais dans une adresse, liens `javascript:` refusés |
 | `utils/` | Client d'API, fichiers, langue, thème, traductions FR/EN complètes, fichier .ics (format, repli des lignes, échéances choisies) |
 
 Le navigateur est simulé par jsdom et le backend par `mockApi()`.

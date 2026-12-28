@@ -1,7 +1,7 @@
 // src/controllers/course.controller.ts
 import type { RequestHandler } from "express";
 import { getAuthContext, requireMoodleToken } from "../middlewares/authenticate.js";
-import { errorMessage, statusOf } from "../utils/errors.js";
+import { isOptionalText, parseId } from "../utils/input.js";
 import * as courseService from "../services/course.service.js";
 import { STAFF_ROLES } from "../types/auth.js";
 
@@ -46,27 +46,26 @@ export const createLocalCourse: RequestHandler = async (req, res) => {
   const { title, shortName, summary, categoryId, numSections } = req.body;
   const file = req.file; // Géré par Multer
 
-  if (!title) {
+  if (!title || typeof title !== "string") {
     return res.status(400).json({ error: "title is required" });
   }
-  
-  try {
-    const course = await courseService.createCourseLocally(
-      auth.prisma,
-      auth.user.email,
-      {
-        title,
-        shortName,
-        summary,
-        categoryId: categoryId ? Number(categoryId) : 1, // Par défaut 1 selon la demande
-        numSections: numSections ? Number(numSections) : 1,
-      },
-      file
-    );
-    res.status(201).json({ message: "Course created locally. Ready for sync.", course });
-  } catch (err) {
-    res.status(statusOf(err)).json({ error: errorMessage(err) });
+  if (!isOptionalText(shortName) || !isOptionalText(summary)) {
+    return res.status(400).json({ error: "shortName and summary must be text" });
   }
+
+  const course = await courseService.createCourseLocally(
+    auth.prisma,
+    auth.user.email,
+    {
+      title,
+      shortName: shortName ?? undefined,
+      summary: summary ?? undefined,
+      categoryId: categoryId ? Number(categoryId) : 1, // Par défaut 1 selon la demande
+      numSections: numSections ? Number(numSections) : 1,
+    },
+    file
+  );
+  res.status(201).json({ message: "Course created locally. Ready for sync.", course });
 };
 
 export const getLocalCourses: RequestHandler = async (req, res) => {
@@ -77,32 +76,32 @@ export const getLocalCourses: RequestHandler = async (req, res) => {
 
 export const getLocalCourseById: RequestHandler = async (req, res) => {
   const auth = getAuthContext(req);
-  const course = await courseService.getLocalCourseById(auth.prisma, Number(req.params.id));
+  const course = await courseService.getLocalCourseById(auth.prisma, parseId(req.params.id));
   res.json({ course });
 };
 
 export const getLocalAssignments: RequestHandler = async (req, res) => {
   const auth = getAuthContext(req);
-  const assignments = await courseService.getLocalAssignmentsByCourse(auth.prisma, Number(req.params.id));
+  const assignments = await courseService.getLocalAssignmentsByCourse(auth.prisma, parseId(req.params.id));
   res.json({ assignments });
 };
 
 // Remplace getLocalResources
 export const getLocalFiles: RequestHandler = async (req, res) => {
   const auth = getAuthContext(req);
-  const files = await courseService.getLocalFilesByCourse(auth.prisma, Number(req.params.id));
+  const files = await courseService.getLocalFilesByCourse(auth.prisma, parseId(req.params.id));
   res.json({ files });
 };
 
 export const getLocalGrades: RequestHandler = async (req, res) => {
   const auth = getAuthContext(req);
-  const grades = await courseService.getLocalGradesByCourse(auth.prisma, Number(req.params.id));
+  const grades = await courseService.getLocalGradesByCourse(auth.prisma, parseId(req.params.id));
   res.json({ grades });
 };
 
 export const getLocalSections: RequestHandler = async (req, res) => {
   const auth = getAuthContext(req);
-  const sections = await courseService.getLocalSectionsByCourse(auth.prisma, Number(req.params.id));
+  const sections = await courseService.getLocalSectionsByCourse(auth.prisma, parseId(req.params.id));
   res.json({ sections });
 };
 
@@ -125,13 +124,13 @@ export const createLocalSection: RequestHandler = async (req, res) => {
 // Nouvel endpoint pour le calendrier
 export const getLocalEvents: RequestHandler = async (req, res) => {
   const auth = getAuthContext(req);
-  const events = await courseService.getLocalEventsByCourse(auth.prisma, Number(req.params.id));
+  const events = await courseService.getLocalEventsByCourse(auth.prisma, parseId(req.params.id));
   res.json({ events });
 };
 
 export const getLocalParticipants: RequestHandler = async (req, res) => {
   const auth = getAuthContext(req);
   const includeEmail = (STAFF_ROLES as readonly string[]).includes(auth.user.role);
-  const participants = await courseService.getLocalParticipantsByCourse(auth.prisma, Number(req.params.id), { includeEmail });
+  const participants = await courseService.getLocalParticipantsByCourse(auth.prisma, parseId(req.params.id), { includeEmail });
   res.json({ participants });
 };
