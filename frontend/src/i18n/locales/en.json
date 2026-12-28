@@ -799,5 +799,12 @@
     "calendarName": "Moodle deadlines",
     "settingsTitle": "In my calendar",
     "settingsHint": "These reminders only show while the app is open. Add your deadlines to your calendar to be notified everywhere."
+  },
+  "resume": {
+    "title": "Pick up where you left off",
+    "openedOn": "Opened {{date}}",
+    "forget": "Remove {{name}} from this list",
+    "forgetShort": "Remove from list",
+    "openError": "The file could not be opened"
   }
 }

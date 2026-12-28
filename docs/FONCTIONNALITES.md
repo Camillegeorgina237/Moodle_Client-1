@@ -28,6 +28,7 @@ L'installation, la configuration de Moodle et le fonctionnement général de la 
 | [Participants du cours](#12-participants-du-cours) | Tous | Récupérés | #49 |
 | [Progression des cours](#13-progression-des-cours) | Étudiants | Oui (achèvement) | #50 |
 | [Lanceur plus robuste](#14-lanceur-plus-robuste) | Installation | Non | correctif lanceur |
+| [Reprendre là où on s'était arrêté](#15-reprendre-là-où-on-sétait-arrêté) | Tous | **Jamais** | reprendre-lecture |
 
 Après une mise à jour, **redémarre l'application** : les migrations de base de données s'appliquent au démarrage du backend. Avec le lanceur, `npm install` et `npm run db:generate` sont relancés tout seuls quand c'est nécessaire (voir [section 14](#14-lanceur-plus-robuste)).
 
@@ -318,3 +319,42 @@ Après une mise à jour, **redémarre l'application** : les migrations de base d
 - **Double clic :** un verrou empêche deux lancements en même temps. Avant, un double clic démarrait deux backends, et « Arrêter » visait le mauvais.
 
 Voir aussi [launcher/LISEZMOI.md](../launcher/LISEZMOI.md).
+
+---
+
+## 15. Reprendre là où on s'était arrêté
+
+**Utilisateur**
+- **Lecteur intégré :** les PDF et les vidéos s'ouvrent dans l'application (page `/app/read/:fileId`) au lieu d'un nouvel onglet. Cela marche depuis un cours, un dossier ou la Médiathèque.
+- **PDF :** le lecteur rouvre à la dernière page lue. Il propose le défilement continu, un champ « page N / total » et un zoom de 50 à 300 %.
+- **Vidéos :** la lecture reprend à la dernière seconde regardée. Elle repart du début dans deux cas : moins de 5 s vues, ou moins de 10 s restantes (vidéo finie).
+- **Bandeau « Reprise à la page 4 » :** il permet de **revenir au début** ou de se fermer.
+- **Tableau de bord :** un bloc **« Reprendre »** affiche les 6 derniers fichiers ouverts, avec la page ou le temps atteint et une barre d'avancement. Un clic rouvre le fichier et la croix le retire de la liste. Le bloc reste caché tant que rien n'a été ouvert.
+- **Autres fichiers** (Word, images, archives…) : ils s'ouvrent toujours dans le navigateur, mais apparaissent quand même dans « Reprendre ».
+- **Fichier pas encore téléchargé :** le lecteur propose « Télécharger pour lire ».
+- **Bouton « Ouvrir dans le navigateur » :** il est dans la barre du lecteur, en secours.
+
+**Fonctionnement**
+- **Stockage :** la position est gardée dans la base chiffrée du profil (table `ReadingProgress`, une ligne par fichier) et n'est **jamais envoyée à Moodle**. Chaque profil a ses propres positions.
+- **Enregistrement :** au plus toutes les 2 s pendant la lecture, et une dernière fois en quittant la page ou en changeant d'onglet.
+- **Suppression du fichier local :** sa position disparaît avec lui (suppression en cascade).
+- **pdf.js** (`pdfjs-dist`) dessine les pages, et seulement celles proches de l'écran. Il est chargé uniquement à l'ouverture d'un PDF (fichier séparé d'environ 450 Ko), et l'application reste légère au démarrage.
+
+**Routes**
+- `GET /reading/recent?limit=` (1 à 20, 6 par défaut)
+- `GET /reading/files/:fileId` : fichier, cours, téléchargé ou non, position enregistrée
+- `PUT /reading/files/:fileId { position, total }` (`{}` : marque seulement le fichier comme ouvert)
+- `DELETE /reading/files/:fileId` : retire le fichier de « Reprendre »
+
+**Fichiers**
+- **Backend :** `services/reading.service.ts`, `controllers/reading.controller.ts`, `routes/reading.routes.ts`.
+- **Frontend :** `pages/app/Reader.jsx`, `components/reader/PdfReader.jsx`, `components/reader/VideoReader.jsx`, `components/reader/ResumeStrip.jsx`, `hooks/useOpenFile.js`, `utils/reading.js`, `services/reading.service.js`.
+- **Supprimé :** l'ancien lecteur vidéo `pages/app/courses/VueVideos.jsx`, remplacé par `VideoReader`.
+
+**Migration :** `20261229130000_reading_progress`.
+
+**Tests :** `backend/tests/api/reprendre.test.ts`, `frontend/tests/ecrans/reprendre.test.jsx`.
+
+**Limites**
+- **PDF protégés par mot de passe :** ils ne s'ouvrent pas dans le lecteur, il faut utiliser « Ouvrir dans le navigateur ».
+- **Pas de recherche de texte** dans le PDF.
