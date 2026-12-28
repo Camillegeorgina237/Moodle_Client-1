@@ -29,6 +29,7 @@ L'installation, la configuration de Moodle et le fonctionnement général de la 
 | [Progression des cours](#13-progression-des-cours) | Étudiants | Oui (achèvement) | #50 |
 | [Lanceur plus robuste](#14-lanceur-plus-robuste) | Installation | Non | correctif lanceur |
 | [Reprendre là où on s'était arrêté](#15-reprendre-là-où-on-sétait-arrêté) | Tous | **Jamais** | reprendre-lecture |
+| [Correction en série](#16-correction-en-série) | Enseignants | Oui (notes, à la synchro) | correction-serie |
 
 Après une mise à jour, **redémarre l'application** : les migrations de base de données s'appliquent au démarrage du backend. Avec le lanceur, `npm install` et `npm run db:generate` sont relancés tout seuls quand c'est nécessaire (voir [section 14](#14-lanceur-plus-robuste)).
 
@@ -358,3 +359,32 @@ Voir aussi [launcher/LISEZMOI.md](../launcher/LISEZMOI.md).
 **Limites**
 - **PDF protégés par mot de passe :** ils ne s'ouvrent pas dans le lecteur, il faut utiliser « Ouvrir dans le navigateur ».
 - **Pas de recherche de texte** dans le PDF.
+
+---
+
+## 16. Correction en série
+
+**Utilisateur (enseignant)**
+- **Démarrer :** sur la page d'un devoir, le bouton **« Corriger les copies (N à évaluer) »** ouvre la première copie à évaluer. On peut aussi cliquer sur « Corriger » ou « Modifier » dans la liste des copies.
+- **« Enregistrer et passer à la suivante » :** ce bouton enregistre la note et ouvre la prochaine copie **à évaluer**. Il saute les copies déjà notées, et repart du début si besoin.
+- **Fin de la série :** un message indique « Toutes les copies sont évaluées ».
+- **Rester sur la copie :** « Enregistrer sans changer de copie » enregistre sans passer à la suivante.
+- **Avancement :** une barre indique par exemple « 2 / 3 copies évaluées ».
+- **Changer de copie :** les flèches ‹ › font passer d'une copie à l'autre. Le menu **« Copie N / total »** permet d'aller directement chez un élève. Une pastille y montre l'état de chaque copie : à évaluer, évaluée (✓), ou modifiée mais pas enregistrée.
+- **Rien n'est perdu en changeant de copie :** une note ou un commentaire tapé sans être enregistré reste gardé tant qu'on est dans la correction.
+- **Quitter :** « Retour au devoir » demande une confirmation si des copies ont des modifications non enregistrées.
+- **Commentaires déjà utilisés :** ceux de ce devoir sont proposés sous « Réutiliser un commentaire », les plus fréquents d'abord. Un clic les ajoute au commentaire.
+- **Raccourcis :**
+  - **Ctrl+Entrée** (⌘+Entrée sur Mac) : enregistrer et passer à la suivante.
+  - **Alt+←** / **Alt+→** : copie précédente ou suivante.
+- **Notes à virgule :** la note accepte la virgule (`12,5`). Une note hors barème est refusée avec un message, et rien n'est envoyé.
+
+**Fonctionnement**
+- **Enregistrement :** chaque note passe par la même route qu'avant, `PUT /submissions/:id/grade`. Elle est enregistrée localement et part vers Moodle à la prochaine synchro.
+- **Aucun rechargement entre deux copies :** la file des copies est mise à jour sur place après chaque enregistrement. La liste des devoirs n'est rechargée qu'en quittant, et seulement si une note a été enregistrée.
+
+**Fichiers :** `frontend/src/pages/app/evaluations/components/TeacherGradePage.jsx`, `frontend/src/utils/gradingQueue.js`, `AssignmentDetailsTeacher.jsx` (bouton « Corriger les copies »), `Assignment.jsx`.
+
+**Pas de migration, pas de nouvelle route.**
+
+**Tests :** `frontend/tests/ecrans/correction.test.jsx`.
