@@ -5,6 +5,7 @@ import { pushAssignmentSubmissions }   from "./pushAssignmentSubmissions.js";
 import { pushAssignmentGrades }        from "./pushAssignmentGrades.js"; 
 import { pushCourses }                 from "./pushCourses.js"; 
 import { pushCourseModules }           from "./pushCourseModules.js";
+import { pushCompletion }              from "./pushCompletion.js";
 import type { PushResult, SyncContext } from "../types.js";
 
 export const pushAll = async (ctx: SyncContext): Promise<PushResult> => {
@@ -35,6 +36,9 @@ export const pushAll = async (ctx: SyncContext): Promise<PushResult> => {
   // 6. Création de modules de cours (Côté PROFESSEUR)
   const r6 = await pushCourseModules(ctx);
   pushed += r6.pushed; conflicts += r6.conflicts;
+
+  const r7 = await pushCompletion(ctx);
+  pushed += r7.pushed; conflicts += r7.conflicts;
 
   return { pushed, conflicts };
 };
