@@ -682,5 +682,63 @@
     "removeOne": "Remove from offline",
     "removed": "“{{name}}” removed from offline",
     "removeError": "Couldn't remove the file"
+  },
+  "syncPage": {
+    "title": "Sync",
+    "subtitle": "What was exchanged with Moodle, and what is still waiting to be sent.",
+    "openHistory": "Open sync history",
+    "syncNow": "Sync now",
+    "retry": "Try again",
+    "loadError": "Couldn't load sync history",
+    "lastFailed": "The last sync failed",
+    "pendingTitle": "Waiting to be sent",
+    "pendingDesc": "These changes made on this computer will be sent to Moodle at the next sync.",
+    "pendingNone": "Everything has been sent to Moodle.",
+    "waiting": "Waiting",
+    "conflict": "Conflict",
+    "deletion": "deletion",
+    "copyOf": "{{name}}'s work",
+    "kinds": {
+      "profile": "Profile",
+      "event": "Event",
+      "submission": "Assignment",
+      "grade": "Grading",
+      "course": "Course",
+      "module": "Resource"
+    },
+    "submissionState": {
+      "DRAFT": "draft",
+      "SUBMITTED": "submitted"
+    },
+    "historyTitle": "History",
+    "historyDesc": "This profile's last 50 syncs.",
+    "historyEmpty": "No syncs yet.",
+    "outcome": {
+      "success": "Sync completed",
+      "partial": "Completed, some items not sent",
+      "failed": "Sync failed",
+      "interrupted": "Sync interrupted",
+      "running": "Sync in progress"
+    },
+    "sent_one": "{{count}} sent",
+    "sent_other": "{{count}} sent",
+    "received_one": "{{count}} received",
+    "received_other": "{{count}} received",
+    "conflicts_one": "{{count}} conflict",
+    "conflicts_other": "{{count}} conflicts",
+    "seconds_one": "{{count}} second",
+    "seconds_other": "{{count}} seconds",
+    "minutes_one": "{{count}} minute",
+    "minutes_other": "{{count}} minutes",
+    "details": "Details",
+    "showMore": "Show more",
+    "errors": {
+      "notSent_one": "{{count}} item couldn't be sent. It stays queued and will be retried at the next sync.",
+      "notSent_other": "{{count}} items couldn't be sent. They stay queued and will be retried at the next sync.",
+      "unreachable": "Moodle didn't respond. Check your connection and try again.",
+      "token": "Your Moodle session expired. Sign out and back in to renew it.",
+      "profile": "The local profile is incomplete. Sign in again.",
+      "generic": "Something went wrong during the sync. Try again; if it keeps happening, send the details to the team."
+    }
   }
 }

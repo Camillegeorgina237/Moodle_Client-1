@@ -682,5 +682,63 @@
     "removeOne": "Retirer du hors ligne",
     "removed": "« {{name}} » retiré du hors ligne",
     "removeError": "Impossible de retirer le fichier"
+  },
+  "syncPage": {
+    "title": "Synchronisation",
+    "subtitle": "Ce qui a été échangé avec Moodle, et ce qui attend encore d'être envoyé.",
+    "openHistory": "Voir l'historique de synchronisation",
+    "syncNow": "Synchroniser maintenant",
+    "retry": "Réessayer",
+    "loadError": "Impossible de charger l'historique",
+    "lastFailed": "La dernière synchronisation a échoué",
+    "pendingTitle": "En attente d'envoi",
+    "pendingDesc": "Ces modifications faites sur cet ordinateur partiront vers Moodle à la prochaine synchronisation.",
+    "pendingNone": "Tout est envoyé à Moodle.",
+    "waiting": "En attente",
+    "conflict": "Conflit",
+    "deletion": "suppression",
+    "copyOf": "copie de {{name}}",
+    "kinds": {
+      "profile": "Profil",
+      "event": "Événement",
+      "submission": "Devoir",
+      "grade": "Correction",
+      "course": "Cours",
+      "module": "Ressource"
+    },
+    "submissionState": {
+      "DRAFT": "brouillon",
+      "SUBMITTED": "rendu"
+    },
+    "historyTitle": "Historique",
+    "historyDesc": "Les 50 dernières synchronisations de ce profil.",
+    "historyEmpty": "Aucune synchronisation pour l'instant.",
+    "outcome": {
+      "success": "Synchronisation réussie",
+      "partial": "Réussie, avec des éléments non envoyés",
+      "failed": "Synchronisation échouée",
+      "interrupted": "Synchronisation interrompue",
+      "running": "Synchronisation en cours"
+    },
+    "sent_one": "{{count}} envoyé",
+    "sent_other": "{{count}} envoyés",
+    "received_one": "{{count}} reçu",
+    "received_other": "{{count}} reçus",
+    "conflicts_one": "{{count}} conflit",
+    "conflicts_other": "{{count}} conflits",
+    "seconds_one": "{{count}} seconde",
+    "seconds_other": "{{count}} secondes",
+    "minutes_one": "{{count}} minute",
+    "minutes_other": "{{count}} minutes",
+    "details": "Détails",
+    "showMore": "Voir plus",
+    "errors": {
+      "notSent_one": "{{count}} élément n'a pas pu être envoyé. Il reste en attente et sera renvoyé à la prochaine synchronisation.",
+      "notSent_other": "{{count}} éléments n'ont pas pu être envoyés. Ils restent en attente et seront renvoyés à la prochaine synchronisation.",
+      "unreachable": "Moodle n'a pas répondu. Vérifiez votre connexion, puis réessayez.",
+      "token": "Votre session Moodle a expiré. Déconnectez-vous puis reconnectez-vous pour la renouveler.",
+      "profile": "Le profil local est incomplet. Reconnectez-vous.",
+      "generic": "Une erreur est survenue pendant la synchronisation. Réessayez ; si elle revient, transmettez les détails à l'équipe."
+    }
   }
 }

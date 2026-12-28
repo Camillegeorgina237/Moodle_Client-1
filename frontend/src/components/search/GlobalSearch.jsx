@@ -3,7 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import {
   Search, BookOpen, ClipboardList, FileText, LayoutDashboard, FolderOpen,
-  User as UserIcon, Settings, CornerDownLeft, Loader2,
+  User as UserIcon, Settings, CornerDownLeft, Loader2, History,
 } from "lucide-react";
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { PATHS } from "@/router/paths";
@@ -21,6 +21,7 @@ const PAGES = [
   { key: "assignments", to: PATHS.app.assignment, labelKey: "nav.assignments", Icon: ClipboardList },
   { key: "media", to: PATHS.app.mediatheque, labelKey: "nav.mediatheque", Icon: FolderOpen },
   { key: "profile", to: PATHS.app.profile, labelKey: "nav.profile", Icon: UserIcon },
+  { key: "sync", to: PATHS.app.sync, labelKey: "syncPage.title", Icon: History },
   { key: "settings", to: PATHS.app.settings, labelKey: "settings.title", Icon: Settings },
 ];
 

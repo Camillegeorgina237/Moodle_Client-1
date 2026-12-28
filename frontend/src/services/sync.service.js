@@ -410,3 +410,9 @@ export function getStatusColor(status) {
   };
   return colors[status] || colors.PENDING;
 }
+
+/** Modifications locales pas encore envoyées à Moodle : [{ kind, id, label, detail, courseTitle, status, updatedAt }] */
+export async function getPendingItems() {
+  const response = await apiClient.get(ENDPOINTS.sync.pending);
+  return response.items || [];
+}
