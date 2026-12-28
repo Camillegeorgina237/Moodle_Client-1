@@ -86,6 +86,13 @@
     "closeMenu": "Fermer le menu",
     "lastSync": "Synchro {{when}}",
     "neverSynced": "Jamais synchronisé",
+    "auto": {
+      "syncing": "Synchronisation…",
+      "pending": "{{count}} modification(s) en attente",
+      "stuck": "{{count}} modification(s) non envoyée(s)",
+      "tokenExpired": "Session Moodle expirée : reconnectez-vous",
+      "alreadyRunning": "Une synchronisation est déjà en cours"
+    },
     "userMenu": "Menu du compte"
   },
   "dashboard": {

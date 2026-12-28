@@ -17,6 +17,7 @@ import {
 } from "../validators/auth.validator.js";
 import { beginProfileDeletion, endProfileDeletion, isSyncRunning } from "./sync.controller.js";
 import { HttpError } from "../utils/errors.js";
+import { autoSync } from "../sync/autoSync.js";
 
 // POST /api/v1/auth/profile — Création de profil (internet requis)
 export const createProfile: RequestHandler = async (req, res) => {
@@ -65,6 +66,7 @@ export const updateMe: RequestHandler = async (req, res) => {
 // POST /api/v1/auth/logout — Ferme toutes les sessions du profil (JWT révoqués)
 export const logout: RequestHandler = async (req, res) => {
   const auth = getAuthContext(req);
+  autoSync.stop(auth.user.email); // plus de synchro automatique pour ce profil
   await authService.logout(auth.prisma, auth.user.id);
   res.status(204).end();
 };

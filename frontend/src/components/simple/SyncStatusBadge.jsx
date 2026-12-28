@@ -21,7 +21,7 @@ function relativeTime(date, now, locale) {
  * État de la connexion à Moodle et date de la dernière synchronisation réussie.
  * L'état est écrit en toutes lettres : la couleur ne porte pas seule l'information.
  */
-export default function SyncStatusBadge({ className = "", full = false }) {
+export default function SyncStatusBadge({ className = "", full = false, autoSync = null }) {
   const { t, i18n } = useTranslation();
   const { isMoodleOnline } = useAuth();
   const [lastSync, setLastSync] = useState(null);
@@ -48,9 +48,19 @@ export default function SyncStatusBadge({ className = "", full = false }) {
 
   const locale = i18n.language?.startsWith("fr") ? "fr-FR" : "en-US";
   const state = isMoodleOnline ? t("common.online") : t("common.offline");
-  const syncText = lastSync
+  const lastSyncText = lastSync
     ? t("nav.lastSync", { when: relativeTime(lastSync, now, locale) })
     : t("nav.neverSynced");
+
+  // État de la synchronisation automatique (prioritaire sur « dernière synchro »)
+  const auto = autoSync?.active ? autoSync : null;
+  const needsAttention = auto?.paused === "token" || auto?.stuck;
+  let syncText = lastSyncText;
+  if (auto?.paused === "token") syncText = t("nav.auto.tokenExpired");
+  else if (auto?.running) syncText = t("nav.auto.syncing");
+  else if (auto?.stuck) syncText = t("nav.auto.stuck", { count: auto.pending });
+  else if (auto?.pending > 0) syncText = t("nav.auto.pending", { count: auto.pending });
+
   const Icon = isMoodleOnline ? Cloud : CloudOff;
 
   return (
@@ -60,14 +70,14 @@ export default function SyncStatusBadge({ className = "", full = false }) {
       aria-label={`${state}. ${syncText}. ${t("syncPage.openHistory")}`}
       title={`${state}. ${syncText}${lastSync ? ` (${lastSync.toLocaleString(locale)})` : ""}`}
       className={`items-center gap-2 rounded-full border px-3 py-1.5 text-xs font-medium whitespace-nowrap transition-colors hover:brightness-95 dark:hover:brightness-125 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
-        isMoodleOnline
+        isMoodleOnline && !needsAttention
           ? "border-success/30 bg-success/10 text-success"
           : "border-warning/40 bg-warning/10 text-warning"
       } ${className}`}
     >
       <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
       <span className="font-semibold">{state}</span>
-      <span className={full ? "text-foreground" : "hidden xl:inline text-foreground"}>{syncText}</span>
+      <span className={full || auto?.running || needsAttention ? "text-foreground" : "hidden xl:inline text-foreground"}>{syncText}</span>
     </Link>
   );
 }

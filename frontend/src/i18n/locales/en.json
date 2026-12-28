@@ -86,6 +86,13 @@
     "closeMenu": "Close menu",
     "lastSync": "Synced {{when}}",
     "neverSynced": "Never synced",
+    "auto": {
+      "syncing": "Syncing…",
+      "pending": "{{count}} change(s) waiting",
+      "stuck": "{{count}} change(s) not sent",
+      "tokenExpired": "Moodle session expired: sign in again",
+      "alreadyRunning": "A synchronization is already running"
+    },
     "userMenu": "Account menu"
   },
   "dashboard": {
