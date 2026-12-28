@@ -105,3 +105,30 @@ export const bulkDownload: RequestHandler = async (req, res) => {
   const statusCode = results.errors.length === 0 ? 200 : 207; // 207 Multi-Status
   res.status(statusCode).json(results);
 };
+
+const positiveId = (value: unknown): number | null => {
+  const n = Number(value);
+  return Number.isSafeInteger(n) && n > 0 ? n : null;
+};
+
+// GET /api/v1/files/storage
+export const getStorage: RequestHandler = async (req, res) => {
+  const auth = getAuthContext(req);
+  res.json(await fileService.getStorageUsage(auth.prisma, auth.user.email));
+};
+
+// DELETE /api/v1/files/:fileId/local
+export const removeLocal: RequestHandler = async (req, res) => {
+  const auth = getAuthContext(req);
+  const fileId = positiveId(req.params.fileId);
+  if (!fileId) return res.status(400).json({ error: "Identifiant de fichier invalide." });
+  res.json(await fileService.removeLocalFile(auth.prisma, fileId, auth.user.email));
+};
+
+// POST /api/v1/files/free-space { courseId }
+export const freeSpace: RequestHandler = async (req, res) => {
+  const auth = getAuthContext(req);
+  const courseId = positiveId(req.body?.courseId);
+  if (!courseId) return res.status(400).json({ error: "Le cours (courseId) est obligatoire." });
+  res.json(await fileService.freeCourseSpace(auth.prisma, courseId, auth.user.email));
+};
