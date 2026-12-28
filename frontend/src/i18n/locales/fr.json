@@ -799,5 +799,12 @@
     "calendarName": "Échéances Moodle",
     "settingsTitle": "Dans mon calendrier",
     "settingsHint": "Ces rappels ne s'affichent que quand l'application est ouverte. Ajoutez vos échéances à votre calendrier pour être prévenu partout."
+  },
+  "resume": {
+    "title": "Reprendre",
+    "openedOn": "Ouvert le {{date}}",
+    "forget": "Retirer {{name}} de « Reprendre »",
+    "forgetShort": "Retirer de la liste",
+    "openError": "Le fichier n'a pas pu être ouvert"
   }
 }

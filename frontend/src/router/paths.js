@@ -26,5 +26,7 @@ export const PATHS = {
     // pas d'id local ; on les retrouve par leur id Moodle (serverId).
     catalogueCourse:  (serverId) => `/app/course/catalogue/${serverId}`,
     assignmentDetail: (id) => `/app/assignment/${id}`,
+    // Lecteur PDF / vidéo qui reprend là où l'on s'était arrêté
+    reader:           (fileId) => `/app/read/${fileId}`,
   },
 };

@@ -14,7 +14,7 @@ cd frontend && npm install && npm test
 
 | Dossier | Ce qui est vérifié |
 |---|---|
-| `api/` | L'API comme le frontend l'appelle : connexion, blocage après trop d'essais, rôles, CORS, cours, devoirs, notes, calendrier, notes personnelles, participants (emails réservés aux enseignants) |
+| `api/` | L'API comme le frontend l'appelle : connexion, blocage après trop d'essais, rôles, CORS, cours, devoirs, notes, calendrier, notes personnelles, participants (emails réservés aux enseignants), reprise de lecture (position, récents, validation, séparée par profil) |
 | `sync/` | Règles de conflit, envoi des notes et du calendrier, réception des notes, éléments en attente d'envoi et synchros interrompues, progression des cours (lecture, case gardée à la synchro, envoi) |
 | `middlewares/` | Limites d'envoi de fichiers : types acceptés, vidéos (MOV, MKV sans type), tailles |
 | `services/`, `config/`, `utils/` | Calcul du rôle Moodle, appels à Moodle, mots de passe et token chiffrés |
@@ -27,7 +27,7 @@ Les bases sont de vraies bases chiffrées, créées dans un dossier temporaire. 
 
 | Dossier | Ce qui est vérifié |
 |---|---|
-| `ecrans/` | Choix du profil (photo, liste rechargée), connexion, mot de passe oublié, création de profil, session expirée, hors ligne, recherche Ctrl+K, rappels, stockage, page Synchronisation, notes personnelles, participants, progression d'un cours, export du calendrier |
+| `ecrans/` | Choix du profil (photo, liste rechargée), connexion, mot de passe oublié, création de profil, session expirée, hors ligne, recherche Ctrl+K, rappels, stockage, page Synchronisation, notes personnelles, participants, progression d'un cours, export du calendrier, lecteur PDF et vidéo (reprise, « Revenir au début », téléchargement) et bloc « Reprendre » |
 | `router/` | Pages protégées et droits par rôle |
 | `services/` | Devoirs, notes, cours, calendrier, progression de la synchro |
 | `utils/` | Client d'API, fichiers, langue, thème, traductions FR/EN complètes, fichier .ics (format, repli des lignes, échéances choisies) |
