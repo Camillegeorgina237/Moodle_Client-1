@@ -250,10 +250,31 @@ model Module {
   folderResources FolderResource[]
   externalUrls    ExternalUrl[]
   assignments     Assignment[]
+  personalNote    PersonalNote?
 
   @@index([courseId])
   @@index([sectionId])
   @@index([sync_status])
+}
+
+// ─────────────────────────────────────────────────────────────
+// NOTES PERSONNELLES (jamais envoyées à Moodle)
+// ─────────────────────────────────────────────────────────────
+
+// Une note par ressource du cours (module). Si la ressource disparaît de Moodle,
+// la note reste (moduleId à NULL) avec le nom de la ressource et du cours recopiés.
+model PersonalNote {
+  id          Int      @id @default(autoincrement())
+  moduleId    Int?     @unique
+  content     String
+  moduleName  String
+  courseTitle String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  module      Module?  @relation(fields: [moduleId], references: [id], onDelete: SetNull)
+
+  @@index([updatedAt])
 }
 
 // ─────────────────────────────────────────────────────────────
