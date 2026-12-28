@@ -1,7 +1,11 @@
 # Backend
 
 **/node_modules/
-**/.env
+# Un .env contient les vraies clés, et ses copies aussi (.env.sauvegarde, .env.old,
+# ".env - Copie", prod.env...) : seul .env.example est versionné
+**/.env*
+**/*.env
+!**/.env.example
 **/*.db
 **/*.db-journal
 **/*.db-wal
