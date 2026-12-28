@@ -129,3 +129,155 @@ export const downloadSingleFile = async (
     throw new HttpError(502, `Échec du téléchargement : ${errorMessage(error)}`);
   }
 };
+// ─── Stockage hors ligne : place utilisée et ménage ─────────────────────────
+
+/**
+ * Un fichier téléchargé peut être retiré du disque seulement s'il peut être
+ * retéléchargé plus tard : il vient de Moodle (moodleUrl) et ce n'est pas un
+ * fichier rendu par l'utilisateur dans un devoir (submissionId), ni un envoi
+ * local pas encore parti vers Moodle.
+ */
+const isRemovable = (file: Pick<LocalFile, "submissionId" | "moodleUrl" | "sync_status">): boolean =>
+  !file.submissionId && Boolean(file.moodleUrl) && file.sync_status === "SYNCED";
+
+/** Taille réelle sur le disque (fichier chiffré), 0 s'il a disparu */
+const sizeOnDisk = (baseDir: string, localPath: string): number => {
+  try {
+    return fs.statSync(path.join(baseDir, localPath)).size;
+  } catch {
+    return 0;
+  }
+};
+
+const courseIdOf = (file: {
+  fileResource: { module: { courseId: number } | null } | null;
+  folderResource: { module: { courseId: number } | null } | null;
+  assignment: { courseId: number } | null;
+  submission: { assignment: { courseId: number } } | null;
+}): number | null =>
+  file.fileResource?.module?.courseId ??
+  file.folderResource?.module?.courseId ??
+  file.assignment?.courseId ??
+  file.submission?.assignment.courseId ??
+  null;
+
+export interface CourseStorage {
+  courseId: number | null;
+  title: string | null;
+  shortName: string | null;
+  files: number;
+  bytes: number;
+  /** Fichiers qu'on peut retirer (les autres sont protégés) */
+  removableFiles: number;
+  removableBytes: number;
+}
+
+export interface StorageUsage {
+  totalBytes: number;
+  totalFiles: number;
+  removableBytes: number;
+  courses: CourseStorage[];
+}
+
+/** Place occupée par les fichiers téléchargés, regroupée par cours (plus gros d'abord). */
+export const getStorageUsage = async (prisma: UserDb, userEmail: string): Promise<StorageUsage> => {
+  const baseDir = getUserMediaDir(userEmail);
+  const files = await prisma.localFile.findMany({
+    where: { localPath: { not: null } },
+    include: {
+      fileResource: { select: { module: { select: { courseId: true } } } },
+      folderResource: { select: { module: { select: { courseId: true } } } },
+      assignment: { select: { courseId: true } },
+      submission: { select: { assignment: { select: { courseId: true } } } },
+    },
+  });
+
+  const byCourse = new Map<number | null, CourseStorage>();
+  for (const file of files) {
+    if (!file.localPath) continue;
+    const bytes = sizeOnDisk(baseDir, file.localPath);
+    if (!bytes && !fs.existsSync(path.join(baseDir, file.localPath))) continue; // métadonnée orpheline
+    const courseId = courseIdOf(file);
+    const entry = byCourse.get(courseId) ?? {
+      courseId, title: null, shortName: null, files: 0, bytes: 0, removableFiles: 0, removableBytes: 0,
+    };
+    entry.files += 1;
+    entry.bytes += bytes;
+    if (isRemovable(file)) {
+      entry.removableFiles += 1;
+      entry.removableBytes += bytes;
+    }
+    byCourse.set(courseId, entry);
+  }
+
+  const ids = [...byCourse.keys()].filter((id): id is number => id !== null);
+  const courses = ids.length
+    ? await prisma.course.findMany({ where: { id: { in: ids } }, select: { id: true, title: true, shortName: true } })
+    : [];
+  for (const c of courses) {
+    const entry = byCourse.get(c.id);
+    if (entry) Object.assign(entry, { title: c.title, shortName: c.shortName });
+  }
+
+  const list = [...byCourse.values()].sort((a, b) => b.bytes - a.bytes);
+  return {
+    totalBytes: list.reduce((s, c) => s + c.bytes, 0),
+    totalFiles: list.reduce((s, c) => s + c.files, 0),
+    removableBytes: list.reduce((s, c) => s + c.removableBytes, 0),
+    courses: list,
+  };
+};
+
+/** Supprime la copie locale (le fichier reste listé, « sur Moodle »). Renvoie les octets libérés. */
+const deleteLocalCopy = async (prisma: UserDb, baseDir: string, file: LocalFile): Promise<number> => {
+  if (!file.localPath) return 0;
+  const fullPath = path.join(baseDir, file.localPath);
+  const bytes = sizeOnDisk(baseDir, file.localPath);
+  fs.rmSync(fullPath, { force: true });
+  await prisma.localFile.update({ where: { id: file.id }, data: { localPath: null } });
+  return bytes;
+};
+
+/** Retire un fichier du hors ligne. 404 s'il n'existe pas, 409 s'il est protégé. */
+export const removeLocalFile = async (prisma: UserDb, fileId: number, userEmail: string) => {
+  const file = await prisma.localFile.findUnique({ where: { id: fileId } });
+  if (!file) throw new HttpError(404, "Fichier introuvable.");
+  if (!isRemovable(file)) {
+    throw new HttpError(409, "Ce fichier ne peut pas être retiré : il ne pourrait pas être retéléchargé depuis Moodle.");
+  }
+  const freedBytes = await deleteLocalCopy(prisma, getUserMediaDir(userEmail), file);
+  const updated = await prisma.localFile.findUniqueOrThrow({ where: { id: fileId } });
+  return { file: checkFileLocalStatus(updated, userEmail), freedBytes };
+};
+
+/** Retire du hors ligne tous les fichiers retirables d'un cours. Les fichiers protégés restent. */
+export const freeCourseSpace = async (prisma: UserDb, courseId: number, userEmail: string) => {
+  const course = await prisma.course.findUnique({ where: { id: courseId }, select: { id: true } });
+  if (!course) throw new HttpError(404, "Cours introuvable.");
+
+  const files = await prisma.localFile.findMany({
+    where: {
+      localPath: { not: null },
+      OR: [
+        { fileResource: { module: { courseId } } },
+        { folderResource: { module: { courseId } } },
+        { assignment: { courseId } },
+        { submission: { assignment: { courseId } } },
+      ],
+    },
+  });
+
+  const baseDir = getUserMediaDir(userEmail);
+  let freedBytes = 0;
+  const removedIds: number[] = [];
+  let kept = 0;
+  for (const file of files) {
+    if (!isRemovable(file)) {
+      kept += 1;
+      continue;
+    }
+    freedBytes += await deleteLocalCopy(prisma, baseDir, file);
+    removedIds.push(file.id);
+  }
+  return { freedBytes, removed: removedIds.length, removedIds, kept };
+};
