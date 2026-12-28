@@ -153,7 +153,7 @@ const sizeOnDisk = (baseDir: string, localPath: string): number => {
   }
 };
 
-const courseIdOf = (file: {
+export const courseIdOf = (file: {
   fileResource: { module: { courseId: number } | null } | null;
   folderResource: { module: { courseId: number } | null } | null;
   assignment: { courseId: number } | null;

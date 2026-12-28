@@ -1,0 +1,390 @@
+# Fonctionnalités ajoutées (PR #38 à #51)
+
+Ce document décrit les fonctionnalités ajoutées au client depuis la refonte de l'interface (PR #38) jusqu'à l'export du calendrier (PR #51). Pour chacune :
+- ce que voit l'utilisateur et où ;
+- comment elle fonctionne ;
+- les fichiers concernés ;
+- ce qui est échangé avec Moodle ;
+- les tests ;
+- les limites connues.
+
+L'installation, la configuration de Moodle et le fonctionnement général de la synchronisation sont dans le [README](../README.md).
+
+## Sommaire
+
+| Fonctionnalité | Pour qui | Échangé avec Moodle | PR |
+|---|---|---|---|
+| [Interface : thèmes, fenêtres, messages d'erreur, accueil](#1-interface) | Tous | Non | #38, #39 |
+| [Photo de profil](#2-photo-de-profil) | Tous | Non | #40, #48 |
+| [Nom du profil conservé](#3-nom-du-profil-conservé-après-la-synchro) | Tous | Oui (envoi du nom) | #48 |
+| [Mot de passe local oublié](#4-mot-de-passe-local-oublié) | Tous | Vérification des identifiants | #40 |
+| [Recherche globale Ctrl+K](#5-recherche-globale-ctrlk) | Tous | Non | #41 |
+| [Rappels d'échéance](#6-rappels-déchéance) | Étudiants | Non | #42 |
+| [Export du calendrier (.ics)](#7-export-des-échéances-vers-un-calendrier-ics) | Étudiants | Non | #51 |
+| [Stockage hors ligne](#8-stockage-hors-ligne) | Tous | Non | #44 |
+| [Page Synchronisation](#9-page-synchronisation) | Tous | Lecture de l'état | #45 |
+| [Notes personnelles](#10-notes-personnelles) | Tous | **Jamais** | #46 |
+| [Vidéos dans les devoirs et les cours](#11-vidéos-dans-les-devoirs-et-les-cours) | Tous | Oui (fichiers) | #48 |
+| [Participants du cours](#12-participants-du-cours) | Tous | Récupérés | #49 |
+| [Progression des cours](#13-progression-des-cours) | Étudiants | Oui (achèvement) | #50 |
+| [Lanceur plus robuste](#14-lanceur-plus-robuste) | Installation | Non | correctif lanceur |
+| [Reprendre là où on s'était arrêté](#15-reprendre-là-où-on-sétait-arrêté) | Tous | **Jamais** | reprendre-lecture |
+| [Correction en série](#16-correction-en-série) | Enseignants | Oui (notes, à la synchro) | correction-serie |
+
+Après une mise à jour, **redémarre l'application** : les migrations de base de données s'appliquent au démarrage du backend. Avec le lanceur, `npm install` et `npm run db:generate` sont relancés tout seuls quand c'est nécessaire (voir [section 14](#14-lanceur-plus-robuste)).
+
+---
+
+## 1. Interface
+
+**Ce qui a changé**
+- **Thèmes :** thèmes clair et sombre refaits sur une seule palette de jetons de couleur (`frontend/src/index.css`, variables `:root` et `.dark`). Les bandeaux orange arrondis en haut des pages sont communs à toutes les pages (`components/layout/PageHeader.jsx`, `variant="banner"`).
+- **Fenêtres :** popups harmonisées, affichées en panneau depuis le bas sur mobile, avec un voile léger.
+- **Messages d'erreur :** clairs et traduits (`utils/errors.js`, `notifyError`), avec un bloc d'erreur commun (`components/feedback/ErrorState.jsx`). Les `alert()` sont remplacés par des toasts (`sonner`).
+- **Chargement :** squelettes de chargement (`components/ui/skeleton.jsx`) au lieu des écrans vides.
+- **Accueil :** page d'accueil (`pages/public/Home.jsx`) illustrée, avec des apparitions au défilement (`hooks/useReveal.js`). Les animations sont coupées si le système demande de réduire les mouvements.
+- **Mobile :** navbar responsive avec menu mobile, et pages Cours, Devoirs, Médiathèque et Tableau de bord utilisables sur téléphone.
+
+---
+
+## 2. Photo de profil
+
+**Utilisateur**
+- Page **Profil** : « Changer la photo » ou « Retirer la photo ».
+- La photo s'affiche dans la barre du haut, sur l'écran « Qui se connecte ? » et dans la fenêtre de connexion.
+
+**Fonctionnement**
+- **Côté navigateur :** l'image est recadrée en carré de 256 px, puis compressée en WebP (ou JPEG), 60 Ko maximum (`utils/image.js`).
+- **Côté backend :**
+  - stockage dans la base chiffrée du profil (`LocalUser.avatar`) ;
+  - copie dans `master.db` (`Profile.avatar`), pour que l'écran de choix du profil l'affiche avant la connexion ;
+  - validation : JPEG, PNG ou WebP, 64 Ko maximum, et le contenu doit correspondre au type annoncé (`validators/auth.validator.ts`).
+- **Moodle :** la photo n'est **pas** envoyée à Moodle.
+
+**Routes :** `PUT /auth/me/avatar { image }` et `DELETE /auth/me/avatar`. `GET /auth/profiles` (route publique) renvoie `avatar`, mais ni l'email ni le rôle.
+
+**Migration :** `prisma/master/migrations/20261229100000_profile_avatar`.
+
+**Tests :** `backend/tests/auth/avatar.test.ts`, `backend/tests/auth/profilAffiche.test.ts`, `frontend/tests/ecrans/connexion.test.jsx`.
+
+---
+
+## 3. Nom du profil conservé après la synchro
+
+**Problème corrigé :** un nom modifié dans l'application pouvait revenir à l'ancien nom Moodle après une synchro, et l'écran « Qui se connecte ? » gardait l'ancien nom.
+
+**Fonctionnement**
+- **Changer le nom :** le nom est envoyé à Moodle à la synchro, par le plugin `local_offline_sync_update_own_profile`.
+- **Dernier nom vu sur Moodle :** il est enregistré dans `LocalUser.serverName`. La synchro ne remplace le nom local que si le nom a **changé sur Moodle** depuis (`sync/pull/pullProfile.ts`).
+- **Recopie dans `master.db` :** le nom et la photo y sont recopiés à chaque modification et à chaque connexion (`mirrorToMaster` dans `services/auth.service.ts`). Les profils créés avant cette correction se réparent à leur prochaine connexion.
+- **Même nom :** garder le même nom ne crée pas d'envoi.
+- **Côté frontend :** la liste des profils est rechargée à la déconnexion.
+
+**Migration :** `prisma/user/migrations/20261229100000_add_server_name`.
+
+---
+
+## 4. Mot de passe local oublié
+
+**Utilisateur :** dans la fenêtre de connexion, « Mot de passe oublié ? », puis :
+1. saisir les identifiants **Moodle** ;
+2. choisir un nouveau mot de passe local ;
+3. l'utilisateur est connecté directement.
+
+**Fonctionnement**
+- **Pourquoi passer par Moodle :** le mot de passe local ne peut pas être retrouvé, car seul son hash est gardé. Le backend vérifie donc l'identité auprès de Moodle (internet requis), puis remplace le hash.
+- **Données du profil :** elles sont conservées. La base est chiffrée avec la clé du serveur, pas avec le mot de passe.
+- **Sessions :** toutes les autres sessions ouvertes sont fermées (`tokenVersion`).
+
+**Route :** `POST /auth/profiles/reset-password { username, serverPassword, newPassword }` (publique, avec limite d'essais).
+
+---
+
+## 5. Recherche globale Ctrl+K
+
+**Utilisateur**
+- **Ouvrir :** Ctrl+K (⌘K sur Mac), ou l'icône loupe de la barre du haut.
+- **Contenu :** recherche dans les cours, les devoirs, les fichiers, les notes personnelles et les pages de l'application.
+- **Clavier :** flèches et Entrée.
+
+**Fonctionnement**
+- **Données :** chargées à l'ouverture, depuis le backend local (donc hors ligne aussi).
+- **Recherche :** elle ignore les accents et la casse. Chaque mot tapé doit être trouvé (`utils/search.js`).
+- **Classement :** début du texte, puis début de mot, puis ailleurs.
+- **Lien avec la médiathèque :** un fichier ouvre la Médiathèque avec la recherche pré-remplie (`?q=`).
+
+**Fichiers :** `components/search/GlobalSearch.jsx`, `utils/search.js`, `components/content/Navbar.jsx`.
+
+**Tests :** `frontend/tests/ecrans/recherche.test.jsx`.
+
+---
+
+## 6. Rappels d'échéance
+
+**Utilisateur (étudiant)**
+- **Quand :** un rappel apparaît la veille et 2 heures avant chaque devoir encore à rendre.
+- **Où :** dans l'application, avec un bouton « Ouvrir ». Si l'onglet est en arrière-plan et que la permission est donnée, c'est une notification du système.
+- **Réglages :** **Paramètres › Rappels**, pour activer chaque rappel, autoriser les notifications et envoyer un rappel de test.
+
+**Fonctionnement**
+- **Vérification :** toutes les minutes. Les devoirs sont rechargés toutes les 15 minutes et après chaque synchro (`hooks/useDeadlineReminders.js`).
+- **Pas de rappel en double :** un rappel déjà affiché est mémorisé par profil (`localStorage`), avec la clé devoir + échéance + type de rappel. Si l'échéance est repoussée, un nouveau rappel sera affiché.
+- **Grand nombre de rappels :** au-delà de 3 rappels en même temps, ils sont regroupés.
+
+**Limite :** les rappels ne s'affichent que quand l'application est ouverte. Pour être prévenu partout, il faut l'[export du calendrier](#7-export-des-échéances-vers-un-calendrier-ics).
+
+**Fichiers :** `utils/reminders.js`, `hooks/useDeadlineReminders.js`, `pages/app/Settings.jsx`.
+
+**Tests :** `frontend/tests/ecrans/rappels.test.jsx`.
+
+---
+
+## 7. Export des échéances vers un calendrier (.ics)
+
+**Utilisateur (étudiant)**
+- **Où :** le bouton **« Ajouter à mon calendrier »** se trouve sur la page **Devoirs** et dans **Paramètres › Rappels**.
+- **Options de la fenêtre :**
+  - devoirs déjà rendus (désactivé par défaut) ;
+  - événements du calendrier ;
+  - rappels (la veille et 2 h avant).
+- **Résultat :** le fichier `echeances-moodle.ics` s'ouvre avec Google Agenda (Paramètres › Importer et exporter), Outlook ou le calendrier du téléphone.
+
+**Fonctionnement** (frontend seulement, `utils/ics.js`)
+- **Format :** iCalendar (RFC 5545), avec dates en UTC, texte échappé et lignes repliées à 75 octets.
+- **Rappels :** ils sont intégrés au fichier (`VALARM`). Le téléphone prévient donc même quand l'application est fermée.
+- **Identifiant stable :** chaque échéance garde le même identifiant (`assign-<id Moodle>@moodle-client.local`). En réimportant le fichier après une synchro, la plupart des calendriers mettent l'échéance à jour au lieu de la doubler.
+- **Pas de doublon :** les échéances de devoirs que Moodle met aussi dans son calendrier (`due`, `gradingdue`) sont exclues.
+- **Échéances exportées :** seulement celles à venir.
+
+**Tests :** `frontend/tests/utils/ics.test.js`, `frontend/tests/ecrans/exportCalendrier.test.jsx`.
+
+---
+
+## 8. Stockage hors ligne
+
+**Utilisateur**
+- **Où :** **Médiathèque › Gérer l'espace**, ou **Paramètres › Stockage**.
+- **Ce qu'on voit :** la place prise par les fichiers téléchargés, au total et par cours.
+- **Libérer un cours :** « Libérer » retire ses fichiers téléchargés. Ils restent visibles et peuvent être retéléchargés.
+- **Retirer un fichier :** l'icône corbeille de la Médiathèque retire un seul fichier.
+
+**Fichiers protégés** (jamais retirés, car ils ne pourraient pas être retéléchargés)
+- les fichiers rendus dans un devoir ;
+- les fichiers pas encore envoyés à Moodle ;
+- les fichiers sans adresse Moodle.
+
+**Routes**
+- `GET /files/storage` : place par cours, et part retirable.
+- `DELETE /files/:fileId/local` : retire un fichier (409 si le fichier est protégé).
+- `POST /files/free-space { courseId }` : retire les fichiers retirables d'un cours.
+
+**Correctif de sécurité :** les fichiers étaient aussi copiés dans IndexedDB sous leur seul numéro, sans chiffrement. Sur un ordinateur partagé, un profil pouvait ainsi recevoir le fichier d'un autre. Cette copie est supprimée : le backend local sert les fichiers, y compris hors ligne. L'ancienne base IndexedDB est effacée au démarrage.
+
+**Fichiers :** `backend/src/services/file.service.ts`, `frontend/src/components/storage/StoragePanel.jsx`, `frontend/src/services/files.service.js`.
+
+**Tests :** `backend/tests/fichiers/stockage.test.ts`, `frontend/tests/ecrans/stockage.test.jsx`.
+
+---
+
+## 9. Page Synchronisation
+
+**Utilisateur**
+- **Ouvrir :** clic sur le badge « En ligne · Synchro il y a … », par le menu du profil, ou par Ctrl+K.
+- **Contenu :**
+  - **En attente d'envoi :** tout ce qui sera envoyé à la prochaine synchro (nom du profil, événements, devoirs, corrections, cours, activités, cases « Terminé »), avec l'état « en attente » ou « conflit ».
+  - **Historique :** résultat, date, nombre d'éléments envoyés et reçus, durée, erreur expliquée en clair, et message technique dans « Détails ».
+  - **Après un échec :** un encadré avec la cause et un bouton « Réessayer ».
+- **Bouton « Synchroniser maintenant » :** il passe par la synchro de la barre du haut (une seule barre de progression). Il est désactivé hors ligne.
+
+**Fonctionnement**
+- **Liste des éléments en attente :** elle reprend exactement les critères de l'envoi (`sync/pending.ts`).
+- **Synchro interrompue :** une synchro restée « en cours » alors qu'aucune ne tourne (backend arrêté pendant la synchro) est affichée « interrompue ».
+
+**Routes :** `GET /sync/pending`, `GET /sync/logs`.
+
+**Fichiers :** `pages/app/SyncHistory.jsx`, `utils/syncHistory.js`.
+
+**Tests :** `backend/tests/sync/historique.test.ts`, `frontend/tests/ecrans/synchronisation.test.jsx`.
+
+---
+
+## 10. Notes personnelles
+
+**Utilisateur**
+- **Écrire une note :** sur chaque ressource d'un cours, l'icône crayon ouvre une note.
+- **Enregistrement :** automatique pendant la frappe. Un aperçu apparaît sous la ressource.
+- **Page Notes personnelles** (menu du profil, `/app/notes`) : toutes les notes regroupées par cours, avec recherche.
+- **Ressource supprimée sur Moodle :** la note reste lisible avec le nom de la ressource, et peut être supprimée.
+
+**Fonctionnement**
+- **Confidentialité :** les notes sont gardées dans la base chiffrée du profil et ne sont **jamais envoyées à Moodle**.
+- **Une note par ressource :** `PersonalNote.moduleId` est unique.
+- **Taille :** 20 000 caractères maximum.
+- **Texte vide :** il supprime la note.
+
+**Routes**
+- `GET /notes?courseId=`
+- `PUT /notes/modules/:moduleId { content }`
+- `DELETE /notes/:id`
+
+**Migration :** `20261229090000_add_personal_notes`.
+
+**Tests :** `backend/tests/api/notesPerso.test.ts`, `frontend/tests/ecrans/notes.test.jsx`.
+
+---
+
+## 11. Vidéos dans les devoirs et les cours
+
+**Utilisateur**
+- **Devoirs :** un étudiant peut rendre une vidéo, par exemple une présentation filmée ou un enregistrement d'écran.
+- **Cours :** un enseignant peut ajouter une vidéo comme ressource.
+- **Formats acceptés :** MP4, WebM, MOV (téléphones), MKV, AVI, M4V, 3GP, OGV, MPEG.
+- **Taille :** 500 Mo maximum par fichier.
+
+**Fonctionnement** (`backend/src/middlewares/upload.ts`)
+- **Type inconnu :** quand le navigateur ne donne pas de type (fréquent pour .mkv), la vidéo est reconnue à son extension et enregistrée avec son vrai type. Le lecteur peut ainsi la lire. Cette règle ne s'applique qu'aux vidéos.
+- **Délai :** le délai d'attente des envois de fichiers passe à 15 minutes (`config/api.config.js`).
+
+**Limite :** Moodle peut imposer sa propre taille maximale (réglage du site ou du devoir) au moment de l'envoi vers Moodle.
+
+**Tests :** `backend/tests/middlewares/upload.test.ts`.
+
+---
+
+## 12. Participants du cours
+
+**Utilisateur**
+- **Où :** onglet **Participants** d'un cours.
+- **Contenu :** les enseignants d'abord, puis les étudiants. Chacun a sa photo Moodle, ou ses initiales.
+- **Repères :** la mention « (vous) » sur sa propre ligne, et une recherche au-delà de 10 personnes.
+- **Étudiant :** noms et photos, **sans les emails**, comme sur Moodle par défaut.
+- **Enseignant :** il voit aussi les emails (cliquables).
+
+**Fonctionnement**
+- **Synchro :** elle enregistre le rôle de chaque inscrit dans le cours (`CourseParticipant.role`).
+- **Emails chez un étudiant :** ils ne sont pas enregistrés dans sa base. La migration efface ceux enregistrés avant.
+- **Moodle refuse la liste :** l'onglet explique que la liste n'est pas visible.
+
+**Route :** `GET /courses/:id/participants`. Le champ `email` n'est renvoyé qu'aux enseignants et aux administrateurs.
+
+**Migration :** `20261229110000_participant_role`.
+
+**Tests :** `backend/tests/api/participants.test.ts`, `frontend/tests/ecrans/participants.test.jsx`.
+
+---
+
+## 13. Progression des cours
+
+**Utilisateur (étudiant)**
+- **Case « Terminé » :** elle se trouve sur chaque activité. Elle se coche hors ligne et la barre avance aussitôt.
+- **Dans le cours :** une carte **« Ma progression »** affiche le nombre d'activités terminées, le pourcentage et une barre. La carte indique aussi combien de changements partiront à la prochaine synchro.
+- **Dans la liste des cours :** une barre sur chaque carte de cours.
+- **Enseignants :** rien n'est affiché, car Moodle ne suit l'achèvement que pour les étudiants.
+
+**Fonctionnement** (dépend du réglage de l'activité sur Moodle)
+
+| Réglage sur Moodle | Dans l'application |
+|---|---|
+| Achèvement manuel | Case cochable, envoyée à Moodle à la synchro |
+| Achèvement automatique | Lecture seule : Moodle décide (devoir rendu, note obtenue…) |
+| Pas de suivi dans le cours | Cases sur toutes les activités, gardées sur l'ordinateur |
+
+- **Case cochée hors ligne :** la synchro ne l'écrase pas avec l'état Moodle. Elle est envoyée juste après.
+- **Calcul de la progression :** quand Moodle suit le cours, seules les activités suivies comptent.
+
+**Côté Moodle**
+- **Fonctions à ajouter au service `moodle` :**
+  - `core_completion_get_activities_completion_status`
+  - `core_completion_update_activity_completion_status_manually`
+- **Achèvement à activer :** sur le site et dans chaque cours. Sans ces réglages, les cases restent locales.
+
+**Routes**
+- `GET /completion/progress?courseId=`
+- `PUT /completion/modules/:moduleId { completed }` (409 si l'achèvement est automatique)
+
+**Fichiers :** `sync/pull/pullCompletion.ts`, `sync/push/pushCompletion.ts`, `services/completion.service.ts`, `frontend/src/utils/progress.js`, `components/courses/CompletionToggle.jsx`, `components/courses/CourseProgressCard.jsx`.
+
+**Migration :** `20261229120000_module_completion`.
+
+**Tests :** `backend/tests/sync/progression.test.ts`, `frontend/tests/ecrans/progression.test.jsx`.
+
+---
+
+## 14. Lanceur plus robuste
+
+**Problème corrigé :** après un `git pull` qui modifie le schéma de la base, la synchro échouait avec `Cannot read properties of undefined (reading 'findMany')`, et les cours ne s'ouvraient plus. Le backend gardait l'ancien client Prisma.
+
+**Corrections**
+- **Au lancement :** le lanceur relance `npm run db:generate` si un `schema.prisma` est plus récent que le client généré. Il relance `npm install` si un `package-lock.json` est plus récent que la dernière installation.
+- **Rechargement du backend :** `nodemon` surveille le client Prisma généré, et le backend redémarre tout seul après une régénération (`backend/nodemon.json`).
+- **Double clic :** un verrou empêche deux lancements en même temps. Avant, un double clic démarrait deux backends, et « Arrêter » visait le mauvais.
+
+Voir aussi [launcher/LISEZMOI.md](../launcher/LISEZMOI.md).
+
+---
+
+## 15. Reprendre là où on s'était arrêté
+
+**Utilisateur**
+- **Lecteur intégré :** les PDF et les vidéos s'ouvrent dans l'application (page `/app/read/:fileId`) au lieu d'un nouvel onglet. Cela marche depuis un cours, un dossier ou la Médiathèque.
+- **PDF :** le lecteur rouvre à la dernière page lue. Il propose le défilement continu, un champ « page N / total » et un zoom de 50 à 300 %.
+- **Vidéos :** la lecture reprend à la dernière seconde regardée. Elle repart du début dans deux cas : moins de 5 s vues, ou moins de 10 s restantes (vidéo finie).
+- **Bandeau « Reprise à la page 4 » :** il permet de **revenir au début** ou de se fermer.
+- **Tableau de bord :** un bloc **« Reprendre »** affiche les 6 derniers fichiers ouverts, avec la page ou le temps atteint et une barre d'avancement. Un clic rouvre le fichier et la croix le retire de la liste. Le bloc reste caché tant que rien n'a été ouvert.
+- **Autres fichiers** (Word, images, archives…) : ils s'ouvrent toujours dans le navigateur, mais apparaissent quand même dans « Reprendre ».
+- **Fichier pas encore téléchargé :** le lecteur propose « Télécharger pour lire ».
+- **Bouton « Ouvrir dans le navigateur » :** il est dans la barre du lecteur, en secours.
+
+**Fonctionnement**
+- **Stockage :** la position est gardée dans la base chiffrée du profil (table `ReadingProgress`, une ligne par fichier) et n'est **jamais envoyée à Moodle**. Chaque profil a ses propres positions.
+- **Enregistrement :** au plus toutes les 2 s pendant la lecture, et une dernière fois en quittant la page ou en changeant d'onglet.
+- **Suppression du fichier local :** sa position disparaît avec lui (suppression en cascade).
+- **pdf.js** (`pdfjs-dist`) dessine les pages, et seulement celles proches de l'écran. Il est chargé uniquement à l'ouverture d'un PDF (fichier séparé d'environ 450 Ko), et l'application reste légère au démarrage.
+
+**Routes**
+- `GET /reading/recent?limit=` (1 à 20, 6 par défaut)
+- `GET /reading/files/:fileId` : fichier, cours, téléchargé ou non, position enregistrée
+- `PUT /reading/files/:fileId { position, total }` (`{}` : marque seulement le fichier comme ouvert)
+- `DELETE /reading/files/:fileId` : retire le fichier de « Reprendre »
+
+**Fichiers**
+- **Backend :** `services/reading.service.ts`, `controllers/reading.controller.ts`, `routes/reading.routes.ts`.
+- **Frontend :** `pages/app/Reader.jsx`, `components/reader/PdfReader.jsx`, `components/reader/VideoReader.jsx`, `components/reader/ResumeStrip.jsx`, `hooks/useOpenFile.js`, `utils/reading.js`, `services/reading.service.js`.
+- **Supprimé :** l'ancien lecteur vidéo `pages/app/courses/VueVideos.jsx`, remplacé par `VideoReader`.
+
+**Migration :** `20261229130000_reading_progress`.
+
+**Tests :** `backend/tests/api/reprendre.test.ts`, `frontend/tests/ecrans/reprendre.test.jsx`.
+
+**Limites**
+- **PDF protégés par mot de passe :** ils ne s'ouvrent pas dans le lecteur, il faut utiliser « Ouvrir dans le navigateur ».
+- **Pas de recherche de texte** dans le PDF.
+
+---
+
+## 16. Correction en série
+
+**Utilisateur (enseignant)**
+- **Démarrer :** sur la page d'un devoir, le bouton **« Corriger les copies (N à évaluer) »** ouvre la première copie à évaluer. On peut aussi cliquer sur « Corriger » ou « Modifier » dans la liste des copies.
+- **« Enregistrer et passer à la suivante » :** ce bouton enregistre la note et ouvre la prochaine copie **à évaluer**. Il saute les copies déjà notées, et repart du début si besoin.
+- **Fin de la série :** un message indique « Toutes les copies sont évaluées ».
+- **Rester sur la copie :** « Enregistrer sans changer de copie » enregistre sans passer à la suivante.
+- **Avancement :** une barre indique par exemple « 2 / 3 copies évaluées ».
+- **Changer de copie :** les flèches ‹ › font passer d'une copie à l'autre. Le menu **« Copie N / total »** permet d'aller directement chez un élève. Une pastille y montre l'état de chaque copie : à évaluer, évaluée (✓), ou modifiée mais pas enregistrée.
+- **Rien n'est perdu en changeant de copie :** une note ou un commentaire tapé sans être enregistré reste gardé tant qu'on est dans la correction.
+- **Quitter :** « Retour au devoir » demande une confirmation si des copies ont des modifications non enregistrées.
+- **Commentaires déjà utilisés :** ceux de ce devoir sont proposés sous « Réutiliser un commentaire », les plus fréquents d'abord. Un clic les ajoute au commentaire.
+- **Raccourcis :**
+  - **Ctrl+Entrée** (⌘+Entrée sur Mac) : enregistrer et passer à la suivante.
+  - **Alt+←** / **Alt+→** : copie précédente ou suivante.
+- **Notes à virgule :** la note accepte la virgule (`12,5`). Une note hors barème est refusée avec un message, et rien n'est envoyé.
+
+**Fonctionnement**
+- **Enregistrement :** chaque note passe par la même route qu'avant, `PUT /submissions/:id/grade`. Elle est enregistrée localement et part vers Moodle à la prochaine synchro.
+- **Aucun rechargement entre deux copies :** la file des copies est mise à jour sur place après chaque enregistrement. La liste des devoirs n'est rechargée qu'en quittant, et seulement si une note a été enregistrée.
+
+**Fichiers :** `frontend/src/pages/app/evaluations/components/TeacherGradePage.jsx`, `frontend/src/utils/gradingQueue.js`, `AssignmentDetailsTeacher.jsx` (bouton « Corriger les copies »), `Assignment.jsx`.
+
+**Pas de migration, pas de nouvelle route.**
+
+**Tests :** `frontend/tests/ecrans/correction.test.jsx`.

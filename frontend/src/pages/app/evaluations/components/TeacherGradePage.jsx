@@ -1,93 +1,108 @@
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useMemo, useRef } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Separator } from "@/components/ui/separator";
 import {
-  ArrowLeft,
-  ChevronLeft,
-  ChevronRight,
-  Clock,
-  FileText,
-  Loader2,
-  Save,
-  User,
-  BookOpen,
+  Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle,
+} from "@/components/ui/dialog";
+import {
+  DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import {
+  ArrowLeft, BookOpen, Check, CheckCircle2, ChevronDown, ChevronLeft, ChevronRight,
+  Clock, FileText, Loader2, Save, User,
 } from "lucide-react";
 import { gradeSubmission } from "@/services/grading.service";
 import { parseSubmissionText } from "@/services/assignments.service";
 import { downloadFile, serveFile } from "@/services/files.service";
 import { toast } from "sonner";
 import { notifyError } from "@/utils/errors";
+import {
+  formValues, gradingProgress, isDirty, nextToGrade, parseGrade, reusableComments,
+} from "@/utils/gradingQueue";
 
 function formatSubmissionDate(submission) {
   const ts = submission?.gradedAt || submission?.local_updated_at;
   if (!ts) return "—";
   const d = typeof ts === "number" ? new Date(ts * 1000) : new Date(ts);
   return d.toLocaleString("fr-FR", {
-    day: "numeric",
-    month: "long",
-    year: "numeric",
-    hour: "2-digit",
-    minute: "2-digit",
+    day: "numeric", month: "long", year: "numeric", hour: "2-digit", minute: "2-digit",
   });
 }
 
-export function TeacherGradePage({
-  assignment,
-  submission,
-  studentName,
-  gradableQueue = [],
-  onRetour,
-  onSaved,
-  onNavigate,
-}) {
-  const maxGrade = assignment?.gradeMax ?? assignment?.maxGrade ?? 20;
-  const parsed = parseSubmissionText(submission?.submissionText || "");
-  const files = submission?.submittedFiles || [];
+const isMac = typeof navigator !== "undefined" && /Mac|iPhone|iPad/.test(navigator.platform || "");
+const MOD = isMac ? "⌘" : "Ctrl";
 
-  const [grade, setGrade] = useState("");
-  const [feedback, setFeedback] = useState("");
+/** Pastille d'état d'une copie dans la file */
+function StateDot({ state, dirty }) {
+  if (dirty) return <span className="h-2 w-2 shrink-0 rounded-full bg-amber-500" aria-label="Non enregistré" />;
+  if (state === "GRADED") return <Check className="h-3.5 w-3.5 shrink-0 text-emerald-600 dark:text-emerald-400" aria-label="Évalué" />;
+  return <span className="h-2 w-2 shrink-0 rounded-full bg-primary" aria-label="À évaluer" />;
+}
+
+/**
+ * Correction en série : on corrige les copies d'un devoir l'une après l'autre.
+ * « Enregistrer et suivante » passe à la prochaine copie à évaluer ; une note tapée
+ * sans être enregistrée est gardée quand on change de copie.
+ * onRetour(changed) : changed = au moins une note enregistrée.
+ */
+export function TeacherGradePage({ assignment, submission: startSubmission, gradableQueue = [], onRetour }) {
+  const maxGrade = assignment?.gradeMax ?? assignment?.maxGrade ?? 20;
+
+  const [queue, setQueue] = useState(() =>
+    gradableQueue.length ? gradableQueue : [{ submission: startSubmission, studentName: "Étudiant" }],
+  );
+  const [currentId, setCurrentId] = useState(startSubmission?.id);
+  const [drafts, setDrafts] = useState({}); // id de copie → { grade, feedback } pas encore enregistrés
   const [saving, setSaving] = useState(false);
+  const [gradeError, setGradeError] = useState(null);
+  const [finished, setFinished] = useState(false);
+  const [confirmLeave, setConfirmLeave] = useState(false);
   const [preview, setPreview] = useState(null);
   const [loadingFile, setLoadingFile] = useState(false);
+  const changed = useRef(false);
+  const gradeInputRef = useRef(null);
 
-  const currentIndex = gradableQueue.findIndex((q) => q.submission?.id === submission?.id);
-  const hasPrev = currentIndex > 0;
-  const hasNext = currentIndex >= 0 && currentIndex < gradableQueue.length - 1;
+  const currentIndex = queue.findIndex((row) => row.submission?.id === currentId);
+  const row = queue[currentIndex] ?? queue[0];
+  const submission = row?.submission;
+  const studentName = row?.studentName;
+  const values = formValues(submission, drafts[currentId]);
+  const dirty = isDirty(submission, drafts[currentId]);
+  const progress = gradingProgress(queue);
+  const next = nextToGrade(queue, currentId);
+  const comments = useMemo(() => reusableComments(queue), [queue]);
+  const parsed = parseSubmissionText(submission?.submissionText || "");
+  const files = submission?.submittedFiles || [];
+  const unsavedCount = queue.filter((r) => isDirty(r.submission, drafts[r.submission?.id])).length;
 
-  useEffect(() => {
-    if (!submission) return;
-    setGrade(submission.grade != null ? String(submission.grade) : "");
-    setFeedback(submission.feedback || "");
-    setPreview(null);
-  }, [submission?.id]);
+  // L'aperçu appartient à une copie : il disparaît quand on en change
+  const shownPreview = preview?.submissionId === currentId ? preview : null;
+  useEffect(() => () => { if (preview?.url) URL.revokeObjectURL(preview.url); }, [preview]);
 
-  useEffect(() => {
-    return () => {
-      if (preview?.revoke) URL.revokeObjectURL(preview.url);
-    };
-  }, [preview]);
+  const setField = (field, value) => {
+    setGradeError(null);
+    setDrafts((d) => ({ ...d, [currentId]: { ...formValues(submission, d[currentId]), [field]: value } }));
+  };
+
+  const goTo = (target) => {
+    if (!target?.submission) return;
+    setGradeError(null);
+    setFinished(false);
+    setCurrentId(target.submission.id);
+    gradeInputRef.current?.focus();
+  };
+  const goSibling = (delta) => goTo(queue[currentIndex + delta]);
 
   const openFile = async (file) => {
     try {
       setLoadingFile(true);
-      if (preview?.revoke) URL.revokeObjectURL(preview.url);
-      try {
-        await downloadFile(file.id);
-      } catch {
-        /* cache */
-      }
+      try { await downloadFile(file.id); } catch { /* déjà sur l'ordinateur */ }
       const url = await serveFile(file.id);
-      const isPdf =
-        file.mimeType?.includes("pdf") || file.filename?.toLowerCase().endsWith(".pdf");
-      const isImage = file.mimeType?.startsWith("image/");
-      setPreview({
-        url,
-        filename: file.filename,
-        embeddable: isPdf || isImage,
-        revoke: false,
-      });
+      const isPdf = file.mimeType?.includes("pdf") || file.filename?.toLowerCase().endsWith(".pdf");
+      const isImage = file.mimeType?.startsWith("image/") || /\.(png|jpe?g|gif|webp)$/i.test(file.filename || "");
+      setPreview({ url, filename: file.filename, isPdf, isImage, submissionId: currentId });
     } catch (err) {
       notifyError(err, "Le fichier n'a pas pu être ouvert");
     } finally {
@@ -95,25 +110,32 @@ export function TeacherGradePage({
     }
   };
 
-  const handleSave = async () => {
-    const parsedGrade = parseFloat(grade);
-    if (Number.isNaN(parsedGrade)) {
-      toast.error("Note invalide");
+  const handleSave = async ({ thenNext }) => {
+    const check = parseGrade(values.grade, maxGrade);
+    if (check.error) {
+      setGradeError(check.error);
+      gradeInputRef.current?.focus();
       return;
     }
-    if (parsedGrade < 0 || parsedGrade > maxGrade) {
-      toast.error(`La note doit être entre 0 et ${maxGrade}`);
-      return;
-    }
-
     try {
       setSaving(true);
-      const data = await gradeSubmission(submission.id, {
-        grade: parsedGrade,
-        feedback: feedback.trim(),
-      });
-      toast.success("Note enregistrée", { description: data.message });
-      onSaved?.(data.submission);
+      const data = await gradeSubmission(submission.id, { grade: check.value, feedback: values.feedback.trim() });
+      changed.current = true;
+      const saved = { ...submission, ...(data.submission ?? {}), grade: check.value, feedback: values.feedback.trim(), state: "GRADED" };
+      const updated = queue.map((r) => (r.submission?.id === submission.id ? { ...r, submission: saved } : r));
+      setQueue(updated);
+      setDrafts(({ [submission.id]: _saved, ...rest }) => rest);
+
+      const following = nextToGrade(updated, submission.id);
+      if (thenNext && following) {
+        toast.success(`Note de ${studentName} enregistrée`, { description: `Copie suivante : ${following.studentName}` });
+        goTo(following);
+      } else if (!following) {
+        toast.success(`Note de ${studentName} enregistrée`, { description: "Toutes les copies sont évaluées." });
+        setFinished(true);
+      } else {
+        toast.success(`Note de ${studentName} enregistrée`, { description: data.message });
+      }
     } catch (err) {
       notifyError(err, "La note n'a pas été enregistrée");
     } finally {
@@ -121,129 +143,143 @@ export function TeacherGradePage({
     }
   };
 
-  const goSibling = useCallback(
-    (delta) => {
-      if (currentIndex < 0 || !onNavigate) return;
-      const next = gradableQueue[currentIndex + delta];
-      if (next) onNavigate(next);
-    },
-    [currentIndex, gradableQueue, onNavigate]
-  );
+  const leave = () => (unsavedCount > 0 ? setConfirmLeave(true) : onRetour?.(changed.current));
 
-  const statusLabel =
-    submission?.state === "GRADED" ? "Déjà évalué" : "À évaluer";
-  const statusClass =
-    submission?.state === "GRADED"
-      ? "bg-emerald-500/15 text-emerald-800 dark:text-emerald-200"
-      : "bg-primary/15 text-primary";
+  // Raccourcis : Ctrl+Entrée enregistre et passe à la suivante, Alt+← / Alt+→ changent de copie
+  const shortcuts = useRef();
+  shortcuts.current = (e) => {
+    if ((e.ctrlKey || e.metaKey) && e.key === "Enter") {
+      e.preventDefault();
+      if (!saving) handleSave({ thenNext: true });
+    } else if (e.altKey && e.key === "ArrowRight") {
+      e.preventDefault();
+      goSibling(1);
+    } else if (e.altKey && e.key === "ArrowLeft") {
+      e.preventDefault();
+      goSibling(-1);
+    }
+  };
+  useEffect(() => {
+    const onKey = (e) => shortcuts.current(e);
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
+
+  const statusLabel = submission?.state === "GRADED" ? "Déjà évalué" : "À évaluer";
+  const statusClass = submission?.state === "GRADED"
+    ? "bg-emerald-500/15 text-emerald-800 dark:text-emerald-200"
+    : "bg-primary/15 text-primary";
 
   return (
     <div className="min-h-screen bg-muted/40 font-sans">
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-6 md:py-10">
         {/* Fil d'Ariane */}
         <nav className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground mb-6">
-          <button
-            type="button"
-            onClick={onRetour}
-            className="inline-flex items-center gap-1.5 hover:text-primary transition-colors"
-          >
+          <button type="button" onClick={leave} className="inline-flex items-center gap-1.5 hover:text-primary transition-colors">
             <ArrowLeft className="w-4 h-4" />
             Retour au devoir
           </button>
           <span className="text-muted-foreground/50">/</span>
-          <span className="text-foreground/90 font-medium truncate max-w-[140px] sm:max-w-[200px]">
-            {assignment?.name}
-          </span>
-          <span className="text-muted-foreground/50">/</span>
-          <span className="text-foreground font-semibold truncate max-w-[140px] sm:max-w-[180px]">
-            {studentName}
-          </span>
+          <span className="text-foreground/90 font-medium truncate max-w-[140px] sm:max-w-[240px]">{assignment?.name}</span>
         </nav>
 
-        {/* En-tête élève */}
-        <header className="mb-8 flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4">
-          <div>
-            <div className="flex items-center gap-3 mb-2">
-              <div className="w-11 h-11 rounded-2xl bg-card border border-border flex items-center justify-center shadow-sm">
-                <User className="w-5 h-5 text-muted-foreground" />
-              </div>
-              <div>
-                <h1 className="text-2xl font-bold text-foreground tracking-tight">
-                  {studentName}
-                </h1>
-                <p className="text-sm text-muted-foreground flex items-center gap-1.5 mt-0.5">
-                  <BookOpen className="w-3.5 h-3.5" />
-                  {assignment?.course?.title}
+        {/* Avancement de la correction */}
+        {queue.length > 1 && (
+          <div className="mb-6 rounded-2xl border border-border bg-card p-4 shadow-sm">
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-3">
+              <div className="min-w-[180px] flex-1">
+                <p className="text-sm font-medium text-foreground">
+                  {progress.done} / {progress.total} copies évaluées
                 </p>
+                <div
+                  className="mt-2 h-1.5 overflow-hidden rounded-full bg-muted"
+                  role="progressbar" aria-label="Avancement de la correction"
+                  aria-valuemin={0} aria-valuemax={progress.total} aria-valuenow={progress.done}
+                >
+                  <div className="h-full rounded-full bg-emerald-500 transition-[width] duration-500" style={{ width: `${progress.percent}%` }} />
+                </div>
+              </div>
+
+              <div className="flex items-center gap-2">
+                <Button type="button" variant="outline" size="icon" className="h-9 w-9 rounded-xl"
+                  disabled={currentIndex <= 0} onClick={() => goSibling(-1)} aria-label="Copie précédente" title="Copie précédente (Alt+←)">
+                  <ChevronLeft className="w-4 h-4" />
+                </Button>
+                <DropdownMenu>
+                  <DropdownMenuTrigger asChild>
+                    <Button type="button" variant="outline" className="h-9 rounded-xl gap-2 tabular-nums">
+                      Copie {currentIndex + 1} / {queue.length}
+                      <ChevronDown className="w-4 h-4 text-muted-foreground" />
+                    </Button>
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent align="end" className="max-h-80 w-64 overflow-y-auto">
+                    <DropdownMenuLabel>Aller à une copie</DropdownMenuLabel>
+                    {queue.map((r) => (
+                      <DropdownMenuItem key={r.submission?.id} onSelect={() => goTo(r)}
+                        className={r.submission?.id === currentId ? "bg-accent font-medium" : ""}>
+                        <StateDot state={r.submission?.state} dirty={isDirty(r.submission, drafts[r.submission?.id])} />
+                        <span className="min-w-0 flex-1 truncate">{r.studentName}</span>
+                        {r.submission?.grade != null && (
+                          <span className="text-xs tabular-nums text-muted-foreground">{r.submission.grade}</span>
+                        )}
+                      </DropdownMenuItem>
+                    ))}
+                  </DropdownMenuContent>
+                </DropdownMenu>
+                <Button type="button" variant="outline" size="icon" className="h-9 w-9 rounded-xl"
+                  disabled={currentIndex >= queue.length - 1} onClick={() => goSibling(1)} aria-label="Copie suivante" title="Copie suivante (Alt+→)">
+                  <ChevronRight className="w-4 h-4" />
+                </Button>
               </div>
             </div>
-            <div className="flex flex-wrap items-center gap-3 mt-3 text-sm text-muted-foreground">
-              <span className={`px-2.5 py-1 rounded-lg text-xs font-semibold ${statusClass}`}>
-                {statusLabel}
-              </span>
-              <span className="inline-flex items-center gap-1.5">
-                <Clock className="w-4 h-4 text-muted-foreground" />
-                Remis le {formatSubmissionDate(submission)}
-              </span>
-              {gradableQueue.length > 1 && currentIndex >= 0 && (
-                <span className="text-muted-foreground">
-                  Copie {currentIndex + 1} / {gradableQueue.length}
-                </span>
+          </div>
+        )}
+
+        {finished && (
+          <div role="status" className="mb-6 flex flex-col gap-3 rounded-2xl border border-emerald-500/30 bg-emerald-500/10 p-4 sm:flex-row sm:items-center">
+            <CheckCircle2 className="h-6 w-6 shrink-0 text-emerald-600 dark:text-emerald-400" />
+            <div className="flex-1">
+              <p className="font-semibold text-foreground">Toutes les copies sont évaluées</p>
+              <p className="text-sm text-muted-foreground">Les notes partiront vers Moodle à la prochaine synchronisation.</p>
+            </div>
+            <Button onClick={leave} className="rounded-xl">Retour au devoir</Button>
+          </div>
+        )}
+
+        {/* En-tête élève */}
+        <header className="mb-8 flex items-center gap-3">
+          <div className="w-11 h-11 shrink-0 rounded-2xl bg-card border border-border flex items-center justify-center shadow-sm">
+            <User className="w-5 h-5 text-muted-foreground" />
+          </div>
+          <div className="min-w-0">
+            <h1 className="text-2xl font-bold text-foreground tracking-tight truncate">{studentName}</h1>
+            <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted-foreground">
+              <span className={`px-2.5 py-0.5 rounded-lg text-xs font-semibold ${statusClass}`}>{statusLabel}</span>
+              <span className="inline-flex items-center gap-1.5"><Clock className="w-4 h-4" />Remis le {formatSubmissionDate(submission)}</span>
+              {assignment?.course?.title && (
+                <span className="inline-flex items-center gap-1.5"><BookOpen className="w-3.5 h-3.5" />{assignment.course.title}</span>
               )}
             </div>
           </div>
-
-          {gradableQueue.length > 1 && (
-            <div className="flex gap-2 shrink-0">
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                disabled={!hasPrev}
-                onClick={() => goSibling(-1)}
-                className="rounded-xl"
-              >
-                <ChevronLeft className="w-4 h-4" />
-              </Button>
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                disabled={!hasNext}
-                onClick={() => goSibling(1)}
-                className="rounded-xl"
-              >
-                <ChevronRight className="w-4 h-4" />
-              </Button>
-            </div>
-          )}
         </header>
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
-          {/* Copie étudiant — lecture confortable */}
+          {/* Copie de l'étudiant */}
           <div className="lg:col-span-7 space-y-5">
             <section className="bg-card rounded-2xl border border-border/80 shadow-sm p-6">
-              <h2 className="text-sm font-semibold text-foreground mb-4">
-                Travail remis
-              </h2>
+              <h2 className="text-sm font-semibold text-foreground mb-4">Travail remis</h2>
 
               {parsed.body ? (
                 <div className="rounded-xl bg-muted/40 border border-border p-5 mb-4">
                   <p className="text-xs font-medium text-muted-foreground mb-2">Réponse</p>
-                  <p className="text-foreground leading-relaxed whitespace-pre-wrap text-[15px]">
-                    {parsed.body}
-                  </p>
+                  <p className="text-foreground leading-relaxed whitespace-pre-wrap text-[15px]">{parsed.body}</p>
                 </div>
               ) : null}
 
               {parsed.remark ? (
                 <div className="rounded-xl bg-amber-500/10 border border-amber-500/25 p-5 mb-4">
-                  <p className="text-xs font-medium text-amber-800 dark:text-amber-200 mb-2">
-                    Remarque de l&apos;étudiant
-                  </p>
-                  <p className="text-foreground leading-relaxed whitespace-pre-wrap text-[15px]">
-                    {parsed.remark}
-                  </p>
+                  <p className="text-xs font-medium text-amber-800 dark:text-amber-200 mb-2">Remarque de l&apos;étudiant</p>
+                  <p className="text-foreground leading-relaxed whitespace-pre-wrap text-[15px]">{parsed.remark}</p>
                 </div>
               ) : null}
 
@@ -253,9 +289,7 @@ export function TeacherGradePage({
 
               {files.length > 0 && (
                 <div>
-                  <p className="text-xs font-medium text-muted-foreground mb-3">
-                    Fichiers ({files.length})
-                  </p>
+                  <p className="text-xs font-medium text-muted-foreground mb-3">Fichiers ({files.length})</p>
                   <ul className="space-y-2 mb-4">
                     {files.map((file) => (
                       <li key={file.id}>
@@ -264,46 +298,30 @@ export function TeacherGradePage({
                           disabled={loadingFile}
                           onClick={() => openFile(file)}
                           className={`w-full flex items-center gap-3 rounded-xl border px-4 py-3 text-left transition-colors ${
-                            preview?.filename === file.filename
-                              ? "border-primary/40 bg-primary/10"
-                              : "border-border hover:border-border hover:bg-muted/40"
+                            shownPreview?.filename === file.filename ? "border-primary/40 bg-primary/10" : "border-border hover:bg-muted/40"
                           }`}
                         >
                           <FileText className="w-4 h-4 text-primary shrink-0" />
-                          <span className="text-sm font-medium text-foreground truncate flex-1">
-                            {file.filename}
-                          </span>
+                          <span className="text-sm font-medium text-foreground truncate flex-1">{file.filename}</span>
+                          {loadingFile && <Loader2 className="w-4 h-4 animate-spin text-muted-foreground" />}
                         </button>
                       </li>
                     ))}
                   </ul>
 
-                  {preview && (
-                    <div className="rounded-xl border border-border overflow-hidden bg-background/5">
-                      <p className="text-xs px-4 py-2 bg-muted text-muted-foreground font-medium truncate">
-                        {preview.filename}
-                      </p>
-                      <div className="min-h-[240px] sm:min-h-[320px] max-h-[60vh] sm:max-h-[480px] relative">
-                        {preview.embeddable ? (
-                          preview.url && preview.filename?.match(/\.(png|jpe?g|gif|webp)$/i) ? (
-                            <img
-                              src={preview.url}
-                              alt={preview.filename}
-                              className="w-full max-h-[60vh] sm:max-h-[480px] object-contain p-4"
-                            />
-                          ) : (
-                            <iframe
-                              src={preview.url}
-                              title={preview.filename}
-                              className="w-full h-[60vh] sm:h-[480px] border-0"
-                            />
-                          )
-                        ) : (
-                          <div className="flex items-center justify-center h-48 text-muted-foreground text-sm">
-                            Aperçu non disponible — ouvrez depuis la liste des fichiers.
-                          </div>
-                        )}
-                      </div>
+                  {shownPreview && (
+                    <div className="rounded-xl border border-border overflow-hidden">
+                      <p className="text-xs px-4 py-2 bg-muted text-muted-foreground font-medium truncate">{shownPreview.filename}</p>
+                      {shownPreview.isImage ? (
+                        <img src={shownPreview.url} alt={shownPreview.filename} className="w-full max-h-[60vh] object-contain p-4" />
+                      ) : shownPreview.isPdf ? (
+                        <iframe src={shownPreview.url} title={shownPreview.filename} className="w-full h-[60vh] sm:h-[520px] border-0" />
+                      ) : (
+                        <div className="flex flex-col items-center justify-center gap-3 h-40 text-muted-foreground text-sm">
+                          Pas d&apos;aperçu pour ce type de fichier.
+                          <Button variant="outline" size="sm" onClick={() => window.open(shownPreview.url, "_blank")}>Ouvrir dans le navigateur</Button>
+                        </div>
+                      )}
                     </div>
                   )}
                 </div>
@@ -311,94 +329,122 @@ export function TeacherGradePage({
             </section>
           </div>
 
-          {/* Panneau notation — fixe, aéré */}
+          {/* Notation */}
           <div className="lg:col-span-5 lg:sticky lg:top-20">
-            <section className="bg-card rounded-2xl border border-border/80 shadow-sm p-6 space-y-6">
+            <section className="bg-card rounded-2xl border border-border/80 shadow-sm p-6 space-y-5">
               <div>
                 <h2 className="text-sm font-semibold text-foreground mb-1">Notation</h2>
-                <p className="text-xs text-muted-foreground">
-                  Barème sur {maxGrade} points — {assignment?.name}
-                </p>
+                <p className="text-xs text-muted-foreground">Barème sur {maxGrade} points</p>
               </div>
 
               <Separator className="bg-muted" />
 
               <div>
-                <label
-                  htmlFor="grade-input"
-                  className="block text-sm font-medium text-foreground/90 mb-2"
-                >
-                  Note
-                </label>
+                <label htmlFor="grade-input" className="block text-sm font-medium text-foreground/90 mb-2">Note</label>
                 <div className="flex items-center gap-3">
                   <Input
                     id="grade-input"
-                    type="number"
-                    min={0}
-                    max={maxGrade}
-                    step="0.5"
-                    value={grade}
-                    onChange={(e) => setGrade(e.target.value)}
-                    className="rounded-xl h-12 text-lg font-semibold text-center max-w-[120px]"
+                    ref={gradeInputRef}
+                    inputMode="decimal"
+                    autoComplete="off"
+                    value={values.grade}
+                    onChange={(e) => setField("grade", e.target.value)}
+                    aria-invalid={Boolean(gradeError)}
+                    aria-describedby={gradeError ? "grade-error" : undefined}
+                    className="rounded-xl h-12 text-lg font-semibold text-center max-w-[120px] tabular-nums"
                   />
                   <span className="text-muted-foreground text-sm font-medium">/ {maxGrade}</span>
                 </div>
+                {gradeError && <p id="grade-error" className="mt-2 text-sm text-destructive">{gradeError}</p>}
                 <div className="flex flex-wrap gap-2 mt-3">
-                  {[0, maxGrade / 2, maxGrade * 0.75, maxGrade].map((val) => (
-                    <button
-                      key={val}
-                      type="button"
-                      onClick={() => setGrade(String(val % 1 === 0 ? val : val.toFixed(1)))}
-                      className="text-xs px-3 py-1.5 rounded-lg border border-border text-muted-foreground hover:bg-muted/40 hover:border-border transition-colors"
-                    >
-                      {val % 1 === 0 ? val : val.toFixed(1)}
-                    </button>
-                  ))}
+                  {[0, maxGrade / 2, maxGrade * 0.75, maxGrade].map((val) => {
+                    const label = val % 1 === 0 ? String(val) : val.toFixed(1);
+                    return (
+                      <button key={val} type="button" onClick={() => setField("grade", label)}
+                        className="text-xs px-3 py-1.5 rounded-lg border border-border text-muted-foreground hover:bg-muted/40 transition-colors tabular-nums">
+                        {label}
+                      </button>
+                    );
+                  })}
                 </div>
               </div>
 
               <div>
-                <label
-                  htmlFor="feedback-input"
-                  className="block text-sm font-medium text-foreground/90 mb-2"
-                >
-                  Commentaire pour l&apos;étudiant
-                </label>
+                <label htmlFor="feedback-input" className="block text-sm font-medium text-foreground/90 mb-2">Commentaire pour l&apos;étudiant</label>
                 <Textarea
                   id="feedback-input"
-                  value={feedback}
-                  onChange={(e) => setFeedback(e.target.value)}
+                  value={values.feedback}
+                  onChange={(e) => setField("feedback", e.target.value)}
                   placeholder="Points forts, axes d'amélioration..."
-                  className="min-h-[140px] rounded-xl border-border resize-y text-[15px] leading-relaxed"
+                  className="min-h-[130px] rounded-xl border-border resize-y text-[15px] leading-relaxed"
                 />
+                {comments.length > 0 && (
+                  <div className="mt-3">
+                    <p className="mb-2 text-xs text-muted-foreground">Réutiliser un commentaire</p>
+                    <div className="flex flex-wrap gap-1.5">
+                      {comments.map((text) => (
+                        <button
+                          key={text}
+                          type="button"
+                          title={text}
+                          aria-label={`Réutiliser : ${text}`}
+                          onClick={() => setField("feedback", values.feedback.trim() ? `${values.feedback.trim()}\n${text}` : text)}
+                          className="max-w-full truncate rounded-lg border border-border bg-muted/40 px-2.5 py-1 text-xs text-foreground/80 hover:border-primary/40 hover:bg-primary/5 sm:max-w-[16rem]"
+                        >
+                          {text}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                )}
               </div>
 
-              <Button
-                type="button"
-                onClick={handleSave}
-                disabled={saving}
-                className="w-full h-12 rounded-xl font-semibold bg-primary hover:bg-primary/90 shadow-sm"
-              >
-                {saving ? (
-                  <>
-                    <Loader2 className="w-4 h-4 mr-2 animate-spin" />
-                    Enregistrement...
-                  </>
-                ) : (
-                  <>
-                    <Save className="w-4 h-4 mr-2" />
-                    Enregistrer la note
-                  </>
+              <div className="space-y-2">
+                <Button
+                  type="button"
+                  onClick={() => handleSave({ thenNext: true })}
+                  disabled={saving}
+                  className="w-full h-12 rounded-xl font-semibold shadow-sm"
+                >
+                  {saving ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <Save className="w-4 h-4 mr-2" />}
+                  {next ? "Enregistrer et passer à la suivante" : "Enregistrer la note"}
+                </Button>
+                {next && (
+                  <Button type="button" variant="ghost" onClick={() => handleSave({ thenNext: false })} disabled={saving} className="w-full rounded-xl">
+                    Enregistrer sans changer de copie
+                  </Button>
                 )}
-              </Button>
+              </div>
 
               <p className="text-xs text-muted-foreground text-center leading-relaxed">
-                La note sera synchronisée avec Moodle lors de la prochaine sync.
+                {dirty ? <span className="font-medium text-amber-700 dark:text-amber-300">Modifications non enregistrées · </span> : null}
+                {next ? <>Suivante à évaluer : {next.studentName}. </> : null}
+                <span className="hidden sm:inline">{MOD}+Entrée pour enregistrer, Alt+← / → pour changer de copie. </span>
+                Les notes partent vers Moodle à la prochaine synchronisation.
               </p>
             </section>
           </div>
         </div>
       </div>
+
+      <Dialog open={confirmLeave} onOpenChange={setConfirmLeave}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Quitter sans enregistrer ?</DialogTitle>
+            <DialogDescription>
+              {unsavedCount === 1
+                ? "Une copie a une note ou un commentaire pas encore enregistré. Il sera perdu."
+                : `${unsavedCount} copies ont une note ou un commentaire pas encore enregistré. Ils seront perdus.`}
+            </DialogDescription>
+          </DialogHeader>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setConfirmLeave(false)}>Continuer la correction</Button>
+            <Button variant="destructive" onClick={() => { setConfirmLeave(false); onRetour?.(changed.current); }}>
+              Quitter sans enregistrer
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

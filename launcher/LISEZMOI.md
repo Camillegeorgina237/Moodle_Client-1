@@ -32,6 +32,16 @@ et `MOODLE_SERVICE` dans `backend/.env` si le service n'a pas le nom prévu.
 
 Pour plusieurs ordinateurs sur le même réseau : [docs/RESEAU_LOCAL.md](../docs/RESEAU_LOCAL.md).
 
+## Après un `git pull`
+
+Arrête l'application, puis relance-la. Au lancement, le script :
+- relance `npm install` si un `package-lock.json` est plus récent que la dernière installation ;
+- relance `npm run db:generate` si un `schema.prisma` est plus récent que le client Prisma généré.
+
+Le backend applique ensuite les migrations à son démarrage. S'il tourne déjà (`npm run dev`, avec `nodemon`), il redémarre tout seul quand le client Prisma est régénéré.
+
+Un double-clic sur l'icône ne lance qu'une seule fois l'application : un verrou (`launcher/.run/launch.lock`) fait attendre le second lancement, qui ouvre simplement l'application.
+
 ## Arrêt
 
 Clic droit sur l'icône > « Arrêter Moodle Client », ou `bash launcher/stop-moodle-client.sh`.
@@ -41,3 +51,5 @@ Clic droit sur l'icône > « Arrêter Moodle Client », ou `bash launcher/stop-m
 Logs dans `launcher/logs/` : `setup.log`, `backend.log`, `frontend.log`, `browser.log`.
 Lancer le script dans un terminal pour voir les étapes :
 `bash launcher/start-moodle-client.sh`.
+
+Erreur `Cannot read properties of undefined (reading 'findMany')` après une mise à jour : un ancien backend tourne encore. Arrête l'application, vérifie que plus rien n'écoute sur le port 5000 (`ss -ltnp | grep 5000`), puis relance.

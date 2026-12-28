@@ -75,6 +75,11 @@ export const ENDPOINTS = {
     byId:   (noteId) => `/notes/${id(noteId)}`,              // DELETE
   },
 
+  reading: {
+    recent: "/reading/recent",                               // GET ?limit= : fichiers ouverts récemment
+    file:   (fileId) => `/reading/files/${id(fileId)}`,      // GET / PUT { position?, total? } / DELETE
+  },
+
   completion: {
     progress: "/completion/progress",                                   // GET ?courseId= : avancement par cours
     module:   (moduleId) => `/completion/modules/${id(moduleId)}`,      // PUT { completed } : case « Terminé »

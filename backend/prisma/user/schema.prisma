@@ -128,12 +128,28 @@ model LocalFile {
   folderResource FolderResource?       @relation(fields: [folderResourceId], references: [id], onDelete: Cascade)
   assignment     Assignment?           @relation(fields: [assignmentId], references: [id], onDelete: Cascade)
   submission     AssignmentSubmission? @relation(fields: [submissionId], references: [id], onDelete: Cascade)
+  reading        ReadingProgress?
 
   @@index([fileResourceId])
   @@index([folderResourceId])
   @@index([assignmentId])
   @@index([submissionId])
   @@index([sync_status])
+}
+
+// Où l'utilisateur s'est arrêté dans un fichier (« Reprendre là où on s'était arrêté »).
+// Gardé dans la base chiffrée du profil, jamais envoyé à Moodle.
+// position : page (PDF) ou seconde (vidéo) ; total : nombre de pages ou durée.
+model ReadingProgress {
+  id           Int      @id @default(autoincrement())
+  fileId       Int      @unique
+  position     Float    @default(0)
+  total        Float?
+  lastOpenedAt DateTime @default(now())
+
+  file LocalFile @relation(fields: [fileId], references: [id], onDelete: Cascade)
+
+  @@index([lastOpenedAt])
 }
 
 // ─────────────────────────────────────────────────────────────

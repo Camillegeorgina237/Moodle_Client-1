@@ -31,6 +31,9 @@ export default defineConfig(({ mode }) => {
         "@": path.resolve(import.meta.dirname, "./src"),
       },
     },
+    // pdf.js n'est importé qu'à l'ouverture d'un PDF : le préparer dès le démarrage
+    // évite que Vite recharge la page la première fois qu'on ouvre un PDF.
+    optimizeDeps: { include: ["pdfjs-dist"] },
     // Le serveur de développement (sources, HMR) reste toujours sur cette machine
     server: { ...common, host: "127.0.0.1" },
     // Seule la version compilée est ouverte au réseau : « npm run reseau ».

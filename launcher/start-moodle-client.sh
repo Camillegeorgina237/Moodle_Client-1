@@ -35,6 +35,14 @@ read_config
 
 mkdir -p "$RUN" "$LOGS"
 
+# Un seul lancement à la fois : un double clic sur l'icône démarrait deux backends,
+# et le second écrasait backend.pid (l'arrêt visait alors le mauvais processus).
+# Le second lancement attend la fin du premier, puis ouvre simplement l'application.
+if command -v flock >/dev/null 2>&1; then
+  exec 9>"$RUN/launch.lock"
+  flock -w 180 9 || { notify "Un autre lancement est en cours."; exit 0; }
+fi
+
 # ── Utilitaires ─────────────────────────────────────────────
 notify() {
   echo "[Moodle Client] $1"
@@ -112,15 +120,31 @@ setup_fail() {
   exit 1
 }
 
-if [ ! -d "$BACK/node_modules" ]; then
-  notify "Installation des dépendances du backend (première fois)…"
+# Dépendances absentes, ou package-lock.json plus récent que la dernière installation
+# (après un git pull qui ajoute une dépendance)
+needs_install() { # $1 = dossier du projet
+  [ ! -d "$1/node_modules" ] || [ "$1/package-lock.json" -nt "$1/node_modules/.package-lock.json" ]
+}
+# Client Prisma absent, ou schéma modifié depuis la dernière génération (après un git pull)
+needs_generate() {
+  local schema
+  for schema in master user; do
+    [ -f "$BACK/prisma/$schema/generated/index.d.ts" ] || return 0
+    [ "$BACK/prisma/$schema/schema.prisma" -nt "$BACK/prisma/$schema/generated/index.d.ts" ] && return 0
+  done
+  return 1
+}
+
+if needs_install "$BACK"; then
+  notify "Installation des dépendances du backend…"
   (cd "$BACK" && npm install) >>"$SETUP_LOG" 2>&1 || setup_fail "npm install backend"
 fi
-if [ ! -d "$FRONT/node_modules" ]; then
-  notify "Installation des dépendances du frontend (première fois)…"
+if needs_install "$FRONT"; then
+  notify "Installation des dépendances du frontend…"
   (cd "$FRONT" && npm install) >>"$SETUP_LOG" 2>&1 || setup_fail "npm install frontend"
 fi
-if [ ! -d "$BACK/prisma/master/generated" ] || [ ! -d "$BACK/prisma/user/generated" ]; then
+# Le backend en cours (nodemon) redémarre tout seul quand le client Prisma est régénéré
+if needs_generate; then
   (cd "$BACK" && npm run db:generate) >>"$SETUP_LOG" 2>&1 || setup_fail "prisma generate"
 fi
 # master.db n'est PAS créée ici : le backend applique lui-même les migrations au démarrage

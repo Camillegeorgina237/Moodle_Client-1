@@ -22,7 +22,8 @@ import {
   HardDrive,
   Trash2,
 } from "lucide-react";
-import { getAllLocalFiles, downloadFile, serveFile, removeLocalFile, isRemovableFile } from "@/services/files.service";
+import { getAllLocalFiles, downloadFile, removeLocalFile, isRemovableFile } from "@/services/files.service";
+import { useOpenFile } from "@/hooks/useOpenFile";
 import StoragePanel from "@/components/storage/StoragePanel";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { useAuth } from "@/context/AuthContext";
@@ -93,6 +94,7 @@ function SegmentedFilter({ label, value, onChange, options }) {
 export default function Mediatheque() {
   const { t } = useTranslation();
   const { isOnline } = useAuth();
+  const openFile = useOpenFile();
   const [loading, setLoading] = useState(true);
   const [files, setFiles] = useState([]);
   // ?q=… (venant de la recherche globale) pré-remplit le champ de recherche
@@ -185,13 +187,10 @@ export default function Mediatheque() {
     await loadFiles(true);
   };
 
-  const handleOpen = async (fileId) => {
+  // PDF et vidéos : lecteur intégré (reprise) ; le reste : navigateur
+  const handleOpen = async (file) => {
     try {
-      const blobUrl = await serveFile(fileId);
-      window.open(blobUrl, "_blank");
-      setTimeout(() => {
-        window.URL.revokeObjectURL(blobUrl);
-      }, 1000);
+      await openFile({ id: file.id, filename: file.filename, mimeType: file.mimeType });
     } catch (error) {
       notifyError(error, t("mediaPage.actionError"));
     }
@@ -476,7 +475,7 @@ export default function Mediatheque() {
                     )}
                     {isLocal ? (
                       <Button
-                        onClick={() => handleOpen(file.id)}
+                        onClick={() => handleOpen(file)}
                         size="sm"
                         variant="outline"
                         className="h-9 px-3.5 gap-1.5"

@@ -39,7 +39,7 @@ import {
 import apiClient from "@/client/apiClient";
 import { stripHtml } from "@/services/assignments.service";
 import { formatSectionsForUI, enrollCourseOnline, createSection, getParticipantsByCourse } from "@/services/courses.service.js";
-import { downloadFile, getAllLocalFiles, serveFile } from "@/services/files.service.js";
+import { downloadFile, getAllLocalFiles } from "@/services/files.service.js";
 import FolderView from "./FolderView.jsx";
 import RessourcesActicityModal from "@/components/courses/RessourcesActicityModal.jsx";
 import CourseGradebook from "@/components/courses/CourseGradebook.jsx";
@@ -50,7 +50,7 @@ import { CourseCompletionContext } from "@/components/courses/courseCompletion";
 import { setModuleCompletion } from "@/services/completion.service";
 import { completionMode, completionsFromSections, computeProgress } from "@/utils/progress";
 import { useAuth } from "@/hooks/useAuth";
-import VueVideos from "./VueVideos.jsx";
+import { useOpenFile } from "@/hooks/useOpenFile";
 import { useUserRole } from "@/hooks/useUserRole";
 import { userRole, isStaffRole } from "@/services/user.service";
 import { ENDPOINTS } from "@/config/endpoints";
@@ -324,7 +324,7 @@ export default function CourseDetail({ cours = defaultCours, onRetour }) {
   const [isCreatingSection, setIsCreatingSection] = useState(false);
   const { role: currentRole } = useUserRole();
   const { user } = useAuth();
-  const [selectedVideo, setSelectedVideo] = useState(null);
+  const openFile = useOpenFile();
 
   // Notes personnelles du cours (une par ressource), gardées sur cet ordinateur
   const [notes, setNotes] = useState([]);
@@ -349,31 +349,10 @@ export default function CourseDetail({ cours = defaultCours, onRetour }) {
     }
   };
 
-  const handleFileOpen = async (fileId, fileName = null, mimeType = null) => {
-    try {
-      // Détecter si c'est une vidéo
-      const videoExtensions = ['mp4', 'mkv', 'avi', 'mov', 'webm', 'flv', 'wmv'];
-      const fileExtension = fileName?.split('.').pop()?.toLowerCase() || '';
-      const isVideo = videoExtensions.includes(fileExtension) || mimeType?.toLowerCase().includes('video');
-      
-      if (isVideo) {
-        // Ouvrir dans le lecteur vidéo intégré
-        setSelectedVideo({ fileId, fileName: fileName || 'Vidéo' });
-      } else {
-        // Comportement par défaut : ouvrir dans un nouvel onglet
-        const blobUrl = await serveFile(fileId);
-        window.open(blobUrl, '_blank');
+  // PDF et vidéos : lecteur intégré qui reprend là où l'on s'était arrêté ; le reste : navigateur
+  const handleFileOpen = (fileId, fileName = null, mimeType = null) =>
+    openFile({ id: fileId, filename: fileName, mimeType });
 
-        // Nettoyer l'URL blob après un court délai
-        setTimeout(() => {
-          window.URL.revokeObjectURL(blobUrl);
-        }, 1000);
-      }
-    } catch (error) {
-      console.error("Erreur lors de l'ouverture:", error);
-      throw error;
-    }
-  };
 
   // ─── Gestion de l'inscription au cours ─────────────────────────────────────
   const handleEnrollClick = () => {
@@ -624,17 +603,6 @@ export default function CourseDetail({ cours = defaultCours, onRetour }) {
       <div className="min-h-[calc(100vh-4rem)] bg-background flex items-center justify-center">
         <ErrorState error={error} title="Le cours n'a pas pu être chargé" onRetry={() => loadCourseData()} />
       </div>
-    );
-  }
-
-  // ─── Afficher la vue vidéo si une vidéo est sélectionnée ─────────────────
-  if (selectedVideo) {
-    return (
-      <VueVideos
-        fileId={selectedVideo.fileId}
-        fileName={selectedVideo.fileName}
-        onRetour={() => setSelectedVideo(null)}
-      />
     );
   }
 
