@@ -19,6 +19,7 @@ cd frontend && npm install && npm test
 | `services/`, `config/`, `utils/` | Calcul du rôle Moodle, appels à Moodle, mots de passe et token chiffrés |
 | `contrat/` | Chaque adresse de `frontend/src/config/endpoints.js` existe dans le backend |
 | `db/`, `fichiers/`, `auth/` | Base chiffrée, migrations, médias, suppression de profil, sauvegarde |
+| `securite/` | Attaques : faux jetons, accès aux données d'un autre profil, injections, noms de fichiers piégés, limites d'essais, configuration dangereuse |
 
 Les bases sont de vraies bases chiffrées, créées dans un dossier temporaire. Moodle est simulé avec `mockMoodle()`.
 
@@ -29,9 +30,15 @@ Les bases sont de vraies bases chiffrées, créées dans un dossier temporaire. 
 | `ecrans/` | Choix du profil, connexion, création de profil, session expirée, hors ligne |
 | `router/` | Pages protégées et droits par rôle |
 | `services/` | Devoirs, notes, cours, calendrier, progression de la synchro |
+| `securite/` | Déconnexion, token jamais dans une adresse |
 | `utils/` | Client d'API, fichiers, langue, thème, traductions FR/EN complètes |
 
 Le navigateur est simulé par jsdom et le backend par `mockApi()`.
+
+## Failles connues (`it.fails`)
+
+Dans `securite/`, un test marqué `it.fails` décrit une protection **qui manque encore**. Il est compté comme réussi
+tant que la faille existe. Quand elle est corrigée, il devient rouge : remplacez alors `it.fails` par `it`.
 
 ## Ajouter un test
 
