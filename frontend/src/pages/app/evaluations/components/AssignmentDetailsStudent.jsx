@@ -13,6 +13,7 @@ import {
   AlertCircle,
 } from "lucide-react";
 import { FileUploadZone } from "@/components/upload/FileUploadZone";
+import { MAX_UPLOAD_BYTES } from "@/utils/file.utils";
 import {
   submitAssignmentComplete,
   saveStudentDraft,
@@ -340,9 +341,7 @@ export function AssignmentDetailsStudent({ assignment, onRetour, moodleUserId: m
     });
   };
 
-  const maxFileSizeMb = assignment.maxFileSize
-    ? Math.round(assignment.maxFileSize / 1024 / 1024)
-    : 10;
+  const maxFileSizeMb = Math.round((assignment.maxFileSize || MAX_UPLOAD_BYTES) / 1024 / 1024);
 
   const detailContent = (
     <>
@@ -524,11 +523,11 @@ export function AssignmentDetailsStudent({ assignment, onRetour, moodleUserId: m
                   <FileUploadZone
                     multiple
                     disabled={loadingDraft || isSavingDraft}
-                    maxFileSize={assignment.maxFileSize || undefined}
+                    maxFileSize={assignment.maxFileSize || MAX_UPLOAD_BYTES}
                     maxFiles={assignment.maxFiles || undefined}
                     currentFileCount={existingFiles.length}
                     title="Glissez vos fichiers ici ou cliquez pour parcourir"
-                    hint={`PDF, DOC, images — max ${maxFileSizeMb} Mo par fichier`}
+                    hint={`PDF, DOC, images, vidéos — max ${maxFileSizeMb} Mo par fichier`}
                     onUpload={handleUploadFiles}
                   />
 

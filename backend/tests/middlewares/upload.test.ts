@@ -2,8 +2,9 @@ import request from "supertest";
 import { describe, expect, it } from "vitest";
 import app from "../../src/app.js";
 import { API_PREFIX } from "../../src/routes/index.js";
-import { MAX_COURSE_IMAGE_BYTES } from "../../src/middlewares/upload.js";
-import { authHeader, createTestProfile } from "../helpers/db.js";
+import { acceptedMimeType, MAX_COURSE_IMAGE_BYTES } from "../../src/middlewares/upload.js";
+import { apiAs, createAssignment, createCourse } from "../helpers/api.js";
+import { authHeader, createTestProfile, dbOf } from "../helpers/db.js";
 
 describe("uploads : limites et types de fichiers", () => {
   it("refuse un type actif comme SVG pour l'image de couverture", async () => {
@@ -69,5 +70,43 @@ describe("uploads : limites et types de fichiers", () => {
 
     expect(response.status).toBe(415);
     expect(response.body.error).toMatch(/Type de fichier non autorisé/);
+  });
+
+  it("accepte les vidéos d'un devoir : MP4, MOV de téléphone, MKV sans type connu", async () => {
+    const p = await createTestProfile();
+    const course = await createCourse(p);
+    const devoir = await createAssignment(p, course.id);
+    const res = await apiAs(p, "put", `/assignments/${devoir.id}/draft`)
+      .field("text", "")
+      .attach("files", Buffer.from("mp4"), { filename: "expose.mp4", contentType: "video/mp4" })
+      .attach("files", Buffer.from("mov"), { filename: "IMG_0042.MOV", contentType: "video/quicktime" })
+      .attach("files", Buffer.from("mkv"), { filename: "demo.mkv", contentType: "application/octet-stream" });
+    expect(res.status).toBe(200);
+
+    const fichiers = await dbOf(p).localFile.findMany({ orderBy: { filename: "asc" } });
+    // Le MKV reçoit son vrai type : le lecteur vidéo le reconnaît
+    expect(fichiers.map((f) => [f.filename, f.mimeType])).toEqual([
+      ["IMG_0042.MOV", "video/quicktime"],
+      ["demo.mkv", "video/x-matroska"],
+      ["expose.mp4", "video/mp4"],
+    ]);
+  });
+
+  it("accepte une vidéo dans une ressource de cours", async () => {
+    const teacher = await createTestProfile({ role: "TEACHER" });
+    const response = await request(app)
+      .post(`${API_PREFIX}/modules/courses/1/sections/1`)
+      .set(authHeader(teacher))
+      .field("modType", "resource")
+      .field("name", "Vidéo du cours")
+      .attach("files", Buffer.from("video"), { filename: "cours-1.mov", contentType: "video/quicktime" });
+    expect(response.status).not.toBe(415);
+  });
+
+  it("ne devine le type par l'extension que pour les vidéos", () => {
+    const documents = new Set(["application/pdf"]);
+    expect(acceptedMimeType(documents, "application/octet-stream", "film.mkv")).toBeNull();
+    const images = new Set(["image/png"]);
+    expect(acceptedMimeType(images, "", "film.mkv")).toBeNull();
   });
 });

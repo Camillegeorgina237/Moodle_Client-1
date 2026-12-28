@@ -148,3 +148,6 @@ export function formatStorage(bytes, lang = "fr") {
   const digits = i === 0 || value >= 100 ? 0 : 1;
   return `${new Intl.NumberFormat(lang, { maximumFractionDigits: digits }).format(value)} ${units[i]}`;
 }
+
+/** Taille maximale d'un fichier envoyé au backend local (backend/src/middlewares/upload.ts) */
+export const MAX_UPLOAD_BYTES = 500 * 1024 * 1024;

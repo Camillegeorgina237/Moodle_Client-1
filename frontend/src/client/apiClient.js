@@ -24,7 +24,8 @@ async function request(endpoint, {
   }
 
   const controller = new AbortController();
-  const timeoutId  = setTimeout(() => controller.abort(), API_CONFIG.timeout);
+  const timeout    = body instanceof FormData ? API_CONFIG.uploadTimeout : API_CONFIG.timeout;
+  const timeoutId  = setTimeout(() => controller.abort(), timeout);
 
   try {
     const headers = buildHeaders(withAuth);
