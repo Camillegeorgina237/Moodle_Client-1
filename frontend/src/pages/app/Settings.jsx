@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
-import { BellRing, HardDrive, Languages, Palette } from "lucide-react";
+import CalendarExportDialog from "@/components/calendar/CalendarExportDialog";
+import { BellRing, HardDrive, Languages, Palette, CalendarPlus } from "lucide-react";
 import StoragePanel from "@/components/storage/StoragePanel";
 import { toast } from "sonner";
 import { Switch } from "@/components/ui/switch";
@@ -114,6 +115,20 @@ function RemindersCard() {
               {t("reminders.settings.test")}
             </Button>
           </div>
+        </div>
+
+        <div className={`${row} flex-col items-start sm:flex-row sm:items-center`}>
+          <div>
+            <p className="text-sm font-medium text-foreground">{t("calendarExport.settingsTitle")}</p>
+            <p className="text-sm text-muted-foreground">{t("calendarExport.settingsHint")}</p>
+          </div>
+          <CalendarExportDialog
+            trigger={(open) => (
+              <Button size="sm" variant="outline" onClick={open} className="shrink-0 gap-1.5">
+                <CalendarPlus className="h-4 w-4" /> {t("calendarExport.button")}
+              </Button>
+            )}
+          />
         </div>
       </CardContent>
     </Card>

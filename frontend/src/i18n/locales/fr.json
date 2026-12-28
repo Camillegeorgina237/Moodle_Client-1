@@ -777,5 +777,27 @@
     "open": "Voir ma note sur {{name}}",
     "addShort": "Ajouter une note",
     "openShort": "Voir ma note"
+  },
+  "calendarExport": {
+    "button": "Ajouter à mon calendrier",
+    "title": "Ajouter mes échéances à mon calendrier",
+    "description": "Un fichier .ics à ouvrir avec Google Agenda, Outlook ou le calendrier de votre téléphone.",
+    "includeSubmitted": "Devoirs déjà rendus",
+    "includeEvents": "Événements du calendrier",
+    "includeEventsHint": "Examens, séances et événements ajoutés sur Moodle ou dans l'application.",
+    "alarms": "Rappels",
+    "alarmsHint": "La veille et 2 heures avant chaque échéance.",
+    "nothing": "Aucune échéance à venir.",
+    "summaryAssignments_one": "{{count}} devoir à venir",
+    "summaryAssignments_other": "{{count}} devoirs à venir",
+    "summaryEvents_one": "{{count}} événement",
+    "summaryEvents_other": "{{count}} événements",
+    "howTo": "Google Agenda : Paramètres › Importer et exporter. Téléphone : ouvrez le fichier reçu. Les échéances gardent le même identifiant : en réimportant le fichier après une synchro, la plupart des calendriers les mettent à jour au lieu de les doubler.",
+    "download": "Télécharger le fichier .ics",
+    "downloaded_one": "{{count}} échéance exportée",
+    "downloaded_other": "{{count}} échéances exportées",
+    "calendarName": "Échéances Moodle",
+    "settingsTitle": "Dans mon calendrier",
+    "settingsHint": "Ces rappels ne s'affichent que quand l'application est ouverte. Ajoutez vos échéances à votre calendrier pour être prévenu partout."
   }
 }
