@@ -28,3 +28,11 @@ export function loadDownloadedFiles() {
 export function saveDownloadedFiles(files) {
   localStorage.setItem(storageKey(), JSON.stringify([...files]));
 }
+
+/** Oublie des fichiers retirés du hors ligne (badge « Hors-ligne » à enlever) */
+export function forgetDownloadedFiles(ids) {
+  const files = loadDownloadedFiles();
+  for (const id of ids) files.delete(id);
+  saveDownloadedFiles(files);
+  return files;
+}

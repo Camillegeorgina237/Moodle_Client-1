@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
-import { BellRing, Languages, Palette } from "lucide-react";
+import { BellRing, HardDrive, Languages, Palette } from "lucide-react";
+import StoragePanel from "@/components/storage/StoragePanel";
 import { toast } from "sonner";
 import { Switch } from "@/components/ui/switch";
 import { Button } from "@/components/ui/button";
@@ -172,6 +173,23 @@ function Settings() {
 
         {/* Les rappels portent sur les devoirs à rendre : seulement pour les étudiants */}
         {isStudent && <RemindersCard />}
+
+        <Card className="border-border bg-card shadow-lg rounded-2xl">
+          <CardHeader className="border-b border-border/70 bg-muted/30">
+            <div className="flex items-center gap-3">
+              <div className="h-10 w-10 rounded-lg bg-success/10 text-success flex items-center justify-center">
+                <HardDrive className="h-5 w-5" />
+              </div>
+              <div>
+                <CardTitle className="text-foreground">{t("storage.title")}</CardTitle>
+                <CardDescription>{t("storage.desc")}</CardDescription>
+              </div>
+            </div>
+          </CardHeader>
+          <CardContent className="py-5">
+            <StoragePanel />
+          </CardContent>
+        </Card>
       </div>
     </div>
   );

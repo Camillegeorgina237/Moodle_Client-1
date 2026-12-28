@@ -63,6 +63,9 @@ export const ENDPOINTS = {
     serve:        (fileId) => `/files/${id(fileId)}/serve`,
     download:     (fileId) => `/files/${id(fileId)}/download`,
     downloadBulk: "/files/download-bulk",
+    storage:      "/files/storage",                      // GET : place utilisée, par cours
+    freeSpace:    "/files/free-space",                   // POST { courseId }
+    removeLocal:  (fileId) => `/files/${id(fileId)}/local`, // DELETE : retire la copie hors ligne
   },
 
   sync: {

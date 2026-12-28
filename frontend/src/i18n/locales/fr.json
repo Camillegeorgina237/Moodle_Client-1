@@ -650,5 +650,37 @@
       "test": "Tester un rappel",
       "testName": "Exemple de devoir"
     }
+  },
+  "storage": {
+    "title": "Stockage hors ligne",
+    "desc": "Place prise sur cet ordinateur par les fichiers téléchargés.",
+    "used": "utilisés",
+    "filesCount_one": "{{count}} fichier",
+    "filesCount_other": "{{count}} fichiers",
+    "protectedSize": "dont {{size}} protégés",
+    "protectedCount_one": "{{count}} protégé",
+    "protectedCount_other": "{{count}} protégés",
+    "protectedOnly": "Fichiers rendus ou pas encore envoyés à Moodle : ils ne peuvent pas être retirés.",
+    "barLabel": "{{size}} utilisés, répartis par cours",
+    "empty": "Aucun fichier téléchargé pour l'instant.",
+    "otherFiles": "Autres fichiers",
+    "free": "Libérer",
+    "confirmTitle": "Libérer l'espace de « {{course}} » ?",
+    "confirmDesc_one": "{{count}} fichier ({{size}}) sera retiré de cet ordinateur. Il restera visible et pourra être retéléchargé depuis Moodle.",
+    "confirmDesc_other": "{{count}} fichiers ({{size}}) seront retirés de cet ordinateur. Ils resteront visibles et pourront être retéléchargés depuis Moodle.",
+    "confirmProtected_one": "{{count}} fichier rendu ou pas encore envoyé reste sur l'ordinateur.",
+    "confirmProtected_other": "{{count}} fichiers rendus ou pas encore envoyés restent sur l'ordinateur.",
+    "offlineWarning": "Vous êtes hors ligne : vous ne pourrez pas retélécharger ces fichiers avant le retour du réseau.",
+    "confirm": "Libérer l'espace",
+    "freed": "{{size}} libérés",
+    "keptHint_one": "{{count}} fichier protégé a été gardé.",
+    "keptHint_other": "{{count}} fichiers protégés ont été gardés.",
+    "redownloadHint": "Vous pourrez le retélécharger depuis Moodle.",
+    "freeError": "Impossible de libérer l'espace",
+    "loadError": "Impossible de calculer l'espace utilisé",
+    "manage": "Gérer l'espace",
+    "removeOne": "Retirer du hors ligne",
+    "removed": "« {{name}} » retiré du hors ligne",
+    "removeError": "Impossible de retirer le fichier"
   }
 }

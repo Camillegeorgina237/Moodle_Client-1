@@ -138,3 +138,13 @@ export function isDownloadableFile(filename) {
   
   return downloadableExts.includes(ext);
 }
+
+/** 1 536 000 → « 1,5 Mo » (dans la langue de l'interface) */
+export function formatStorage(bytes, lang = "fr") {
+  const units = lang.startsWith("fr") ? ["o", "Ko", "Mo", "Go", "To"] : ["B", "KB", "MB", "GB", "TB"];
+  if (!bytes) return `0 ${units[0]}`;
+  const i = Math.min(units.length - 1, Math.floor(Math.log(bytes) / Math.log(1024)));
+  const value = bytes / 1024 ** i;
+  const digits = i === 0 || value >= 100 ? 0 : 1;
+  return `${new Intl.NumberFormat(lang, { maximumFractionDigits: digits }).format(value)} ${units[i]}`;
+}

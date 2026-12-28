@@ -19,11 +19,15 @@ import {
   CloudDownload,
   Loader2,
   CloudOff,
+  HardDrive,
+  Trash2,
 } from "lucide-react";
-import { getAllLocalFiles, downloadFile, serveFile } from "@/services/files.service";
+import { getAllLocalFiles, downloadFile, serveFile, removeLocalFile, isRemovableFile } from "@/services/files.service";
+import StoragePanel from "@/components/storage/StoragePanel";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { useAuth } from "@/context/AuthContext";
 import { toast } from "sonner";
-import { loadDownloadedFiles, saveDownloadedFiles } from "@/utils/downloads";
+import { forgetDownloadedFiles, loadDownloadedFiles, saveDownloadedFiles } from "@/utils/downloads";
 import { notifyError } from "@/utils/errors";
 import ErrorState from "@/components/feedback/ErrorState";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -107,6 +111,8 @@ export default function Mediatheque() {
   const [downloadedFiles, setDownloadedFiles] = useState(loadDownloadedFiles);
 
   const [loadError, setLoadError] = useState(null);
+  const [storageOpen, setStorageOpen] = useState(false);
+  const [removingIds, setRemovingIds] = useState(new Set());
 
   const loadFiles = async (silent = false) => {
     try {
@@ -152,6 +158,31 @@ export default function Mediatheque() {
         return copy;
       });
     }
+  };
+
+  // Retire la copie hors ligne : le fichier reste listé, téléchargeable à nouveau
+  const handleRemoveLocal = async (file) => {
+    try {
+      setRemovingIds((prev) => new Set([...prev, file.id]));
+      await removeLocalFile(file.id);
+      setDownloadedFiles(forgetDownloadedFiles([file.id]));
+      toast.success(t("storage.removed", { name: file.filename }), { description: t("storage.redownloadHint") });
+      await loadFiles(true);
+    } catch (error) {
+      notifyError(error, t("storage.removeError"));
+    } finally {
+      setRemovingIds((prev) => {
+        const copy = new Set(prev);
+        copy.delete(file.id);
+        return copy;
+      });
+    }
+  };
+
+  // Après « Libérer » dans le panneau de stockage
+  const handleFreed = async () => {
+    setDownloadedFiles(loadDownloadedFiles());
+    await loadFiles(true);
   };
 
   const handleOpen = async (fileId) => {
@@ -298,6 +329,23 @@ export default function Mediatheque() {
         ))}
       </div>
 
+      <div className="-mt-2 flex justify-end sm:-mt-3">
+        <Button variant="link" size="sm" className="h-auto px-0 text-muted-foreground hover:text-primary gap-1.5" onClick={() => setStorageOpen(true)}>
+          <HardDrive className="h-3.5 w-3.5" aria-hidden />
+          {t("storage.manage")}
+        </Button>
+      </div>
+
+      <Dialog open={storageOpen} onOpenChange={setStorageOpen}>
+        <DialogContent className="sm:max-w-lg">
+          <DialogHeader>
+            <DialogTitle>{t("storage.title")}</DialogTitle>
+            <DialogDescription>{t("storage.desc")}</DialogDescription>
+          </DialogHeader>
+          <StoragePanel onFreed={handleFreed} refreshKey={files.length + offlineFilesCount} />
+        </DialogContent>
+      </Dialog>
+
       {/* Recherche et filtres */}
       <div className="flex flex-col gap-3">
         <div className="relative">
@@ -413,6 +461,19 @@ export default function Mediatheque() {
                   </div>
 
                   <div className="flex items-center gap-2.5 self-end sm:self-center">
+                    {isLocal && isRemovableFile(file) && (
+                      <Button
+                        onClick={() => handleRemoveLocal(file)}
+                        disabled={removingIds.has(file.id)}
+                        size="icon"
+                        variant="ghost"
+                        className="h-9 w-9 text-muted-foreground hover:text-destructive"
+                        title={t("storage.removeOne")}
+                        aria-label={`${t("storage.removeOne")} : ${file.filename}`}
+                      >
+                        {removingIds.has(file.id) ? <Loader2 className="w-4 h-4 animate-spin" /> : <Trash2 className="w-4 h-4" />}
+                      </Button>
+                    )}
                     {isLocal ? (
                       <Button
                         onClick={() => handleOpen(file.id)}

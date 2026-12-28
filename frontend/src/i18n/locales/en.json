@@ -650,5 +650,37 @@
       "test": "Send a test reminder",
       "testName": "Sample assignment"
     }
+  },
+  "storage": {
+    "title": "Offline storage",
+    "desc": "Space taken on this computer by downloaded files.",
+    "used": "used",
+    "filesCount_one": "{{count}} file",
+    "filesCount_other": "{{count}} files",
+    "protectedSize": "{{size}} protected",
+    "protectedCount_one": "{{count}} protected",
+    "protectedCount_other": "{{count}} protected",
+    "protectedOnly": "Submitted files or files not yet sent to Moodle can't be removed.",
+    "barLabel": "{{size}} used, split by course",
+    "empty": "No downloaded files yet.",
+    "otherFiles": "Other files",
+    "free": "Free up",
+    "confirmTitle": "Free up space from “{{course}}”?",
+    "confirmDesc_one": "{{count}} file ({{size}}) will be removed from this computer. It stays listed and can be downloaded again from Moodle.",
+    "confirmDesc_other": "{{count}} files ({{size}}) will be removed from this computer. They stay listed and can be downloaded again from Moodle.",
+    "confirmProtected_one": "{{count}} submitted or unsent file stays on this computer.",
+    "confirmProtected_other": "{{count}} submitted or unsent files stay on this computer.",
+    "offlineWarning": "You're offline: you won't be able to download these files again until you're back online.",
+    "confirm": "Free up space",
+    "freed": "{{size}} freed",
+    "keptHint_one": "{{count}} protected file was kept.",
+    "keptHint_other": "{{count}} protected files were kept.",
+    "redownloadHint": "You can download it again from Moodle.",
+    "freeError": "Couldn't free up space",
+    "loadError": "Couldn't calculate used space",
+    "manage": "Manage space",
+    "removeOne": "Remove from offline",
+    "removed": "“{{name}}” removed from offline",
+    "removeError": "Couldn't remove the file"
   }
 }

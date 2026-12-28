@@ -472,45 +472,6 @@ export function formatSectionsForUI(sections) {
 }
 
 /**
- * Récupère les fichiers téléchargés en cache local
- * @returns {Promise<Set<string>>} Set d'URLs de fichiers téléchargés
- */
-export async function getDownloadedFiles() {
-  try {
-    const dbName = "downloaded_files";
-    const request = indexedDB.open(dbName, 1);
-    
-    return new Promise((resolve, reject) => {
-      request.onerror = () => reject(request.error);
-      request.onsuccess = () => {
-        const db = request.result;
-        const transaction = db.transaction("files", "readonly");
-        const store = transaction.objectStore("files");
-        const getAllRequest = store.getAll();
-        
-        getAllRequest.onsuccess = () => {
-          const urls = new Set(getAllRequest.result.map(item => item.url));
-          resolve(urls);
-        };
-        getAllRequest.onerror = () => reject(getAllRequest.error);
-      };
-    });
-  } catch {
-    return new Set();
-  }
-}
-
-/**
- * Vérifie si un fichier est téléchargé
- * @param {string} fileUrl - URL du fichier
- * @returns {Promise<boolean>} true si téléchargé
- */
-export async function isFileDownloaded(fileUrl) {
-  const downloadedFiles = await getDownloadedFiles();
-  return downloadedFiles.has(fileUrl);
-}
-
-/**
  * Crée une nouvelle section pour un cours
  * @param {number} courseId - L'ID local du cours
  * @param {string} sectionName - Le nom de la section
