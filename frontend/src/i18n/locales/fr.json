@@ -88,8 +88,10 @@
     "neverSynced": "Jamais synchronisé",
     "auto": {
       "syncing": "Synchronisation…",
-      "pending": "{{count}} modification(s) en attente",
-      "stuck": "{{count}} modification(s) non envoyée(s)",
+      "pending_one": "{{count}} modification en attente",
+      "pending_other": "{{count}} modifications en attente",
+      "stuck_one": "{{count}} modification non envoyée",
+      "stuck_other": "{{count}} modifications non envoyées",
       "tokenExpired": "Session Moodle expirée : reconnectez-vous",
       "alreadyRunning": "Une synchronisation est déjà en cours"
     },

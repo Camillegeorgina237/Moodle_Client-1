@@ -92,6 +92,8 @@ export const refreshMoodleToken: RequestHandler = async (req, res) => {
   if (errors.length) return res.status(400).json({ errors });
 
   const result = await authService.refreshMoodleToken(auth.prisma, { serverPassword });
+  // Token renouvelé : la synchro automatique mise en pause (token expiré) repart aussitôt
+  autoSync.trigger(auth.user.email, "login");
   res.json(result);
 };
 
@@ -128,6 +130,8 @@ export const deleteMe: RequestHandler = async (req, res) => {
       if (!beginProfileDeletion(email)) {
         throw new HttpError(409, "Une synchronisation est en cours. Réessayez quand elle est terminée.");
       }
+      // Plus de synchro automatique : elle rouvrirait la base pendant ou après sa suppression
+      autoSync.stop(email);
     });
   } finally {
     endProfileDeletion(email);

@@ -4,7 +4,7 @@
 //
 // Règles :
 //  - toutes les tickMs : s'il y a des modifications en attente → PUSH seul (rapide) ;
-//  - toutes les fullEveryMs, à la connexion et au retour de connexion → synchro complète (PUSH puis PULL) ;
+//  - toutes les fullEveryMs (15 min), à la connexion et au retour de connexion → synchro complète (PUSH puis PULL) ;
 //  - Moodle injoignable → on n'appelle pas le moteur (pas de journal d'échecs) ; au retour : synchro complète ;
 //  - échec → attente croissante (15 s, 30 s, 60 s... plafonnée) ;
 //  - modifications qui restent bloquées (refusées par Moodle, conflit) → on ne réessaie le PUSH seul
@@ -85,7 +85,9 @@ export const createAutoSyncScheduler = <Db>(deps: SchedulerDeps<Db>) => {
   const now = deps.now ?? Date.now;
   const cfg: SchedulerConfig = {
     tickMs: 15_000,
-    fullEveryMs: 3 * 60_000,
+    // Une synchro complète enchaîne une douzaine d'étapes et plusieurs appels par cours :
+    // toutes les 15 min suffisent (les modifications locales, elles, partent en 15 s).
+    fullEveryMs: 15 * 60_000,
     backoffBaseMs: 15_000,
     backoffMaxMs: 5 * 60_000,
     staleMs: 90_000,
@@ -156,6 +158,9 @@ export const createAutoSyncScheduler = <Db>(deps: SchedulerDeps<Db>) => {
         return;
       }
       s.offline = false;
+
+      // Profil retiré pendant les attentes (déconnexion, suppression) : on ne lance rien
+      if (users.get(email) !== s) return;
 
       const mode: AutoMode = fullDue ? "full" : "push";
       const launched = deps.launch(email, { mode, source: "auto" });

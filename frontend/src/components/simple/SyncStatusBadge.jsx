@@ -10,7 +10,8 @@ import { SYNC_DONE_EVENT } from "@/config/events";
 /** « il y a 5 min », « hier », dans la langue de l'interface. */
 function relativeTime(date, now, locale) {
   const rtf = new Intl.RelativeTimeFormat(locale, { numeric: "auto", style: "short" });
-  const minutes = Math.round((date.getTime() - now) / 60000);
+  // Jamais dans le futur : l’horloge du badge n’avance qu’une fois par minute
+  const minutes = Math.min(0, Math.round((date.getTime() - now) / 60000));
   if (Math.abs(minutes) < 60) return rtf.format(minutes, "minute");
   const hours = Math.round(minutes / 60);
   if (Math.abs(hours) < 24) return rtf.format(hours, "hour");
@@ -48,12 +49,15 @@ export default function SyncStatusBadge({ className = "", full = false, autoSync
 
   const locale = i18n.language?.startsWith("fr") ? "fr-FR" : "en-US";
   const state = isMoodleOnline ? t("common.online") : t("common.offline");
-  const lastSyncText = lastSync
-    ? t("nav.lastSync", { when: relativeTime(lastSync, now, locale) })
-    : t("nav.neverSynced");
-
   // État de la synchronisation automatique (prioritaire sur « dernière synchro »)
   const auto = autoSync?.active ? autoSync : null;
+  // Une synchro automatique sans changement n'est pas gardée dans l'historique :
+  // la date la plus récente est celle du planificateur
+  const autoLast = auto?.lastSuccessAt ? new Date(auto.lastSuccessAt) : null;
+  const lastDone = autoLast && (!lastSync || autoLast > lastSync) ? autoLast : lastSync;
+  const lastSyncText = lastDone
+    ? t("nav.lastSync", { when: relativeTime(lastDone, now, locale) })
+    : t("nav.neverSynced");
   const needsAttention = auto?.paused === "token" || auto?.stuck;
   let syncText = lastSyncText;
   if (auto?.paused === "token") syncText = t("nav.auto.tokenExpired");
@@ -68,7 +72,7 @@ export default function SyncStatusBadge({ className = "", full = false, autoSync
       to={PATHS.app.sync}
       role="status"
       aria-label={`${state}. ${syncText}. ${t("syncPage.openHistory")}`}
-      title={`${state}. ${syncText}${lastSync ? ` (${lastSync.toLocaleString(locale)})` : ""}`}
+      title={`${state}. ${syncText}${lastDone ? ` (${lastDone.toLocaleString(locale)})` : ""}`}
       className={`items-center gap-2 rounded-full border px-3 py-1.5 text-xs font-medium whitespace-nowrap transition-colors hover:brightness-95 dark:hover:brightness-125 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
         isMoodleOnline && !needsAttention
           ? "border-success/30 bg-success/10 text-success"

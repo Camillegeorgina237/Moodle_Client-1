@@ -54,12 +54,34 @@ describe("Synchronisation automatique", () => {
     expect(scheduler.getState(EMAIL).pending).toBe(0);
   });
 
-  it("synchro complète périodique", async () => {
+  it("synchro complète périodique : toutes les 15 min, pas avant", async () => {
     const { scheduler, calls, advance } = setup();
     await scheduler.runOne(EMAIL);
-    advance(181_000);
+    advance(3 * 60_000);
+    await scheduler.runOne(EMAIL); // rien en attente, période pas écoulée
+    expect(calls).toEqual(["full"]);
+    advance(12 * 60_000 + 1000);
     await scheduler.runOne(EMAIL);
     expect(calls).toEqual(["full", "full"]);
+  });
+
+  it("profil retiré pendant le comptage (déconnexion, suppression) : rien n'est lancé", async () => {
+    const calls: AutoMode[] = [];
+    const scheduler = createAutoSyncScheduler<object>({
+      launch: (_email, { mode }): AutoLaunch => {
+        calls.push(mode);
+        return { status: "started", done: Promise.resolve({ ok: true, result: {} }) };
+      },
+      countPending: async () => {
+        scheduler.stop(EMAIL); // le profil disparaît pendant que la base est lue
+        return 1;
+      },
+      isReachable: async () => true,
+      isRunning: () => false,
+    });
+    scheduler.start(EMAIL, {});
+    await scheduler.runOne(EMAIL);
+    expect(calls).toEqual([]);
   });
 
   it("hors ligne : le moteur n'est pas lancé ; au retour de connexion, synchro complète", async () => {
@@ -133,9 +155,9 @@ describe("Synchronisation automatique", () => {
     await scheduler.runOne(EMAIL); // trop tôt pour un nouveau push seul
     expect(calls).toHaveLength(2);
 
-    advance(300_000);              // le délai est passé : nouvel essai (complet, car la période est écoulée)
+    advance(300_000);              // le délai de 5 min est passé : nouvel envoi seul
     await scheduler.runOne(EMAIL);
-    expect(calls).toHaveLength(3);
+    expect(calls).toEqual(["full", "push", "push"]);
   });
 
   it("des éléments non envoyés signalés par le moteur comptent comme bloqués", async () => {

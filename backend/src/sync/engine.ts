@@ -55,17 +55,21 @@ export class SyncEngine extends EventEmitter {
   readonly userEmail: string;
   readonly prisma: UserDb;
   readonly mode: SyncMode;
+  /** Synchro automatique : si elle n'a rien envoyé ni reçu, elle n'apparaît pas dans l'historique */
+  readonly quiet: boolean;
   servertime: number | null;
 
   /**
    * @param userEmail - email de l'utilisateur à synchroniser
    * @param dbRelPath - chemin relatif de la base (lu depuis master.db si absent)
    * @param options.mode - "push" : envoi seul, sans PULL ni mise à jour du curseur
+   * @param options.quiet - synchro automatique : pas de ligne d'historique si rien n'a changé
    */
-  constructor(userEmail: string, dbRelPath?: string | null, options: { mode?: SyncMode } = {}) {
+  constructor(userEmail: string, dbRelPath?: string | null, options: { mode?: SyncMode; quiet?: boolean } = {}) {
     super();
     this.userEmail = userEmail;
     this.mode = options.mode === "push" ? "push" : "full";
+    this.quiet = options.quiet === true;
     // Utiliser le chemin stocké en master.db si fourni, sinon le recalculer
     this.prisma = getDb(userEmail, dbRelPath);
     this.servertime = null;
@@ -268,6 +272,11 @@ export class SyncEngine extends EventEmitter {
     conflicts: number,
     errorMessage: string | null = null
   ): Promise<void> {
+    // Synchro automatique sans effet : sinon l'historique se remplirait d'une ligne vide par passage
+    if (this.quiet && status === "SUCCESS" && !pushed && !pulled && !conflicts && !errorMessage) {
+      await this.prisma.syncLog.delete({ where: { id: logId } });
+      return;
+    }
     await this.prisma.syncLog.update({
       where: { id: logId },
       data:  { status, pushed, pulled, conflicts, finishedAt: new Date(), errorMessage },

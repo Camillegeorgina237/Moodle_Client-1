@@ -3,7 +3,7 @@
 // Réglages optionnels (.env) :
 //   AUTO_SYNC=false            → désactive la synchronisation automatique
 //   AUTO_SYNC_TICK_MS          → fréquence de vérification (défaut 15000)
-//   AUTO_SYNC_FULL_EVERY_MS    → synchro complète périodique (défaut 180000)
+//   AUTO_SYNC_FULL_EVERY_MS    → synchro complète périodique (défaut 900000 = 15 min)
 
 import { checkMoodleReachable } from "../config/moodleApi.js";
 import type { UserDb } from "../config/db.js";

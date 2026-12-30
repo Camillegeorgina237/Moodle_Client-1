@@ -102,7 +102,7 @@ export const launchSync = (
   });
 
   // Lancer le moteur en arrière-plan — pas d'await
-  const engine = new SyncEngine(email, undefined, { mode: options.mode });
+  const engine = new SyncEngine(email, undefined, { mode: options.mode, quiet: options.source === "auto" });
 
   engine.on("progress", (event: unknown) => {
     _broadcast(syncId, "progress", event);
